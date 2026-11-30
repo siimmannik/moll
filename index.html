@@ -8413,10 +8413,12 @@ function sfx(type){
 
 /* ---------------- RENDER ---------------- */
 const LITE=/[?&]lite/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&!/[?&]full/.test(location.search)); // moll.html?lite – ilma varjude ja järeltöötluseta (nõrk arvuti / automaattest)
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:LITE||!(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass),powerPreference:'high-performance'}); // järeltöötlusega silutakse servad vahepuhvris, lõuendi oma silumine oleks topelt
 renderer.setPixelRatio(Math.min(devicePixelRatio,LITE?1.5:2));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=!LITE; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false; let shadowDirty=true;
+renderer.shadowMap.enabled=!LITE; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false; let shadowDirty=true, shadowTick=0;
+/* Varjud arvutatakse üks kord kaadris (mitte iga passi ees); tõrviku varjukuup üle kaadri. */
+function shadowPrep(){ renderer.shadowMap.needsUpdate=shadowDirty; if(shadowDirty){ shadowTick++; for(const t of TORCHLIGHTS){ if(!t.L.castShadow)continue; const s=t.L.shadow; s.autoUpdate=false; s.needsUpdate=!s.map||(shadowTick&1)===0; } } shadowDirty=false; }
 renderer.outputEncoding=THREE.sRGBEncoding;
 const POST=!LITE&&!!(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass); // järeltöötlus (bloom, vinjett) – toon+gamma tehakse siis lõpp-shaderis
 renderer.toneMapping=POST?THREE.NoToneMapping:THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
@@ -9779,8 +9781,7 @@ function renderWith(cam,key,x,y,w,h){ renderer.setViewport(x,y,w,h); renderer.se
     const useAO=SET.ssao&&c.ssao&&state.mode!=='menu'; c.grade.uniforms.aoOn.value=useAO?1:0;
     const sm=state.slowmo>0?Math.min(1,state.slowmo/.6):0; c.grade.uniforms.vig.value=.42+sm*.3; c.grade.uniforms.sat.value=1.1+sm*.35;
     if(useAO){ c.ssao.camera=cam; renderer.setScissorTest(false); const hid=[]; scene.traverse(o=>{ if((o.isSprite||o.isPoints||o.isSkinnedMesh)&&o.visible){ o.visible=false; hid.push(o); } }); c.ssao.render(renderer,c.aoRT,null,0,false); for(const o of hid)o.visible=true; renderer.setScissorTest(true); renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); }
-    renderer.shadowMap.needsUpdate=shadowDirty; shadowDirty=false; c.composer.render(); } else { renderer.shadowMap.needsUpdate=shadowDirty; shadowDirty=false; renderer.render(scene,cam); } }
-addEventListener('keydown',e=>{ if(e.code==='KeyF'&&state.mode!=='menu'){ bloomOn=!bloomOn; SET.bloom=bloomOn; saveSettings(); showMsg('',bloomOn?'EFEKTID SEES':'EFEKTID VÄLJAS',1); } });
+    shadowPrep(); c.composer.render(); } else { shadowPrep(); renderer.render(scene,cam); } }
 function faceCam(cam){ V54.face(cam); for(const e of ents){ const u=e.mesh.userData; if(u.M&&u.M.paper&&e.mesh.visible){ e.mesh.rotation.y=Math.atan2(cam.position.x-e.pos.x,cam.position.z-e.pos.z); } } }
 function fpvHide(p){ if(!SET.fpv)return false; if(typeof VM!=='undefined')VM.show(p,true); if(!p.mesh||!p.mesh.visible)return false; p.mesh.visible=false; return true; }
 function fpvShow(p,h){ if(typeof VM!=='undefined')VM.show(p,false); if(h)p.mesh.visible=true; }
@@ -10585,13 +10586,13 @@ const V56=(()=>{
       const y0=G.yaw; const inp=readInput(G,.033); let dy=G.yaw-y0; G.yaw=0; V58.look(dy,G.pitch); const idle=!inp.mx&&!inp.mz&&!inp.atk&&!inp.sup&&!inp.z&&!inp.jump&&!inp.turn&&!inp.dance&&!dy; if(idle&&last>2)return; last=idle?last+1:0;
       send({t:'i',mx:+inp.mx.toFixed(2),mz:+inp.mz.toFixed(2),a:inp.atk?1:0,s:inp.sup?1:0,z:inp.z?1:0,j:inp.jump?1:0,u:inp.turn?1:0,d:inp.dance?1:0,y:+dy.toFixed(4),p:+G.pitch.toFixed(3)}); },33); }
 
-  const PF={lvl:0,t:0,n:0,warm:3,was:''}; try{ if(Q.has('full'))localStorage.removeItem('moll_perf'); PF.lvl=Math.min(2,+localStorage.getItem('moll_perf')||0); }catch(e){}
+  const PF={lvl:0,t:0,n:0,warm:3,was:''}; try{ if(Q.has('full'))localStorage.removeItem('moll_perf2'); PF.lvl=Math.min(2,+localStorage.getItem('moll_perf2')||0); }catch(e){}
   function perfApply(){ if(PF.lvl<1)return; const L=V54.LOOK&&V54.LOOK.scat; if(L)for(const m of L)if(m.visible)m.visible=false;
     if(LITE){ const want=PF.lvl>=2?.8:1; if(Math.abs(renderer.getPixelRatio()-want)>.01)renderer.setPixelRatio(want); }
     if(PF.lvl>=2&&V52.WX.kind&&V52.WX.kind!=='none')V52.setWeather('none'); }
   function perf(){ const t1=performance.now(), rdt=Math.min(1,(t1-(PF.last||t1))/1000); PF.last=t1; const play=state.mode==='play'||state.mode==='sync'; if(state.mode!==PF.was){ PF.was=state.mode; PF.warm=3; PF.t=PF.n=0; } if(!play||Q.has('full'))return; perfApply();
     if(PF.warm>0){ PF.warm-=rdt; return; } PF.t+=rdt; PF.n++; if(PF.t<4)return; const fps=PF.n/PF.t; PF.t=PF.n=0;
-    if(fps<27&&PF.lvl<2){ PF.lvl++; PF.warm=2; try{ localStorage.setItem('moll_perf',PF.lvl); }catch(e){} perfApply(); } }
+    if(fps<27&&PF.lvl<2){ PF.lvl++; PF.warm=2; try{ localStorage.setItem('moll_perf2',PF.lvl); }catch(e){} perfApply(); } }
   function update(rdt){ const play=state.mode==='play'||state.mode==='pause'; document.body.classList.toggle('ingame',play); perf();
     if(NET.role!=='host'||!NET.conn)return; const h=$('#hud'); if(play&&state.players.length>1&&h.classList.contains('split')){ h.classList.remove('split'); h.classList.add('p1','net'); }
     if(state.mode!==NET.lastMode){ const was=NET.lastMode; NET.lastMode=state.mode; if(play&&was!=='play'&&was!=='pause')V58.hostStart(); if(!play)V58.hostStop(); send({t:'m',m:state.mode,w:state.wave,s:state.score}); }
@@ -11008,10 +11009,11 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
   /* ================= AEGLUUBIS KORDUS ================= */
   const R={on:false}, REC=[], REC_MAX=110, NODES=new WeakMap();
   const nodesOf=o=>{ let L=NODES.get(o); if(!L){ L=[]; o.traverse(n=>{ if(!n.isSprite&&!n.isLight)L.push(n); }); NODES.set(o,L); } return L; };
-  function grab(o){ const L=nodesOf(o), d=new Float32Array(L.length*10); for(let k=0;k<L.length;k++){ const n=L[k], b=k*10; n.position.toArray(d,b); d[b+3]=n.rotation.x; d[b+4]=n.rotation.y; d[b+5]=n.rotation.z; n.scale.toArray(d,b+7); } return {o,inS:!!o.parent,vis:o.visible,d}; }
+  const POOL=new Map(); const take=n=>{ const a=POOL.get(n); return a&&a.length?a.pop():new Float32Array(n); }, give=d=>{ let a=POOL.get(d.length); if(!a)POOL.set(d.length,a=[]); if(a.length<160)a.push(d); };
+  function grab(o){ const L=nodesOf(o), d=take(L.length*10); for(let k=0;k<L.length;k++){ const n=L[k], b=k*10; n.position.toArray(d,b); d[b+3]=n.rotation.x; d[b+4]=n.rotation.y; d[b+5]=n.rotation.z; n.scale.toArray(d,b+7); } return {o,inS:!!o.parent,vis:o.visible,d}; }
   function put(f){ const L=nodesOf(f.o); for(let k=0;k<L.length&&k*10<f.d.length;k++){ const n=L[k], b=k*10; n.position.fromArray(f.d,b); n.rotation.set(f.d[b+3],f.d[b+4],f.d[b+5]); n.scale.fromArray(f.d,b+7); } }
   function tracked(){ const T=[]; for(const e of ents)if(e.mesh)T.push(e.mesh); for(const pi of pies)T.push(pi.m); for(const pr of projs)if(pr.m)T.push(pr.m); return T; }
-  function record(){ REC.push(tracked().map(grab)); if(REC.length>REC_MAX&&!R.on)REC.shift(); }
+  function record(){ REC.push(tracked().map(grab)); if(REC.length>REC_MAX&&!R.on){ for(const f of REC.shift())give(f.d); } }
   function replayStart(e){ if(state.mode!=='play'||R.on||guest()||online()||state.waveDone===state.wave)return; state.waveDone=state.wave; const p0=state.players[0]; const tg=e.pos.clone();
     const cp=p0&&p0.cam?p0.cam.position:V3(tg.x,8,tg.z+8); Object.assign(R,{on:true,phase:'live',t:0,tg,ang:Math.atan2(cp.x-tg.x,cp.z-tg.z)+.6,K:REC.length,stamped:false}); }
   function freeze(){ R.phase='play'; R.t=0; R.i=Math.max(0,R.K-66); R.frames=REC.slice(); R.all=new Set(); R.frames.forEach(F=>F.forEach(f=>R.all.add(f.o))); tracked().forEach(o=>R.all.add(o));
