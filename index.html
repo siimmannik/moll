@@ -8730,7 +8730,7 @@ function mergeStatic(g,list,opts){ const noTint=opts&&opts.tint===false;
         const ao=(noTint&&!(o.material.name==='ortho'||/cobbleDetail/.test(o.material.name||'')))?(0.72+0.28*Math.min(1,Math.max(0,ps.getY(i)+0.15)/1.1))*(1+(_vn(ps.getX(i)*0.9+3,ps.getZ(i)*0.9-2)-0.5)*0.16):1;   // stiiliareenid: jalam tumedam + kerge müra
         col[i*3]=t[0]*piece*ao; col[i*3+1]=t[1]*piece*ao; col[i*3+2]=t[2]*piece*ao; }
       geo.setAttribute('color',new THREE.BufferAttribute(col,3)); }
-    const chunk=(Math.floor((o.getWorldPosition(V3()).x+ARENA+8)/12))+'_'+(Math.floor((o.getWorldPosition(V3()).z+ARENA+8)/12)); // tükid ~12 ühikut, et kaamera saaks nähtamatud välja jätta
+    const CH=window.MOLL_CHUNK||12, wp=o.getWorldPosition(V3()); const chunk=(Math.floor((wp.x+ARENA+8)/CH))+'_'+(Math.floor((wp.z+ARENA+8)/CH)); // tükid ~12 ühikut, et kaamera saaks nähtamatud välja jätta
     let mk=o.material.uuid; if(o.material.map){ mk='tex:'+(o.material.name||'x'); if(!texMats[mk])texMats[mk]=o.material; } const tk=mk; mk+='@'+chunk; // sama nimega tekstuurmaterjalid ühendatakse
     if(!byMat.has(mk))byMat.set(mk,{mat:tk.startsWith('tex')?texMats[tk]:o.material,geos:[]}); byMat.get(mk).geos.push(geo); }); }
   let calls=0; const merged=[];
@@ -8937,12 +8937,37 @@ async function probeFailed(failed,base,ext){
   info+='parse-viga: '+(window.LAST_PARSE_ERR||'(pole)');
   let box=document.getElementById('diagbox'); if(!box){ box=document.createElement('div'); box.id='diagbox'; document.body.appendChild(box); } box.textContent=info; console.warn(info);
 }
+/* Ühe tegelase kehaosad (sama luustik ja materjal) liidetakse üheks võrguks: 6–9 joonistuskäsu asemel üks.
+   Osade tipud on failis eri mõõtkavas (see vahe on luude pöördmaatriksites), seega viiakse need enne ühte ruumi. */
+const SKIN_PLAN={}, SKIN_RAW=new THREE.BufferAttribute(new Uint8Array([255]),1,true).getX(0)>1; // vanem three.js ei teisenda normaliseeritud väärtusi ise
+function skinRel(f,o){ const A=f.skeleton, B=o.skeleton; if(A.bones.length!==B.bones.length)return null; const D0=new THREE.Matrix4(), D=new THREE.Matrix4();
+  for(let i=0;i<A.bones.length;i++){ if(A.bones[i]!==B.bones[i])return null; D.copy(A.boneInverses[i]).invert().multiply(B.boneInverses[i]); if(i===0)D0.copy(D); else for(let k=0;k<16;k++)if(Math.abs(D.elements[k]-D0.elements[k])>1e-4)return null; }
+  return D0; }
+function skinAttr(a,idx){ const n=a.count, s=a.itemSize, out=idx?new Uint16Array(n*s):new Float32Array(n*s); let k=1; if(a.normalized&&!idx&&SKIN_RAW){ const C=(a.isInterleavedBufferAttribute?a.data.array:a.array).constructor; k=C===Int8Array?1/127:C===Uint8Array?1/255:C===Int16Array?1/32767:C===Uint16Array?1/65535:1; }
+  for(let i=0;i<n;i++){ out[i*s]=a.getX(i)*k; if(s>1)out[i*s+1]=a.getY(i)*k; if(s>2)out[i*s+2]=a.getZ(i)*k; if(s>3)out[i*s+3]=a.getW(i)*k; } return new THREE.BufferAttribute(out,s); }
+function skinPlan(root){ const groups=[], plan=[]; root.updateMatrixWorld(true);
+  root.traverse(o=>{ if(!o.isSkinnedMesh||Array.isArray(o.material)||o.geometry.morphAttributes.position)return; for(let q=o;q;q=q.parent){ if(!q.visible)return; if(q===root)break; }
+    for(const g of groups){ const f=g[0].o; if(f.material!==o.material||f.parent!==o.parent||f.bindMode!==o.bindMode||f.castShadow!==o.castShadow||f.receiveShadow!==o.receiveShadow||!f.matrix.equals(o.matrix)||!f.bindMatrix.equals(o.bindMatrix))continue;
+      if(Object.keys(f.geometry.attributes).sort().join()!==Object.keys(o.geometry.attributes).sort().join())continue; const D=skinRel(f,o); if(D){ g.push({o,D}); return; } }
+    groups.push([{o,D:null}]); });
+  for(const g of groups){ if(g.length<2)continue; const names=g.map(p=>p.o.name); if(new Set(names).size!==names.length)continue; const v=new THREE.Vector3(), nm=new THREE.Matrix3();
+    const geos=g.map(({o,D})=>{ const s=o.geometry, t=new THREE.BufferGeometry(); for(const k in s.attributes)t.setAttribute(k,skinAttr(s.attributes[k],k==='skinIndex'));
+      if(D){ const p=t.attributes.position, n=t.attributes.normal; for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(D); p.setXYZ(i,v.x,v.y,v.z); } if(n){ nm.getNormalMatrix(D); for(let i=0;i<n.count;i++){ v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); n.setXYZ(i,v.x,v.y,v.z); } } }
+      if(s.index)t.setIndex(new THREE.BufferAttribute(Uint32Array.from(s.index.array),1)); else { const ix=new Uint32Array(t.attributes.position.count); for(let i=0;i<ix.length;i++)ix[i]=i; t.setIndex(new THREE.BufferAttribute(ix,1)); } return t; });
+    const geo=THREE.BufferGeometryUtils.mergeBufferGeometries(geos,false); geos.forEach(t=>t.dispose()); if(!geo)continue; const bs=g[0].o.geometry.boundingSphere; if(bs)geo.boundingSphere=bs.clone(); else geo.computeBoundingSphere(); plan.push({names,geo}); }
+  return plan; }
+function mergeSkinned(root,key){ if(window.MOLL_NOMERGE||!THREE.BufferGeometryUtils)return; let plan=SKIN_PLAN[key]; if(!plan){ try{ plan=skinPlan(root); }catch(err){ console.warn('Kehaosade liitmine ebaõnnestus',key,err); plan=[]; } SKIN_PLAN[key]=plan; }
+  if(plan.length){ const by={}; root.traverse(o=>{ if(o.isSkinnedMesh)by[o.name]=o; });
+    for(const {names,geo} of plan){ const parts=names.map(n=>by[n]); if(parts.some(p=>!p))continue; const f=parts[0], m=new THREE.SkinnedMesh(geo,f.material); m.name=f.name; m.position.copy(f.position); m.quaternion.copy(f.quaternion); m.scale.copy(f.scale); m.bindMode=f.bindMode; m.bind(f.skeleton,f.bindMatrix);
+      m.castShadow=f.castShadow; m.receiveShadow=f.receiveShadow; m.frustumCulled=f.frustumCulled; m.renderOrder=f.renderOrder; f.parent.add(m); for(const o of parts)o.parent.remove(o); } }
+  const sk=[]; root.traverse(o=>{ if(!o.isSkinnedMesh)return; for(const s of sk){ if(s===o.skeleton)return; if(s.bones.length===o.skeleton.bones.length&&s.bones.every((b,i)=>b===o.skeleton.bones[i]&&s.boneInverses[i].equals(o.skeleton.boneInverses[i]))){ o.skeleton=s; return; } } sk.push(o.skeleton); }); }
 function buildModel(key){
   const M=MODELS[key], src=GLTF[M&&M.src||key]; if(!M||!src) return null;
   const root=THREE.SkeletonUtils.clone(src.scene);
   root.traverse(o=>{ if(!o.name||o.isBone) return; const isMeshy=o.isMesh||(o.children.length&&o.children.every(c=>c.isMesh));
     if(isMeshy&&((!o.name.startsWith(M.prefix)&&!(M.show||[]).includes(o.name))||(M.hide||[]).includes(o.name))) o.visible=false; });
   (M.attach||[]).forEach(a=>{ const w=GLTF[a.key], bone=root.getObjectByName(a.bone)||root.getObjectByName(a.bone.replace(/[^\w-]/g,'')); /* GLTFLoader puhastab luunimed: 'handslot.l' → 'handslotl' */ if(w&&bone){ const wc=w.scene.clone(); if(a.scale)wc.scale.setScalar(a.scale); wc.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); bone.add(wc); } else console.warn('Kinnitus puudub',key,a.key,a.bone,!!w,!!bone); });
+  mergeSkinned(root,key);
   root.scale.setScalar(M.scale); root.rotation.y=M.rotY||0; // KayKit mudelid vaatavad +Z suunas (= mängu 'facing' 0)
   const mixer=new THREE.AnimationMixer(root); const actions={};
   if(M.dance&&!M.anims.dance)M.anims.dance=M.dance;
@@ -11093,7 +11118,7 @@ function tick(dt){ const rdt=dt; if(state.slowmo>0){ state.slowmo-=dt; dt*=.25; 
   updateFx(dt); updateTexts(dt); updatePuffs(dt); updateBubbles(dt); if(state.mode!=='play')updateArena(dt); for(const e of [...ents]){ if(e.alive)animateEntity(e,dt); else if(e.dying>0){ e.dying-=dt; e.mesh.userData.mixer.update(dt); if(e.dying<=0)removeEntity(e); } else if(e.team==='p'&&e.mesh.userData.model){ e.mesh.userData.mixer.update(dt); } } updateBars(); updateDemo(dt); V52.update(dt,rdt); V54.update(dt,rdt); V56.update(rdt); updateCamera(dt);
 }
 function loop(){ requestAnimationFrame(loop); const dt=Math.min(clock.getDelta(),.05); if(MOLL.manual)return; tick(dt); if(!MOLL.noRender)renderViews(); } // MOLL.manual=true: automaattest kutsub MOLL.tick(dt)/MOLL.render() ise
-MOLL.tick=tick; MOLL.render=renderViews; MOLL.keys=keys; MOLL.once=once;
+MOLL.tick=tick; MOLL.render=renderViews; MOLL.buildModel=buildModel; MOLL.keys=keys; MOLL.once=once;
 loop();
 })();
 </script>
