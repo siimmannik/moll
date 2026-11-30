@@ -8915,10 +8915,14 @@ function waitScriptData(store,tag,k,src,timeout){ // oota, kuni skriptifail täi
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',check,{once:true}); else check(); });
 }
 function modelKeys(){ return window.MODEL_LIST||Object.keys(window.MODEL_DATA||{}); }
+function skinBounds(root){ root.updateMatrixWorld(true); const bx=new THREE.Box3(), v=new THREE.Vector3(), inv=new THREE.Matrix4();
+  root.traverse(o=>{ if(!o.isSkinnedMesh||!o.skeleton||!o.skeleton.bones.length)return; bx.makeEmpty(); for(const b of o.skeleton.bones)bx.expandByPoint(b.getWorldPosition(v));
+    const s=bx.getBoundingSphere(new THREE.Sphere()); s.radius=s.radius*2.6+.9; inv.copy(o.matrixWorld).invert(); s.center.applyMatrix4(inv); s.radius/=(o.matrixWorld.getMaxScaleOnAxis()||1); o.geometry.boundingSphere=s; o.frustumCulled=true; }); }
+function skinCull(obj,on){ obj.traverse(o=>{ if(o.isSkinnedMesh)o.frustumCulled=on; }); }
 function loadModels(onProgress){
   const keys=modelKeys(); if(!keys.length||!THREE.GLTFLoader) return Promise.resolve(0);
   const loader=new THREE.GLTFLoader(); let done=0; const base=window.MODEL_BASE||'models/', ext=window.MODEL_EXT||'.glb';
-  const onLoad=(k,res)=>g=>{ GLTF[k]=g; const paper=MODELS[k]&&MODELS[k].paper; g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=!o.isSkinnedMesh; if(o.material&&o.material.map){o.material.map.encoding=THREE.sRGBEncoding; if(paper){ /* paberinukk helendab ise veidi, et öös loetav oleks */ o.material.emissiveMap=o.material.map; o.material.emissive.setHex(0x8a8a8a); o.material.emissiveIntensity=.6; o.material.needsUpdate=true; } } if(o.material&&o.material.emissiveMap&&!paper){ o.material.emissiveMap.encoding=THREE.sRGBEncoding; } } }); done++; onProgress&&onProgress(done,keys.length); res(); };
+  const onLoad=(k,res)=>g=>{ GLTF[k]=g; const paper=MODELS[k]&&MODELS[k].paper; g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=!o.isSkinnedMesh; if(o.material&&o.material.map){o.material.map.encoding=THREE.sRGBEncoding; if(paper){ /* paberinukk helendab ise veidi, et öös loetav oleks */ o.material.emissiveMap=o.material.map; o.material.emissive.setHex(0x8a8a8a); o.material.emissiveIntensity=.6; o.material.needsUpdate=true; } } if(o.material&&o.material.emissiveMap&&!paper){ o.material.emissiveMap.encoding=THREE.sRGBEncoding; } } }); skinBounds(g.scene); done++; onProgress&&onProgress(done,keys.length); res(); };
   const onErr=(k,res)=>err=>{ console.warn('Mudel ei laadinud:',k,err); window.LAST_PARSE_ERR=k+': '+(err&&(err.message||err.type)||err); diag('Mudel ei laadinud: '+k+(err&&err.message?' ('+String(err.message).slice(0,60)+')':''),true); done++; onProgress&&onProgress(done,keys.length); res(); };
   const parse=(k,res)=>{ try{ loader.parse(b64ToBuf(window.MODEL_DATA[k]),'',onLoad(k,res),onErr(k,res)); }catch(err){ onErr(k,res)(err); } };
   return Promise.all(keys.map(k=>new Promise(res=>{
@@ -10867,7 +10871,7 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
     if(!gen){ for(const name of BONES){ const b=bn(e.mesh,name); if(b)mk(b,name,name==='hips',name==='head',DELAY[name]||0); } if(P.length<4)return false; P.sort((a,b)=>(b.hips?1:0)-(a.hips?1:0)); }
     else { const L=genParts(e); if(!L)return false; let top=null,ty=-1e9; L.forEach(o=>{ const y=o.getWorldPosition(_v).y; if(y>ty){ ty=y; top=o; } }); L.forEach((o,i)=>mk(o,'g'+i,false,o===top,(o===top?.55:0)+i*.06)); }
     e.mesh.traverse(o=>{ if(o.isMesh)o.frustumCulled=false; });
-    e.apart={t:0,P,gen,dead:!!dead,wrong:dead?null:(Math.random()<.4?(Math.random()<.6?'back':'arms'):null)}; e.wrong=null; e.apartAt=state.time; e.anim.moving=false; e.windup=null; e.charge=null; e.dance=0; e.pied=0; if(typeof markHide==='function')markHide(e);
+    skinCull(e.mesh,false); e.apart={t:0,P,gen,dead:!!dead,wrong:dead?null:(Math.random()<.4?(Math.random()<.6?'back':'arms'):null)}; e.wrong=null; e.apartAt=state.time; e.anim.moving=false; e.windup=null; e.charge=null; e.dance=0; e.pied=0; if(typeof markHide==='function')markHide(e);
     sfx('smash'); setTimeout(()=>sfx('hit'),120); burst(V3(e.pos.x,.6,e.pos.z),6,0xe8e2d0,.12,5); floatText(e.pos,pick(['KLÕKS!','KONDID LAIALI!','PRÕKS!','KLÕBIN!']),'big');
     if(!dead&&Math.random()<.85)setTimeout(()=>{ if(e.alive&&e.apart)say(e,pick(SAY_APART)); },450+Math.random()*450);
     return true; }
@@ -10886,7 +10890,7 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
       q.b.position.lerpVectors(q.fp,q.tp,s); q.b.quaternion.slerpQuaternions(q.fq,q.tq,s);
       if(k>0&&k<1){ _q.setFromAxisAngle(_v.set(0,0,1),Math.sin(T*28+q.r*40)*.35*(1-s)); q.b.quaternion.multiply(_q); }
       if(k>=1&&!q.arrived){ q.arrived=true; sfx('hit'); } }
-    if(done){ const w=A.wrong; e.apart=null; const u=e.mesh.userData; if(u.model){ u.oneShot=null; u.cur=null; animLoop(e,'idle'); } e.stun=Math.max(e.stun||0,.3);
+    if(done){ const w=A.wrong; e.apart=null; skinCull(e.mesh,true); const u=e.mesh.userData; if(u.model){ u.oneShot=null; u.cur=null; animLoop(e,'idle'); } e.stun=Math.max(e.stun||0,.3);
       if(w){ e.wrong=u.model?w:null; floatText(e.pos,'???','big'); setTimeout(()=>{ if(e.alive)say(e,pick(SAY_WRONG)); },300); } } }
   function wrongPose(e){ const m=e.mesh; if(e.wrong==='back'){ const h=bn(m,'head'); if(h)h.quaternion.multiply(QY); }
     else if(e.wrong==='arms'){ const l=bn(m,'upperarm.l'), r=bn(m,'upperarm.r'); if(l&&r){ _v.copy(l.position); l.position.copy(r.position); r.position.copy(_v); } } }
@@ -11017,12 +11021,12 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
   function replayStart(e){ if(state.mode!=='play'||R.on||guest()||online()||state.waveDone===state.wave)return; state.waveDone=state.wave; const p0=state.players[0]; const tg=e.pos.clone();
     const cp=p0&&p0.cam?p0.cam.position:V3(tg.x,8,tg.z+8); Object.assign(R,{on:true,phase:'live',t:0,tg,ang:Math.atan2(cp.x-tg.x,cp.z-tg.z)+.6,K:REC.length,stamped:false}); }
   function freeze(){ R.phase='play'; R.t=0; R.i=Math.max(0,R.K-66); R.frames=REC.slice(); R.all=new Set(); R.frames.forEach(F=>F.forEach(f=>R.all.add(f.o))); tracked().forEach(o=>R.all.add(o));
-    R.now=[...R.all].map(grab); R.hid=[]; const hide=o=>{ if(o&&o.visible){ o.visible=false; R.hid.push(o); } };
+    R.now=[...R.all].map(grab); R.cull=[]; for(const o of R.all)o.traverse(n=>{ if(n.isSkinnedMesh&&n.frustumCulled){ n.frustumCulled=false; R.cull.push(n); } }); R.hid=[]; const hide=o=>{ if(o&&o.visible){ o.visible=false; R.hid.push(o); } };
     ents.forEach(o=>{ if(o.bar)hide(o.bar.sp); if(o.mark)hide(o.mark); if(o.bubble)hide(o.bubble.sp); }); texts.forEach(t=>hide(t.sp)); puffs.forEach(p=>hide(p.sp)); parts.forEach(p=>hide(p.m)); fx.forEach(f=>hide(f.m));
     for(const p of state.players){ p.setOpacity(1); } bars.classList.add('on'); rec.style.display='block'; document.body.classList.add('v61rep'); sfx('woosh'); }
   function showFrame(F){ const seen=new Set(); for(const f of F){ seen.add(f.o); if(f.inS&&!f.o.parent){ scene.add(f.o); R.added=R.added||new Set(); R.added.add(f.o); } f.o.visible=f.inS&&f.vis; put(f); f.o.updateMatrixWorld(true); }
     for(const o of R.all)if(!seen.has(o))o.visible=false; for(const p of state.players)if(p.alive)p.mesh.visible=true; }
-  function unfreeze(){ for(const f of R.now){ if(!f.inS&&f.o.parent)f.o.parent.remove(f.o); f.o.visible=f.vis; put(f); } R.hid.forEach(o=>o.visible=true); R.on=false; R.frames=null; R.now=null; R.all=null; R.added=null;
+  function unfreeze(){ R.cull.forEach(n=>n.frustumCulled=true); R.cull=null; for(const f of R.now){ if(!f.inS&&f.o.parent)f.o.parent.remove(f.o); f.o.visible=f.vis; put(f); } R.hid.forEach(o=>o.visible=true); R.on=false; R.frames=null; R.now=null; R.all=null; R.added=null;
     document.body.classList.remove('v61rep'); bars.classList.remove('on'); rec.style.display='none'; setTimeout(()=>stamp.classList.remove('on'),250); for(const p of state.players)p.camPos=null; REC.length=0; }
   function replayTick(dt){ if(!R.on)return; R.t+=dt;
     if(R.phase==='live'){ if(R.t>.55||!R.K){ if(R.frames===undefined||true){ if(REC.length<10){ R.on=false; return; } freeze(); } } return; }
