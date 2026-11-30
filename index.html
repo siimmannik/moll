@@ -11003,8 +11003,8 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
   /* ================= AEGLUUBIS KORDUS ================= */
   const R={on:false}, REC=[], REC_MAX=110, NODES=new WeakMap();
   const nodesOf=o=>{ let L=NODES.get(o); if(!L){ L=[]; o.traverse(n=>{ if(!n.isSprite&&!n.isLight)L.push(n); }); NODES.set(o,L); } return L; };
-  function grab(o){ const L=nodesOf(o), d=new Float32Array(L.length*10); for(let k=0;k<L.length;k++){ const n=L[k], b=k*10; n.position.toArray(d,b); n.quaternion.toArray(d,b+3); n.scale.toArray(d,b+7); } return {o,inS:!!o.parent,vis:o.visible,d}; }
-  function put(f){ const L=nodesOf(f.o); for(let k=0;k<L.length&&k*10<f.d.length;k++){ const n=L[k], b=k*10; n.position.fromArray(f.d,b); n.quaternion.fromArray(f.d,b+3); n.scale.fromArray(f.d,b+7); } }
+  function grab(o){ const L=nodesOf(o), d=new Float32Array(L.length*10); for(let k=0;k<L.length;k++){ const n=L[k], b=k*10; n.position.toArray(d,b); d[b+3]=n.rotation.x; d[b+4]=n.rotation.y; d[b+5]=n.rotation.z; n.scale.toArray(d,b+7); } return {o,inS:!!o.parent,vis:o.visible,d}; }
+  function put(f){ const L=nodesOf(f.o); for(let k=0;k<L.length&&k*10<f.d.length;k++){ const n=L[k], b=k*10; n.position.fromArray(f.d,b); n.rotation.set(f.d[b+3],f.d[b+4],f.d[b+5]); n.scale.fromArray(f.d,b+7); } }
   function tracked(){ const T=[]; for(const e of ents)if(e.mesh)T.push(e.mesh); for(const pi of pies)T.push(pi.m); for(const pr of projs)if(pr.m)T.push(pr.m); return T; }
   function record(){ REC.push(tracked().map(grab)); if(REC.length>REC_MAX&&!R.on)REC.shift(); }
   function replayStart(e){ if(state.mode!=='play'||R.on||guest()||online()||state.waveDone===state.wave)return; state.waveDone=state.wave; const p0=state.players[0]; const tg=e.pos.clone();
