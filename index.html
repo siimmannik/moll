@@ -8377,7 +8377,7 @@ function applyMap(rows){
 applyMap(MAP);
 /* ---------------- SEADED (localStorage) ---------------- */
 const SET={autoCam:true,turnSpeed:5,stomp:true,sens:1,camDist:8,diff:1,bloom:true,sound:true,ssao:true,torchShadow:true,night:true,gameMode:'duel',voice:'auto',voiceVol:0.9,heroStyle:'paper'};
-function loadSettings(){ try{ Object.assign(SET,JSON.parse(localStorage.getItem('moll_settings')||'{}')); }catch(e){} }
+function loadSettings(){ try{ Object.assign(SET,JSON.parse(localStorage.getItem('moll_settings')||'{}')); }catch(e){} if(SET.acBefore!==undefined){ SET.autoCam=SET.acBefore; delete SET.acBefore; } }
 function saveSettings(){ try{ localStorage.setItem('moll_settings',JSON.stringify(SET)); }catch(e){} }
 loadSettings();
 function loadMaps(){ try{ return JSON.parse(localStorage.getItem('moll_maps')||'{}'); }catch(e){ return {}; } }
@@ -8416,7 +8416,7 @@ const LITE=/[?&]lite/.test(location.search)||(matchMedia('(pointer:coarse)').mat
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,LITE?1.5:2));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=!LITE; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=!LITE; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false; let shadowDirty=true;
 renderer.outputEncoding=THREE.sRGBEncoding;
 const POST=!LITE&&!!(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass); // järeltöötlus (bloom, vinjett) – toon+gamma tehakse siis lõpp-shaderis
 renderer.toneMapping=POST?THREE.NoToneMapping:THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
@@ -8916,7 +8916,7 @@ function modelKeys(){ return window.MODEL_LIST||Object.keys(window.MODEL_DATA||{
 function loadModels(onProgress){
   const keys=modelKeys(); if(!keys.length||!THREE.GLTFLoader) return Promise.resolve(0);
   const loader=new THREE.GLTFLoader(); let done=0; const base=window.MODEL_BASE||'models/', ext=window.MODEL_EXT||'.glb';
-  const onLoad=(k,res)=>g=>{ GLTF[k]=g; const paper=MODELS[k]&&MODELS[k].paper; g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; if(o.material&&o.material.map){o.material.map.encoding=THREE.sRGBEncoding; if(paper){ /* paberinukk helendab ise veidi, et öös loetav oleks */ o.material.emissiveMap=o.material.map; o.material.emissive.setHex(0x8a8a8a); o.material.emissiveIntensity=.6; o.material.needsUpdate=true; } } if(o.material&&o.material.emissiveMap&&!paper){ o.material.emissiveMap.encoding=THREE.sRGBEncoding; } } }); done++; onProgress&&onProgress(done,keys.length); res(); };
+  const onLoad=(k,res)=>g=>{ GLTF[k]=g; const paper=MODELS[k]&&MODELS[k].paper; g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=!o.isSkinnedMesh; if(o.material&&o.material.map){o.material.map.encoding=THREE.sRGBEncoding; if(paper){ /* paberinukk helendab ise veidi, et öös loetav oleks */ o.material.emissiveMap=o.material.map; o.material.emissive.setHex(0x8a8a8a); o.material.emissiveIntensity=.6; o.material.needsUpdate=true; } } if(o.material&&o.material.emissiveMap&&!paper){ o.material.emissiveMap.encoding=THREE.sRGBEncoding; } } }); done++; onProgress&&onProgress(done,keys.length); res(); };
   const onErr=(k,res)=>err=>{ console.warn('Mudel ei laadinud:',k,err); window.LAST_PARSE_ERR=k+': '+(err&&(err.message||err.type)||err); diag('Mudel ei laadinud: '+k+(err&&err.message?' ('+String(err.message).slice(0,60)+')':''),true); done++; onProgress&&onProgress(done,keys.length); res(); };
   const parse=(k,res)=>{ try{ loader.parse(b64ToBuf(window.MODEL_DATA[k]),'',onLoad(k,res),onErr(k,res)); }catch(err){ onErr(k,res)(err); } };
   return Promise.all(keys.map(k=>new Promise(res=>{
@@ -9320,6 +9320,7 @@ function aimDir(p,range){ const f=aimFwd(p); let best=null,bd=range; for(const e
 function updatePlayer(p,dt){
   if(!p.alive){ p.respawn-=dt; if(p.respawn<=0){ p.alive=true; p.hp=p.maxHp*.7; p.pos.set(SPAWN_P[p.idx][0],0,SPAWN_P[p.idx][1]); p.invuln=2.5; p.mesh.visible=true; ringFx(p.pos,4,0x5ee06b); if(p.mesh.userData.model){ p.mesh.userData.oneShot=null; p.mesh.userData.hold=false; animLoop(p,'idle'); } } return; }
   const H=p.hero; const inp=readInput(p,dt);
+  if(SET.fpv&&SET.autoCam&&p.yawPrev!==undefined){ const dy=angDiff(p.yaw,p.yawPrev); if(Math.abs(dy)>1e-6){ p.facing+=dy; if(p.refYaw!==undefined)p.refYaw+=dy; } }
   for(const k in p.buffs){ if(p.buffs[k]>0)p.buffs[k]-=dt; } if(p.buffs.shield<=0)p.shieldHp=0; let spdMul=p.buffs.speed>0?1.5:1; spdMul*=V52.spdMul(p)*V54.spdMul(p); if(p.buffs.tiny>0)spdMul*=1.6;
   const tScale=p.buffs.giant>0?2.0:(p.buffs.tiny>0?.45:1); p.sizeMul=p.sizeMul||1; p.sizeMul+=(tScale-p.sizeMul)*Math.min(1,dt*6); p.mesh.scale.setScalar(p.sizeMul); p.radius=p.hero.radius*Math.max(.6,p.sizeMul); p.height=(p.mesh.userData.model?p.mesh.userData.M.height:3.2)*p.sizeMul;
   if(p.buffs.giant>0){ p.stompT=(p.stompT||0)-dt; if(p.anim.moving&&p.stompT<=0){ p.stompT=.32; shake(.18); sfx('smash'); puff(p.pos,{color:0xb8a488,size:1.6,n:4,speed:1.2,rise:.4,life:.6,y:p.pos.y+.2}); for(const e of foes('p')){ const d=Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z); if(d<3.2){ e.kb.set((e.pos.x-p.pos.x)/(d||1)*9,0,(e.pos.z-p.pos.z)/(d||1)*9); damage(e,120,p); } } } }
@@ -9390,13 +9391,15 @@ function updatePlayer(p,dt){
         const d=angDiff(wAng,p.facing), step=(SET.turnSpeed||6)*dt;
         p.facing+=Math.abs(d)<=step?d:Math.sign(d)*step;
       }
-      if(state.time-(p.manualT||-9)>0.7){                                                 // kaamera keerab selja taha
+      if(SET.fpv)p.yaw+=angDiff(p.facing,p.yaw)*Math.min(1,dt*12);
+      else if(state.time-(p.manualT||-9)>0.7){                                                 // kaamera keerab selja taha
         const d=angDiff(p.facing,p.yaw), dead=0.22;
         if(Math.abs(d)>dead){ const want=(d-Math.sign(d)*dead)*Math.min(1,dt*2.4), cap=(SET.turnSpeed||6)*0.55*dt;
           p.yaw+=Math.abs(want)<=cap?want:Math.sign(want)*cap; }
       }
     } else p.facing=p.yaw;   // vana režiim: tegelane vaatab sinna, kuhu kaamera
   }
+  p.yawPrev=p.yaw;
   // --- hüpe ja raskusjõud ---
   const yPrev=p.pos.y; p.vy=p.vy||0;
   if(inp.jump&&p.onGround&&p.stun<=0&&!p.dash){ p.vy=JUMP_V; p.onGround=false; sfx('woosh');
@@ -9767,20 +9770,22 @@ function getComposer(key,w,h){ let c=composers[key]; if(c&&(c.w!==w||c.h!==h)){ 
     let rt; if(renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){ rt=new THREE.WebGLMultisampleRenderTarget(w,h,{type}); rt.samples=4; } else rt=new THREE.WebGLRenderTarget(w,h,{type}); // MSAA servade silumine
     const composer=new THREE.EffectComposer(renderer,rt); composer.setSize(w,h);
     const rp=new THREE.RenderPass(scene,camera); composer.addPass(rp); const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(w,h),.5,.45,.92); composer.addPass(bloom); const grade=new THREE.ShaderPass(GradeShader); composer.addPass(grade);
-    let ssao=null, aoRT=null; if(THREE.SSAOPass){ const aw=Math.max(2,Math.round(w/2)), ah=Math.max(2,Math.round(h/2)); ssao=new THREE.SSAOPass(scene,camera,aw,ah); ssao.output=THREE.SSAOPass.OUTPUT.SSAO; ssao.kernelRadius=1.1; ssao.minDistance=.0008; ssao.maxDistance=.06; ssao.normalRenderTarget.depthTexture=ssao.beautyRenderTarget.depthTexture; ssao.beautyRenderTarget.depthTexture=null; ssao.beautyRenderTarget.setSize(4,4); /* sügavus tuleb normaalide passist, beauty-render on tühine */ aoRT=new THREE.WebGLRenderTarget(aw,ah); grade.uniforms.tAO.value=aoRT.texture; }
+    let ssao=null, aoRT=null; if(THREE.SSAOPass){ const aw=Math.max(2,Math.round(w/2)), ah=Math.max(2,Math.round(h/2)); ssao=new THREE.SSAOPass(scene,camera,aw,ah); ssao.output=THREE.SSAOPass.OUTPUT.SSAO; ssao.kernelRadius=1.1; ssao.minDistance=.0008; ssao.maxDistance=.06; ssao.normalRenderTarget.depthTexture=ssao.beautyRenderTarget.depthTexture; ssao.beautyRenderTarget.depthTexture=null; ssao.beautyRenderTarget.setSize(4,4); /* sügavus tuleb normaalide passist, beauty-render on tühine */ aoRT=new THREE.WebGLRenderTarget(aw,ah); grade.uniforms.tAO.value=aoRT.texture;
+      ssao.render=function(rn,wb){ this.overrideVisibility(); this.renderOverride(rn,this.normalMaterial,this.normalRenderTarget,0x7777ff,1); this.restoreVisibility(); const u=this.ssaoMaterial.uniforms; u.kernelRadius.value=this.kernelRadius; u.minDistance.value=this.minDistance; u.maxDistance.value=this.maxDistance;
+        this.renderPass(rn,this.ssaoMaterial,this.ssaoRenderTarget); this.copyMaterial.uniforms.tDiffuse.value=this.ssaoRenderTarget.texture; this.copyMaterial.blending=THREE.NoBlending; this.renderPass(rn,this.copyMaterial,wb); }; }
     c={composer,rp,bloom,grade,ssao,aoRT,w,h}; composers[key]=c; grade.uniforms.exposure.value=SET.night?1.18:1.12; }
   c.bloom.enabled=bloomOn; return c; }
 function renderWith(cam,key,x,y,w,h){ renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); if(POST){ const c=getComposer(key,w,h); c.rp.camera=cam;
     const useAO=SET.ssao&&c.ssao&&state.mode!=='menu'; c.grade.uniforms.aoOn.value=useAO?1:0;
     const sm=state.slowmo>0?Math.min(1,state.slowmo/.6):0; c.grade.uniforms.vig.value=.42+sm*.3; c.grade.uniforms.sat.value=1.1+sm*.35;
     if(useAO){ c.ssao.camera=cam; renderer.setScissorTest(false); const hid=[]; scene.traverse(o=>{ if((o.isSprite||o.isPoints||o.isSkinnedMesh)&&o.visible){ o.visible=false; hid.push(o); } }); c.ssao.render(renderer,c.aoRT,null,0,false); for(const o of hid)o.visible=true; renderer.setScissorTest(true); renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); }
-    c.composer.render(); } else renderer.render(scene,cam); }
+    renderer.shadowMap.needsUpdate=shadowDirty; shadowDirty=false; c.composer.render(); } else { renderer.shadowMap.needsUpdate=shadowDirty; shadowDirty=false; renderer.render(scene,cam); } }
 addEventListener('keydown',e=>{ if(e.code==='KeyF'&&state.mode!=='menu'){ bloomOn=!bloomOn; SET.bloom=bloomOn; saveSettings(); showMsg('',bloomOn?'EFEKTID SEES':'EFEKTID VÄLJAS',1); } });
 function faceCam(cam){ V54.face(cam); for(const e of ents){ const u=e.mesh.userData; if(u.M&&u.M.paper&&e.mesh.visible){ e.mesh.rotation.y=Math.atan2(cam.position.x-e.pos.x,cam.position.z-e.pos.z); } } }
 function fpvHide(p){ if(!SET.fpv)return false; if(typeof VM!=='undefined')VM.show(p,true); if(!p.mesh||!p.mesh.visible)return false; p.mesh.visible=false; return true; }
 function fpvShow(p,h){ if(typeof VM!=='undefined')VM.show(p,false); if(h)p.mesh.visible=true; }
-function setFpv(on){ on=!!on; if(on===!!SET.fpv)return; if(on){ SET.acBefore=SET.autoCam; SET.autoCam=false; } else SET.autoCam=SET.acBefore!==undefined?SET.acBefore:true; SET.fpv=on; document.body.classList.toggle('fpv',on); for(const p of state.players){ p.camPos=null; p.refYaw=undefined; } saveSettings(); document.querySelectorAll('#camSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===on)); }
-function renderViews(){ if(V56.render())return;
+function setFpv(on){ on=!!on; if(on===!!SET.fpv)return; SET.fpv=on; document.body.classList.toggle('fpv',on); for(const p of state.players){ p.camPos=null; p.refYaw=undefined; } saveSettings(); document.querySelectorAll('#camSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===on)); }
+function renderViews(){ shadowDirty=true; if(V56.render())return;
   const W=innerWidth,H=innerHeight;
   if(state.mode==='menu'||state.mode==='over'||!state.players.length){ renderer.setScissorTest(true); camera.aspect=W/H; camera.updateProjectionMatrix(); renderWith(camera,'menu',0,0,W,H); renderer.setScissorTest(false); return; }
   const n=state.players.length; renderer.setScissorTest(true);
