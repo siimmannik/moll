@@ -9800,12 +9800,19 @@ function updateCamera(dt){
     p.fovKick=(p.fovKick||0)*Math.max(0,1-dt*3.5); p.cam.fov=60+p.fovKick*14+(p.dash?8:0);
   }
 }
-const GradeShader={ uniforms:{tDiffuse:{value:null},tAO:{value:null},aoOn:{value:0},vig:{value:.42},sat:{value:1.1},exposure:{value:1.15}},
+const GradeShader={ uniforms:{tDiffuse:{value:null},tAO:{value:null},aoOn:{value:0},vig:{value:.42},sat:{value:1.1},exposure:{value:1.15},soft:{value:new THREE.Vector3(.15,0,0)}},
   vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader:`uniform sampler2D tDiffuse,tAO; uniform float vig,sat,exposure,aoOn; varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse,tAO; uniform float vig,sat,exposure,aoOn; uniform vec3 soft; varying vec2 vUv;
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
     void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb*exposure; if(aoOn>.5){ float ao=texture2D(tAO,vUv).r; c*=mix(1.,ao,.85); } c=aces(c); float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,sat);
-      vec2 q=vUv-.5; c*=1.-vig*dot(q,q)*2.2; c=pow(c,vec3(1./2.2)); gl_FragColor=vec4(c,1.); }` };
+      vec2 q=vUv-.5; c*=1.-vig*dot(q,q)*2.2; c=pow(c,vec3(1./2.2));
+      // pehmemad värvid: ainult kõige erksam ots (soft.x lävi, soft.y tugevus) ja heledaim ots (soft.z) surutakse kokku
+      if(soft.y>0.||soft.z>0.){ float mx=max(c.r,max(c.g,c.b)), ch=mx-min(c.r,min(c.g,c.b)), l2=dot(c,vec3(.299,.587,.114));
+        float nch=min(ch,soft.x)+max(ch-soft.x,0.)*(1.-soft.y); c=vec3(l2)+(c-vec3(l2))*(nch/max(ch,1e-4));
+        float nl=min(l2,.72)+max(l2-.72,0.)*(1.-soft.z); c*=nl/max(l2,1e-4); }
+      gl_FragColor=vec4(c,1.); }` };
+// Areenistiili värvide pehmendus [lävi, küllastuse kokkusurumine, heleduse kokkusurumine]; krüpt jääb nagu on. window.MOLL_NOSOFT lülitab välja.
+const SOFT_LOOK={farm:[.15,.45,.3],kosmos:[.15,.5,0],piraat:[.15,.4,.35],tallinn:[.2,.35,.4],linn:[.2,.35,.2],volur:[.2,.35,0]};
 const composers={}; let bloomOn=SET.bloom;
 function getComposer(key,w,h){ let c=composers[key]; if(c&&(c.w!==w||c.h!==h)){ c.composer.renderTarget1.dispose(); c.composer.renderTarget2.dispose(); c=null; }
   if(!c){ const hf=renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float'); const type=hf?THREE.HalfFloatType:THREE.UnsignedByteType;
@@ -9819,9 +9826,12 @@ function getComposer(key,w,h){ let c=composers[key]; if(c&&(c.w!==w||c.h!==h)){ 
   c.bloom.enabled=bloomOn; return c; }
 function renderWith(cam,key,x,y,w,h){ renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); if(POST){ const c=getComposer(key,w,h); c.rp.camera=cam;
     const useAO=SET.ssao&&c.ssao&&state.mode!=='menu'; c.grade.uniforms.aoOn.value=useAO?1:0;
-    const sm=state.slowmo>0?Math.min(1,state.slowmo/.6):0; c.grade.uniforms.vig.value=.42+sm*.3; c.grade.uniforms.sat.value=1.1+sm*.35;
+    const sm=state.slowmo>0?Math.min(1,state.slowmo/.6):0; c.grade.uniforms.vig.value=.42+sm*.3; c.grade.uniforms.sat.value=1.1+sm*.35; { const T=currentTheme(), L=(!window.MOLL_NOSOFT&&T&&SOFT_LOOK[T.key])||null; c.grade.uniforms.soft.value.set(L?L[0]:.15,L?L[1]:0,L?L[2]:0); }
     if(useAO){ c.ssao.camera=cam; renderer.setScissorTest(false); const hid=[]; scene.traverse(o=>{ if((o.isSprite||o.isPoints||o.isSkinnedMesh)&&o.visible){ o.visible=false; hid.push(o); } }); c.ssao.render(renderer,c.aoRT,null,0,false); for(const o of hid)o.visible=true; renderer.setScissorTest(true); renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); }
-    shadowPrep(); c.composer.render(); } else { shadowPrep(); renderer.render(scene,cam); } }
+    shadowPrep(); c.composer.render(); } else { softLite(); shadowPrep(); renderer.render(scene,cam); } }
+// Telefon ja säästurežiim (ilma järeltöötluseta): sama pehmendus ligikaudu, lõuendi CSS-filtriga
+let softLiteKey=null; function softLite(){ const T=currentTheme(), L=(!window.MOLL_NOSOFT&&T&&SOFT_LOOK[T.key])||null, k=L?T.key:''; if(k===softLiteKey)return; softLiteKey=k;
+  renderer.domElement.style.filter=L?('saturate('+(1-L[1]*.6).toFixed(2)+')'+(L[2]?' brightness('+(1-L[2]*.2).toFixed(2)+')':'')):''; }
 function faceCam(cam){ V54.face(cam); for(const e of ents){ const u=e.mesh.userData; if(u.M&&u.M.paper&&e.mesh.visible){ e.mesh.rotation.y=Math.atan2(cam.position.x-e.pos.x,cam.position.z-e.pos.z); } } }
 function fpvHide(p){ if(!SET.fpv)return false; if(typeof VM!=='undefined')VM.show(p,true); if(!p.mesh||!p.mesh.visible)return false; p.mesh.visible=false; return true; }
 function fpvShow(p,h){ if(typeof VM!=='undefined')VM.show(p,false); if(h)p.mesh.visible=true; }
