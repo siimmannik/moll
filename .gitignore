@@ -1,0 +1,7 @@
+# ehituse vahe- ja kõrvalsaadused (tools/repo_build.sh teeb need uuesti)
+/dist/
+/moll.html
+/models/opt/
+/src/index.html
+/src/v54.js
+node_modules/

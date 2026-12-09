@@ -1,0 +1,29 @@
+#combo{position:absolute;right:26px;top:118px;text-align:right;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;pointer-events:none;--cc:#fff}
+#combo.show{opacity:1;transform:scale(1)}
+#combo b{display:block;font:64px/1 var(--display);color:var(--cc);letter-spacing:.04em;text-shadow:0 4px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.5)}
+#combo span{display:block;font:26px/1 var(--display);letter-spacing:.12em;color:var(--cc);text-shadow:0 2px 0 #000}
+#combo em{display:block;height:5px;width:120px;margin:6px 0 0 auto;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden}
+#combo em i{display:block;height:100%;background:var(--cc);width:100%}
+#combo.pop b{animation:cpop .22s ease-out}
+@keyframes cpop{0%{transform:scale(1.6) rotate(-6deg)}100%{transform:scale(1) rotate(0)}}
+#cards{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(10,12,20,.55),rgba(5,6,12,.88));z-index:40;font-family:var(--body)}
+#cards.show{display:flex;animation:cfade .3s ease-out}
+@keyframes cfade{from{opacity:0}to{opacity:1}}
+#cards .ch{font:54px/1 var(--display);letter-spacing:.08em;color:var(--accent);text-shadow:0 4px 0 #7a5a00,0 10px 30px #000;margin-bottom:26px;text-align:center}
+#cards .ch small{display:block;font:500 14px var(--body);letter-spacing:.2em;color:var(--muted);margin-top:10px;text-shadow:none}
+#cards .crow{display:flex;gap:26px}
+#cards .cc{position:relative;width:230px;min-height:320px;padding:22px 18px 16px;box-sizing:border-box;border-radius:18px;background:linear-gradient(170deg,#262c3d,#151925);border:3px solid var(--rc);box-shadow:0 0 0 0 var(--rc),0 14px 30px rgba(0,0,0,.6);text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;align-items:center;animation:cin .45s cubic-bezier(.2,1.4,.4,1) backwards}
+#cards .cc:nth-child(2){animation-delay:.08s}#cards .cc:nth-child(3){animation-delay:.16s}
+@keyframes cin{from{transform:translateY(60px) rotate(-8deg) scale(.7);opacity:0}}
+#cards .cc.sel,#cards .cc:hover{transform:translateY(-14px) scale(1.06);box-shadow:0 0 34px 4px var(--rc),0 18px 40px rgba(0,0,0,.7)}
+#cards .cc.took{animation:ctook .4s ease-in forwards}
+@keyframes ctook{to{transform:translateY(-80px) scale(1.25);opacity:0}}
+#cards .cn{position:absolute;top:10px;left:12px;font:26px/1 var(--display);color:var(--rc);opacity:.85}
+#cards .ci{font-size:78px;line-height:1;margin:8px 0 12px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+#cards .ct{font:34px/1 var(--display);letter-spacing:.06em;color:#fff;text-shadow:0 3px 0 #000}
+#cards .cd{font:500 15px/1.35 var(--body);color:#dfe3ee;margin:12px 0 10px;flex:1}
+#cards .cs{display:flex;gap:6px;justify-content:center;min-height:14px}
+#cards .cs i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.25)}
+#cards .cs i.h{background:var(--rc);border-color:var(--rc)}
+#cards .cs i.n{border-color:var(--rc);animation:blink .6s steps(2) infinite}
+#cards .cr{margin-top:10px;font:700 11px var(--body);letter-spacing:.2em;color:var(--rc)}

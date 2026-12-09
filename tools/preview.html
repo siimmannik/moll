@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>GLB eelvaade</title>
+<style>body{margin:0;background:#223}canvas{display:block}#info{position:fixed;left:6px;top:6px;color:#fff;font:12px monospace;white-space:pre}</style>
+<script src="/build/vendor/three.min.js"></script>
+<script src="/build/vendor/GLTFLoader.js"></script>
+<script src="/build/vendor/SkeletonUtils.js"></script>
+<div id="info" style="display:none"></div>
+<script>
+// ?glb=models/opt/x.glb&anims=Idle,Run&frames=6&az=0.6&prefix=Kapi_&size=200
+const q=new URLSearchParams(location.search);
+const glbPath=q.get('glb'); const wantAnims=(q.get('anims')||'').split(',').filter(Boolean); const NF=+(q.get('frames')||6); const az=+(q.get('az')||0.65); const el=+(q.get('el')||0.35); const SZ=+(q.get('size')||200); const prefix=q.get('prefix')||''; const dist=+(q.get('dist')||5.5); const cy=+(q.get('cy')||1.1);
+const info=document.getElementById('info');
+window.DONE=false; window.REPORT={};
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); renderer.setPixelRatio(1); renderer.outputEncoding=THREE.sRGBEncoding; renderer.shadowMap.enabled=true; document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x2b2f3a);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,.9)); const sun=new THREE.DirectionalLight(0xffffff,1.0); sun.position.set(3,6,4); sun.castShadow=true; scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x556070})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const grid=new THREE.GridHelper(6,6,0x88aacc,0x445566); grid.position.y=.01; scene.add(grid);
+const cam=new THREE.PerspectiveCamera(35,1,0.1,100);
+function setCam(a,e){ cam.position.set(Math.sin(a)*Math.cos(e)*dist,Math.sin(e)*dist+cy,Math.cos(a)*Math.cos(e)*dist); cam.lookAt(0,cy,0); }
+const loader=new THREE.GLTFLoader();
+loader.load(glbPath,g=>{
+  const names=g.animations.map(a=>a.name+'('+a.duration.toFixed(2)+'s)');
+  const meshes=[]; g.scene.traverse(o=>{ if(o.isMesh){ meshes.push(o.name+(o.isSkinnedMesh?'*':'')); o.castShadow=true; o.frustumCulled=false; if(prefix&&!o.name.startsWith(prefix)) o.visible=false; } });
+  const box=new THREE.Box3().setFromObject(g.scene); const size=new THREE.Vector3(); box.getSize(size);
+  REPORT={anims:names,meshes,size:[size.x,size.y,size.z].map(v=>+v.toFixed(2)),min:box.min.toArray().map(v=>+v.toFixed(2)),max:box.max.toArray().map(v=>+v.toFixed(2))};
+  info.textContent=JSON.stringify(REPORT,null,1);
+  const anims=wantAnims.length?wantAnims:g.animations.map(a=>a.name);
+  const rows=anims.length, cols=NF; const W=cols*SZ, H=rows*SZ; renderer.setSize(W,H);
+  const out=document.createElement('canvas'); out.width=W; out.height=H; const ctx=out.getContext('2d'); document.body.appendChild(out); renderer.domElement.style.display='none';
+  const mixer=new THREE.AnimationMixer(g.scene); scene.add(g.scene);
+  ctx.fillStyle='#2b2f3a'; ctx.fillRect(0,0,W,H);
+  anims.forEach((nm,r)=>{
+    const clip=THREE.AnimationClip.findByName(g.animations,nm); if(!clip){ ctx.fillStyle='#f66'; ctx.fillText('PUUDUB '+nm,4,r*SZ+14); return; }
+    mixer.stopAllAction(); const act=mixer.clipAction(clip); act.reset(); act.setLoop(THREE.LoopOnce,1); act.clampWhenFinished=true; act.play();
+    for(let i=0;i<cols;i++){ const t=clip.duration*(i/(cols-1))*0.999; mixer.setTime(0); mixer.setTime(t); setCam(az+(q.get('spin')?i/cols*Math.PI*2:0),el);
+      renderer.setSize(SZ,SZ); cam.aspect=1; cam.updateProjectionMatrix(); renderer.render(scene,cam); ctx.drawImage(renderer.domElement,i*SZ,r*SZ); }
+    ctx.fillStyle='#ffd23f'; ctx.font='bold 13px monospace'; ctx.fillText(nm+' '+clip.duration.toFixed(2)+'s',4,r*SZ+14);
+  });
+  window.DONE=true;
+},undefined,err=>{ info.textContent='VIGA '+err; REPORT={error:String(err)}; window.DONE=true; });
+</script>
