@@ -37,7 +37,7 @@ body.touch.ingame #tc,body.touch.netguest:not(.netwait) #tc{display:block}
 .tb.sm{width:46px;height:46px;font-size:22px}
 #tbTurn{right:calc(204px + env(safe-area-inset-right));bottom:74px}
 #tbDance{right:calc(216px + env(safe-area-inset-right));bottom:16px}
-#tbPause{left:50%;margin-left:-23px;bottom:8px;width:46px;height:38px;border-radius:12px;font-size:17px;opacity:.8}
+#tbPause{left:50%;margin-left:-23px;bottom:calc(8px + env(safe-area-inset-bottom));width:46px;height:38px;border-radius:12px;font-size:17px;opacity:.8}
 body.netguest #tbPause{display:none}
 body.touch #pause{pointer-events:auto}
 @media (orientation:portrait){ body.touch.ingame #rot,body.touch.netguest:not(.netwait) #rot{display:flex} }

@@ -1,6 +1,6 @@
 const V56=(()=>{
   const Q=new URLSearchParams(location.search);
-  let TOUCH=matchMedia('(pointer:coarse)').matches||Q.has('touch'); let built=false;
+  let TOUCH=matchMedia('(pointer:coarse)').matches||Q.has('touch'); let built=false; const PORTRAIT=matchMedia('(orientation:portrait)');
   const T={mx:0,mz:0,atk:false,sup:false,z:false,jump:false,turn:false,dance:false,dy:0,dp:0};
   const NET={role:null,peer:null,conn:null,call:null,code:'',aspect:16/9,cv:null,cx:null,adest:null,hudT:0,lastHud:'',lastCards:'',lastMode:'',allow:false,hero:'',
     R:{mx:0,mz:0,atk:false,sup:false,z:false,atkL:false,supL:false,zL:false,jump:false,turn:false,dance:false,dy:0,pitch:null}};
@@ -100,6 +100,8 @@ const V56=(()=>{
     if(PF.warm>0){ PF.warm-=rdt; return; } PF.t+=rdt; PF.n++; if(PF.t<4)return; const fps=PF.n/PF.t; PF.t=PF.n=0;
     if(fps<27&&PF.lvl<2){ PF.lvl++; PF.warm=2; try{ localStorage.setItem('moll_perf',PF.lvl); }catch(e){} perfApply(); } }
   function update(rdt){ const play=state.mode==='play'||state.mode==='pause'; document.body.classList.toggle('ingame',play); perf();
+    /* telefon püsti: „keera külili“ kate on ees, mäng jääb seniks pausile (külaline pausi panna ei saa) */
+    if(TOUCH&&state.mode==='play'&&NET.role!=='guest'&&PORTRAIT.matches)setPause(true);
     if(NET.role!=='host'||!NET.conn)return; const h=$('#hud'); if(play&&state.players.length>1&&h.classList.contains('split')){ h.classList.remove('split'); h.classList.add('p1','net'); }
     if(state.mode!==NET.lastMode){ const was=NET.lastMode; NET.lastMode=state.mode; if(play&&was!=='play'&&was!=='pause')V58.hostStart(); if(!play)V58.hostStop(); send({t:'m',m:state.mode,w:state.wave,s:state.score}); }
     V58.hostTick(rdt);

@@ -124,8 +124,9 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
 #over .stats{display:flex;justify-content:center;gap:34px;margin:14px 0 22px}
 #over .stats div b{display:block;font:44px/1 var(--display);color:var(--accent)}
 #over .stats div span{font:500 10px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-#diag{position:fixed;right:10px;bottom:6px;z-index:50;font:600 11px var(--body);color:#9aa3b5;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:5px;pointer-events:none;letter-spacing:.04em}
+#diag{position:fixed;right:10px;bottom:6px;z-index:50;font:600 11px var(--body);color:#9aa3b5;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:5px;pointer-events:none;letter-spacing:.04em;display:none}
 #diag.bad{color:#ff8a8a}
+#diag.bad,body.dbg #diag{display:block}
 #diagbox{position:fixed;left:10px;bottom:6px;z-index:50;max-width:min(560px,80vw);font:500 11px/1.35 var(--body);color:#ffd0d0;background:rgba(40,0,0,.75);padding:6px 9px;border-radius:6px;white-space:pre-wrap;word-break:break-all;pointer-events:none}
 #pause{pointer-events:none;position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(18,21,28,.6);font:64px var(--display);color:var(--accent);letter-spacing:.1em}
 #pause.show{display:flex;flex-direction:column;gap:10px}
@@ -237,6 +238,8 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
 #menu .pick .hero:nth-of-type(odd){transform:rotate(-1.4deg)}#menu .pick .hero:nth-of-type(even){transform:rotate(1.1deg)}
 #menu .hero::before{content:'';position:absolute;top:-11px;left:50%;width:74px;height:22px;margin-left:-37px;background:var(--tape);transform:rotate(-4deg);box-shadow:0 1px 2px rgba(0,0,0,.15);clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,2% 96%,0 50%);z-index:2}
 #menu .hero:hover{transform:rotate(0) translateY(-4px)!important;box-shadow:5px 8px 0 rgba(35,32,50,.2)}
+#menu .hero{padding-bottom:16px}
+#menu .hero.on::after{z-index:-1} /* valiku ring jääb teksti alla, muidu lõikab see kirjeldusest läbi */
 #menu .hero.on{transform:rotate(0) translateY(-6px) scale(1.03)!important;box-shadow:6px 10px 0 rgba(35,32,50,.22);background:var(--grain),#fffbe3}
 #menu .hero.on::after{content:'';position:absolute;inset:-14px -12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cpath d='M100 6C160 4 196 40 194 100S158 196 98 194 4 160 6 98 52 8 112 10' fill='none' stroke='%23e63946' stroke-width='4.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M96 12C150 8 190 46 188 102S150 190 100 188 10 156 12 100 50 14 104 14' fill='none' stroke='%23e63946' stroke-width='2.6' stroke-linecap='round' opacity='.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 #menu .hero .thumb{order:-2;position:static;display:block;width:100%;height:104px;object-fit:contain;margin:0 0 8px;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--hc) 38%,transparent),transparent 70%);filter:drop-shadow(2px 3px 0 rgba(35,32,50,.25));border-radius:6px}
@@ -330,7 +333,7 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
 #cards .cc:nth-child(1){transform:rotate(-2deg)}#cards .cc:nth-child(3){transform:rotate(2deg)}
 #cards .cc.sel,#cards .cc:hover{transform:rotate(0) translateY(-16px) scale(1.07);box-shadow:8px 14px 0 rgba(0,0,0,.5),0 0 0 4px var(--rc)}
 #cards .cn{font:28px/1 var(--display);color:var(--ink);opacity:.5}
-#cards .ct{font:32px/1 var(--display);color:var(--ink);text-shadow:none;letter-spacing:.01em}
+#cards .ct{font:32px/1 var(--display);color:var(--ink);text-shadow:none;letter-spacing:.01em;max-width:100%}
 #cards .cd{font:19px/1.25 var(--hand);color:var(--ink)}
 #cards .cs i{border:2px solid var(--ink);background:#fff}
 #cards .cs i.h{background:var(--rc);border-color:var(--ink)}
@@ -343,6 +346,9 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
 #subs b{-webkit-text-stroke:1.2px var(--ink);paint-order:stroke fill}
 .pp .keys{font-size:12.5px}
 .pp .keys kbd{border-bottom-width:2px!important;font-size:11.5px!important}
+#hud .pp .keys{line-height:1.75;max-height:140px;overflow:hidden;transition:opacity .8s,max-height .8s,margin .8s}
+#hud .pp .keys kbd{font:11.5px/1 var(--hand)!important;padding:1px 4px 0!important;border-bottom-width:2px!important}
+#hud.keysoff .pp .keys{opacity:0;max-height:0;margin-top:0}
 
 </style>
 
@@ -412,7 +418,7 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
         <div class="edtools">
           <span class="lbl2">{{ui.kaart}}</span><select id="mapSel"></select>
           <span class="lbl2">{{ui.stiil}}</span><select id="mapTheme"><option value="krupt">{{style.krupt}}</option><option value="linn">{{style.linn}}</option><option value="farm">{{style.farm}}</option><option value="kosmos">{{style.kosmos}}</option><option value="piraat">{{style.piraat}}</option><option value="volur">{{style.volur}}</option></select>
-          <input type="text" id="mapName" placeholder="{{ui.uue_kaardi_nimi}}" maxlength="24">
+          <span class="lbl2">{{ed.name}}</span><input type="text" id="mapName" style="width:120px" placeholder="{{ui.uue_kaardi_nimi}}" maxlength="24">
           <span class="lbl2">{{ui.laius}}</span><input type="number" id="mapW" min="8" max="24" value="16">
           <span class="lbl2">{{ui.korgus}}</span><input type="number" id="mapH" min="8" max="24" value="15">
           <button class="btn2" id="mapNew">{{ui.uus_tuhi}}</button>
@@ -436,7 +442,7 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
     <div id="over">
       <b class="big">{{ui.mang_labi}}</b>
       <div class="stats"><div><b id="oWave">0</b><span>{{ui.lainet}}</span></div><div><b id="oScore">0</b><span>{{ui.punkti}}</span></div><div><b id="oKills">0</b><span>{{ui.botti_maha}}</span></div><div><b id="oCombo">0</b><span>{{ui.parim_kombo}}</span></div></div>
-      <button id="again" class="" style="background:var(--accent);color:#1b1500;border:0;border-radius:10px;font:30px/1 var(--display);letter-spacing:.1em;padding:12px 30px;cursor:pointer;box-shadow:0 5px 0 #a87f00">{{ui.uuesti}}</button>
+      <button id="again" class="" style="background:var(--accent);color:#1b1500;border:0;border-radius:10px;font:30px/1 var(--display);letter-spacing:.1em;padding:12px 30px;cursor:pointer;box-shadow:0 5px 0 #a87f00">{{ui.uuesti}}</button> <button id="overMenu" class="btn2" style="font-size:22px;padding:10px 18px;margin-left:10px;vertical-align:middle">{{over.menu}}</button>
     </div>
   </div>
 </div>
@@ -1148,7 +1154,7 @@ const MODELS={
 };
 const GLTF={}; // laetud gltf-id võtme järgi
 function b64ToBuf(b64){ const bin=atob(b64); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return u.buffer; }
-function diag(t,bad=false){ const d=document.getElementById('diag'); if(!d)return; d.textContent=t; d.classList.toggle('bad',bad); }
+function diag(t,bad=false){ const d=document.getElementById('diag'); if(!d)return; if(/[?&]debug\b/.test(location.search))document.body.classList.add('dbg'); d.textContent=t; d.classList.toggle('bad',bad); }
 window.addEventListener('error',e=>{ diag(TX('diag.error',{msg:(e.message||'?').slice(0,120)}),true); });
 window.addEventListener('unhandledrejection',e=>{ diag(TX('diag.error',{msg:String(e.reason&&e.reason.message||e.reason).slice(0,120)}),true); });
 /* Mudelid ja vokaalid tulevad kolmel moel:
@@ -1388,7 +1394,9 @@ function meteor(at,owner){
   fx.push({m:rock,t:0,life:.9,kind:'meteor',at,owner});
 }
 function shake(a){ state.shake=Math.max(state.shake,a); }
-function floatText(pos,txt,cls=''){ const c=document.createElement('canvas'); c.width=256; c.height=96; const g=c.getContext('2d'); const big=cls.includes('big');
+const TEXT_MAX=6; /* korraga ekraanil; vanim läheb ära, muidu katab kuhi vaate */
+function floatText(pos,txt,cls=''){ while(texts.length>=TEXT_MAX){ const o=texts.shift(); scene.remove(o.sp); o.sp.material.map.dispose(); o.sp.material.dispose(); }
+  const c=document.createElement('canvas'); c.width=256; c.height=96; const g=c.getContext('2d'); const big=cls.includes('big');
   g.font=`${big?64:44}px Bangers, Impact, sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.lineWidth=8; g.strokeStyle='#000'; g.strokeText(txt,128,50); g.fillStyle=big?'#ffd23f':(cls.includes('hurt')?'#ff6b6b':(cls.includes('heal')?'#5ee06b':'#fff')); g.fillText(txt,128,50);
   const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding; const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false})); sp.renderOrder=950;
   sp.scale.set(big?3.2:2.2,big?1.2:.85,1); sp.position.set(pos.x+rand(-.5,.5),pos.y+2.6,pos.z+rand(-.3,.3)); scene.add(sp); texts.push({sp,life:.9,t:0}); }
@@ -1936,6 +1944,7 @@ function sayText(e,text,dur=3){ bubble(e,text,dur); subtitle(e.shortName||e.labe
 /* ---------------- HUD ---------------- */
 let msgT=0; function showMsg(a,b,t){ const m=$('#msg'); m.querySelector('b').textContent=a; m.querySelector('span').textContent=b; m.classList.add('show'); msgT=t; }
 function updateHud(dt){
+  $('#hud').classList.toggle('keysoff',state.time>20);
   if(flashT>0){ flashT-=dt; $('#flash').style.opacity=clamp(flashT*2.5,0,1); }
   if(msgT>0){ msgT-=dt; if(msgT<=0)$('#msg').classList.remove('show'); }
   $('#scoreV').textContent=state.score; $('#coins').textContent='🪙 '+(state.coins||0); const cp=chestProgress(); $('#chestBar').style.display=cp>0?'block':'none'; $('#chestBar').querySelector('i').style.width=(cp*100)+'%';
@@ -2069,7 +2078,9 @@ function exitToMenu(){ V52.leave(); if(document.pointerLockElement===canvas)docu
 $('#pResume').addEventListener('click',()=>{ setPause(false); tryLock(); });
 $('#pMenu').addEventListener('click',exitToMenu);
 function gameOver(){ state.mode='over'; $('#oCombo').textContent=V52.CB.best; V52.leave(); if(document.pointerLockElement===canvas)document.exitPointerLock(); setTimeout(()=>{ $('#oWave').textContent=state.wave; $('#oScore').textContent=state.score; $('#oKills').textContent=state.kills; $('#front').style.display='none'; $('#over').classList.add('show'); $('#menu').classList.remove('hidden'); $('#hud').classList.add('hidden'); },1200); }
-$('#again').addEventListener('click',()=>{ $('#over').classList.remove('show'); $('#settings').style.display='none'; $('#front').style.display=''; state.mode='menu'; for(const e of [...ents])removeEntity(e); });
+let overRestart=true; /* UUESTI: läbi menüü oleku kohe uus mäng samade valikutega; MENÜÜ: jääb menüüsse */
+$('#again').addEventListener('click',()=>{ $('#over').classList.remove('show'); $('#settings').style.display='none'; $('#front').style.display=''; state.mode='menu'; for(const e of [...ents])removeEntity(e); if(overRestart)setTimeout(()=>{ const b=$('#start'); if(state.mode==='menu'&&!b.disabled)b.click(); },30); });
+$('#overMenu').addEventListener('click',()=>{ overRestart=false; $('#again').click(); overRestart=true; });
 $('#start').addEventListener('click',startGame);
 document.querySelectorAll('.row .seg button[data-n]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.row .seg button[data-n]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); state.nPlayers=+b.dataset.n; $('#pick2').style.display=state.nPlayers===2?'':'none'; }));
 $('#modeSeg').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.m===SET.gameMode); b.addEventListener('click',()=>{ SET.gameMode=b.dataset.m; saveSettings(); $('#modeSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); });
@@ -2213,12 +2224,13 @@ const V52=(()=>{
     return out; }
   function openPicker(){ if(!PL().length)return; PICK.queue=PL().slice(); nextPick(); }
   function nextPick(){ const p=PICK.queue.shift(); if(!p){ closePicker(); return; } PICK.p=p; PICK.opts=rollCards(p); if(!PICK.opts.length){ nextPick(); return; } PICK.sel=1; PICK.acceptT=.7; PICK.on=true; $('#msg').classList.remove('show');
-    if(document.pointerLockElement)document.exitPointerLock(); renderPicker(); $('#cards').classList.add('show'); sfx('ready'); }
+    if(document.pointerLockElement)document.exitPointerLock(); $('#cards').classList.add('show'); renderPicker(); sfx('ready'); }
   function renderPicker(){ const el=$('#cards'); const p=PICK.p; const who=PL().length>1?`<b style="color:${p.hero.color}">${p.hero.name}</b> ${TX('cards.picks')}`:TX('txt.vali_uks_kaart');
     el.innerHTML=`<div class="ch">${who}<small>${TX('cards.keys_hint')}</small></div><div class="crow">`+PICK.opts.map((c,i)=>{ const R=RAR[c.r]; const l=lv(p,c.k);
       const stars=c.max<9?Array.from({length:c.max},(_,j)=>`<i class="${j<l?'h':(j===l?'n':'')}"></i>`).join(''):'';
       return `<div class="cc${i===PICK.sel?' sel':''}" data-i="${i}" style="--rc:${R.c}"><div class="cn">${i+1}</div><div class="ci">${c.ic}</div><div class="ct">${c.nm}</div><div class="cd">${c.d}</div><div class="cs">${stars}</div><div class="cr">${R.nm}</div></div>`; }).join('')+'</div>';
-    el.querySelectorAll('.cc').forEach(d=>d.addEventListener('click',()=>{ if(PICK.acceptT<=0)choose(+d.dataset.i); })); }
+    el.querySelectorAll('.cc').forEach(d=>d.addEventListener('click',()=>{ if(PICK.acceptT<=0)choose(+d.dataset.i); }));
+    const fit=()=>el.querySelectorAll('.ct').forEach(t=>{ let fs=32; t.style.fontSize=''; while(t.clientWidth&&t.scrollWidth>t.clientWidth&&fs>14){ fs-=2; t.style.fontSize=fs+'px'; } }); fit(); requestAnimationFrame(fit); /* pikk pealkiri (MAANDUMISPAUK) kahaneb kaardi laiusesse */ }
   function choose(i){ if(PICK.lock)return; const c=PICK.opts[i]; const p=PICK.p; if(!c||!p)return; p.up=p.up||{}; p.up[c.k]=(p.up[c.k]||0)+1; applyCard(p,c.k);
     sfx('super'); const el=$('#cards').querySelectorAll('.cc')[i]; if(el)el.classList.add('took');
     floatText(V3(p.pos.x,(p.height||2.6)+.6,p.pos.z),c.nm+'!','big'); ringFx(p.pos,3,parseInt(RAR[c.r].c.slice(1),16)); puff(p.pos,{color:parseInt(RAR[c.r].c.slice(1),16),size:1.3,n:10,add:true,speed:1.8,rise:2,life:.7,y:p.pos.y+1});
