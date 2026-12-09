@@ -380,6 +380,10 @@
   "BOB",
   "STEVE"
  ],
+ "gfx.auto": "Auto",
+ "gfx.high": "High",
+ "gfx.low": "Low",
+ "gfx.mid": "Medium",
  "hats.bandana.nm": "Red bandana",
  "hats.crown.nm": "Gold crown",
  "hats.halo.nm": "Star halo",
@@ -1113,6 +1117,7 @@
  "ui.duell": "DUEL",
  "ui.duell_vastased_tulevad_ukshaaval_iga": "Duel: foes come one at a time, each with a name, a personality and a big mouth. Rumble: the whole gang at once.",
  "ui.efektid_bloom": "Effects (bloom)",
+ "ui.graafika": "Graphics",
  "ui.haale_valjus": "Voice volume",
  "ui.heli": "Sound",
  "ui.hiire_tundlikkus": "Mouse sensitivity",
