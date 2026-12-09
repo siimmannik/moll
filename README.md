@@ -19,3 +19,15 @@ Muudatuse tegemine: muuda faile kaustas `src/`, siis
     bash tools/repo_build.sh
 
 See ehitab mängu ja uuendab juurkausta `index.html`-i. Juurkausta `index.html`-i käsitsi ei muudeta. Vaja on Node'i ja Python 3.
+
+## Tekstid ja keeled
+
+Kõik mängijale nähtavad tekstid on failis `src/i18n/et.json` (võti → tekst või repliikide loend). Koodi sisse teksti ei kirjutata.
+
+- koodis: `TX('võti')`, muutujatega `TX('hud.wave',{n:state.wave})` (tekstis `LAINE {n}`), repliikide loend `TXL('võti')`
+- HTML-is (ka koodi sees olevas HTML-tekstis, mis käib läbi `TXH('…')`): `{{võti}}`
+- uus keel = uus fail `src/i18n/<keel>.json` samade võtmetega
+
+Ehitus (`tools/rebuild.sh`) käivitab `node tools/check_i18n.js` ja katkeb, kui võti on puudu, kui keeltes on eri võtmed või kohatäited, või kui koodis on nähtav tekst väljaspool tabelit. Nimed, mida mängija ei näe (animatsioonid, klahvid, salvestuste võtmed), on erandite failis `tools/i18n_allow.json`.
+
+Reegel: iga uus tekst lisatakse samas muudatuses kõigisse keelefailidesse.

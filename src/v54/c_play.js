@@ -1,7 +1,7 @@
   /* ---------- bossitrikid ---------- */
   const TR={rings:[],strikes:[],hint:{}};
   const BOSSTR={krupt:['bones','ring'],linn:['ring','charge'],farm:['charge','summon:rott:5'],kosmos:['laser','pull'],piraat:['tentacle','ring'],volur:['bolts','teleport'],tallinn:['summon:roomaja:6','ring']};
-  const TRMSG={ring:['LÖÖKLAINE!','hüppa sellest üle'],bones:['KONDISADU!','mine punasest ringist välja'],tentacle:['KOMBITSAD!','mine punasest ringist välja'],laser:['LASER!','mine punasest ringist välja'],bolts:['VÄLGULOITS!','mine punasest ringist välja'],charge:['TORMAB!','hüppa eest ära'],pull:['TÕMBEKIIR!','jookse eemale'],teleport:['HOPSTI!','ta ilmub su kõrvale'],summon:['ABIVÄGI!','boss kutsus sõbrad']};
+  const TRMSG={ring:TXL('trmsg.ring'),bones:TXL('trmsg.bones'),tentacle:TXL('trmsg.tentacle'),laser:TXL('trmsg.laser'),bolts:TXL('trmsg.bolts'),charge:TXL('trmsg.charge'),pull:TXL('trmsg.pull'),teleport:TXL('trmsg.teleport'),summon:TXL('trmsg.summon')};
   const hurt=(p,amt)=>damage(p,Math.round(amt*(SET.diff<.5?.15:SET.diff)),null,true);
   function addRing(x,z,col){ const g=new THREE.Group(); const a=new THREE.Mesh(new THREE.RingGeometry(.9,1,72),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false})); a.rotation.x=-Math.PI/2; a.position.y=.08;
     const b=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.55,72,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})); b.position.y=.3; g.add(a,b); g.position.set(x,0,z); scene.add(g); TR.rings.push({g,b,x,z,r:1.2,hit:new Set()}); sfx('boom'); shake(.4); }
@@ -31,14 +31,14 @@
         if(e.v54p<=0)addRing(e.pos.x,e.pos.z,0x59e0ff); continue; }
       if(e.dance>0||e.locked>0||e.slip)continue; e.v54t=(e.v54t===undefined?5:e.v54t)-dt; if(e.v54t<=0){ e.v54t=(e.phase>=3?4.2:6.5)+rand(0,2); bossTrick(e); } }
     for(let i=TR.rings.length-1;i>=0;i--){ const r=TR.rings[i]; r.r+=8.5*dt; r.g.scale.set(r.r,1,r.r); const k=r.r/30; r.b.material.opacity=.4*(1-k); r.g.children[0].material.opacity=.95*(1-k*k);
-      for(const p of state.players){ if(!p.alive||r.hit.has(p))continue; const d=Math.hypot(p.pos.x-r.x,p.pos.z-r.z); if(Math.abs(d-r.r)<.65){ r.hit.add(p); if(p.pos.y<.75){ hurt(p,380); p.kb.set((p.pos.x-r.x)/(d||1)*8,0,(p.pos.z-r.z)/(d||1)*8); p.vy=6; p.onGround=false; } else { floatText(V3(p.pos.x,p.pos.y+3,p.pos.z),'ÜLE!','big'); state.score+=25; sfx('ready'); } } }
+      for(const p of state.players){ if(!p.alive||r.hit.has(p))continue; const d=Math.hypot(p.pos.x-r.x,p.pos.z-r.z); if(Math.abs(d-r.r)<.65){ r.hit.add(p); if(p.pos.y<.75){ hurt(p,380); p.kb.set((p.pos.x-r.x)/(d||1)*8,0,(p.pos.z-r.z)/(d||1)*8); p.vy=6; p.onGround=false; } else { floatText(V3(p.pos.x,p.pos.y+3,p.pos.z),TX('float.ule'),'big'); state.score+=25; sfx('ready'); } } }
       if(r.r>30){ scene.remove(r.g); TR.rings.splice(i,1); } }
     for(let i=TR.strikes.length-1;i>=0;i--){ const s=TR.strikes[i]; if(s.m){ s.life-=dt; const k=clamp(s.life/.75,0,1); if(s.kind==='laser'){ s.m.scale.set(k,1,k); } else { const up=Math.min(1,(1-k)*5); s.m.scale.set(1,up*(k<.3?k/.3:1)+.01,1); } if(s.life<=0){ scene.remove(s.m); TR.strikes.splice(i,1); } continue; }
       s.t-=dt; if(s.t<=0){ erupt(s); if(!s.m)TR.strikes.splice(i,1); } } }
   function clearTricks(){ for(const r of TR.rings)scene.remove(r.g); TR.rings.length=0; for(const s of TR.strikes)if(s.m)scene.remove(s.m); TR.strikes.length=0; }
 
   /* ---------- sõidukid ---------- */
-  const RIDES={krupt:['h_coffin','KIRSTUKELK',.45,0],linn:['c_taxi','TAKSO',.93,-Math.PI/2],farm:['f_tractor','TRAKTOR',.62,-Math.PI/2],kosmos:['s_pod','KOSMOSEKAPSEL',.3,0],piraat:['p_boat','PAAT',.35,0],volur:['v_cauldron','LENDAV PADA',.5,0]};
+  const RIDES={krupt:['h_coffin',TX('rides.krupt.2'),.45,0],linn:['c_taxi',TX('rides.linn.2'),.93,-Math.PI/2],farm:['f_tractor',TX('rides.farm.2'),.62,-Math.PI/2],kosmos:['s_pod',TX('rides.kosmos.2'),.3,0],piraat:['p_boat',TX('rides.piraat.2'),.35,0],volur:['v_cauldron',TX('rides.volur.2'),.5,0]};
   const RIDES2={krupt:['r_kelk',3.4,0],linn:['r_takso',3.7,0],farm:['r_traktor',3.3,0],kosmos:['r_kapsel',3.3,.35],piraat:['r_paat',3.6,0],volur:['r_pada',2.9,.55]};
   const RD={spot:null,wave:0};
   function rideParts(m){ const P={wheels:[],glow:[],spin:[],flame:[],bubbles:[],wings:[],helm:[],blink:[]}; m.traverse(o=>{ const n=o.name||''; if(/^wheel/.test(n))P.wheels.push(o); else if(/^wing/.test(n))P.wings.push(o); else if(P[n])P[n].push(o);
@@ -61,13 +61,13 @@
     for(const o of P.blink)o.visible=Math.floor(t*2.5)%2===0;
     for(const o of P.wings)o.rotation.x=(o.name==='wingL'?1:-1)*Math.sin(t*(moving?11:5))*.45;
     if(R.hover&&R.inner){ R.inner.rotation.z=Math.sin(t*2.1)*.04; R.inner.rotation.x=(moving?-.06:0)+Math.sin(t*1.7)*.03; } }
-  function spawnRide(){ if(RD.spot||SET.rides===false)return; const R=rideModel(); if(!R)return; const {x,z}=randomFloorSpot(); R.x=x; R.z=z; R.t=0; R.m.position.set(x,0,z); scene.add(R.m); RD.spot=R; ringFx(V3(x,0,z),3,0xffd23f); showMsg('',R.name+' ILMUS – jookse sisse!',1.8); }
-  function endRide(p,quiet){ const r=p.ride; if(!r)return; p.ride=null; scene.remove(r.m); const root=p.mesh.children[0]; if(root)root.position.y=0; if(!quiet){ burst(V3(p.pos.x,1,p.pos.z),18,0xffd23f,.2,9); puff(p.pos,{color:0xcfc6b4,size:2,n:8,speed:2,life:.7,y:.8}); sfx('smash'); floatText(V3(p.pos.x,3,p.pos.z),'SÕIT LÄBI','');} }
+  function spawnRide(){ if(RD.spot||SET.rides===false)return; const R=rideModel(); if(!R)return; const {x,z}=randomFloorSpot(); R.x=x; R.z=z; R.t=0; R.m.position.set(x,0,z); scene.add(R.m); RD.spot=R; ringFx(V3(x,0,z),3,0xffd23f); showMsg('',TX('ride.appeared',{name:R.name}),1.8); }
+  function endRide(p,quiet){ const r=p.ride; if(!r)return; p.ride=null; scene.remove(r.m); const root=p.mesh.children[0]; if(root)root.position.y=0; if(!quiet){ burst(V3(p.pos.x,1,p.pos.z),18,0xffd23f,.2,9); puff(p.pos,{color:0xcfc6b4,size:2,n:8,speed:2,life:.7,y:.8}); sfx('smash'); floatText(V3(p.pos.x,3,p.pos.z),TX('float.soit_labi'),'');} }
   function updateRides(dt){ const S=RD.spot; if(S){ S.t+=dt; S.m.rotation.y+=dt*.8; animRide(S,dt,false,2); S.m.position.y=.25+Math.sin(S.t*3)*.15; if(Math.floor(S.t/1.3)!==Math.floor((S.t-dt)/1.3))ringFx(V3(S.x,0,S.z),2.4,0xffd23f);
-      for(const p of state.players){ if(p.alive&&!p.ride&&Math.hypot(p.pos.x-S.x,p.pos.z-S.z)<2){ S.m.rotation.y=0; S.m.position.y=0; p.ride={m:S.m,seat:S.seat,t:15,hit:new Map(),P:S.P,hover:S.hover,inner:S.inner,spd:0,lx:null,lz:null}; RD.spot=null; sfx('super'); showMsg('',S.name+'! sõida vastastest üle',1.6); break; } } }
+      for(const p of state.players){ if(p.alive&&!p.ride&&Math.hypot(p.pos.x-S.x,p.pos.z-S.z)<2){ S.m.rotation.y=0; S.m.position.y=0; p.ride={m:S.m,seat:S.seat,t:15,hit:new Map(),P:S.P,hover:S.hover,inner:S.inner,spd:0,lx:null,lz:null}; RD.spot=null; sfx('super'); showMsg('',TX('ride.go',{name:S.name}),1.6); break; } } }
     for(const p of state.players){ const r=p.ride; if(!r)continue; if(!p.alive){ endRide(p); continue; } r.t-=dt; const sp=r.lx==null?0:Math.hypot(p.pos.x-r.lx,p.pos.z-r.lz)/Math.max(dt,1e-4); r.lx=p.pos.x; r.lz=p.pos.z; r.spd+=(sp-r.spd)*Math.min(1,dt*10); animRide(r,dt,p.anim.moving,r.spd); r.m.position.set(p.pos.x,p.pos.y,p.pos.z); r.m.rotation.y=p.facing; r.m.visible=r.t>3||Math.floor(r.t*8)%2===0; const root=p.mesh.children[0]; if(root)root.position.y=r.seat;
       if(p.anim.moving&&Math.random()<.5)puff(V3(p.pos.x-Math.sin(p.facing)*1.6,.4,p.pos.z-Math.cos(p.facing)*1.6),{color:0x9a9488,size:.9,speed:.6,rise:.8,life:.6,y:.4,opacity:.5});
-      for(const e of foes('p')){ if(e.peaceful)continue; const d=Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z); if(d<e.radius+2&&state.time-(r.hit.get(e)||-9)>.4){ r.hit.set(e,state.time); damage(e,480,p,true); e.kb.set((e.pos.x-p.pos.x)/(d||1)*13,0,(e.pos.z-p.pos.z)/(d||1)*13); e.stun=Math.max(e.stun||0,.5); if(Math.random()<.4)floatText(V3(e.pos.x,e.height+.4,e.pos.z),pick(['TÜÜT!','PLÄRTS!','EEST ÄRA!']),''); } }
+      for(const e of foes('p')){ if(e.peaceful)continue; const d=Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z); if(d<e.radius+2&&state.time-(r.hit.get(e)||-9)>.4){ r.hit.set(e,state.time); damage(e,480,p,true); e.kb.set((e.pos.x-p.pos.x)/(d||1)*13,0,(e.pos.z-p.pos.z)/(d||1)*13); e.stun=Math.max(e.stun||0,.5); if(Math.random()<.4)floatText(V3(e.pos.x,e.height+.4,e.pos.z),pick(TXL('lines.tuut')),''); } }
       hitBreakablesRadius(p.pos.x,p.pos.z,1.9,true); if(r.t<=0)endRide(p); } }
   function clearRides(){ if(RD.spot){ scene.remove(RD.spot.m); RD.spot=null; } for(const p of state.players)endRide(p,true); }
 
@@ -75,18 +75,18 @@
   const ST={i:0,start:0,done:false,t:0}; const stages=()=>['Krüpt','Farm','Linn','Piraadisaar','Võlurikool','Kosmos'].filter(n=>PRESETS[n]);
   const isStory=()=>SET.gameMode==='story', isHill=()=>SET.gameMode==='hill';
   function advance(){ const L=stages(); ST.done=false; ST.t=0; BANK.story=Math.max(BANK.story||0,ST.i+1); BANK.coins+=20; saveBank();
-    if(ST.i+1>=L.length){ BANK.coins+=100; saveBank(); comicShow('end',()=>{ $('#over b.big').textContent='MAAILM PÄÄSTETUD!'; showMsg('VÕIT!','kõik areenid läbitud · +100 münti',3); sfx('super'); gameOver(); }); return; }
+    if(ST.i+1>=L.length){ BANK.coins+=100; saveBank(); comicShow('end',()=>{ $('#over b.big').textContent=TX('txt.maailm_paastetud'); showMsg(TX('msg.voit_2'),TX('msg.koik_areenid_labitud_100_munti'),3); sfx('super'); gameOver(); }); return; }
     ST.i++; snowClear(); clearTricks(); clearRides(); for(const e of [...ents])if(e.team!=='p')removeEntity(e); for(const p of projs)scene.remove(p.m); projs.length=0; for(const it of pickups)scene.remove(it.g); pickups.length=0; removeChest();
     setActiveMap(L[ST.i]); ensureArena(activeMapRows()); state.players.forEach((p,i)=>{ p.pos.set(SPAWN_P[i][0],0,SPAWN_P[i][1]); p.kb.set(0,0,0); p.vy=0; p.hp=p.maxHp; if(!p.alive)p.respawn=.05; p.invuln=2.5; p.refYaw=undefined; });
-    state.wave=0; state.waveState='break'; state.timer=3.5; state.queue=[]; $('#wave').textContent='VALMISTU'; showMsg(L[ST.i].toUpperCase(),'areen '+(ST.i+1)+' / '+L.length+' · +20 münti',2.6); sfx('wave'); comicShow(L[ST.i]); }
+    state.wave=0; state.waveState='break'; state.timer=3.5; state.queue=[]; $('#wave').textContent=TX('txt.valmistu'); showMsg(L[ST.i].toUpperCase(),TX('story.arena_next',{i:(ST.i+1),n:L.length}),2.6); sfx('wave'); comicShow(L[ST.i]); }
   const HILL={m:null,x:0,z:0,t:0,acc:0,pts:0};
   function hillMove(){ const {x,z}=randomFloorSpot(); HILL.x=x; HILL.z=z; HILL.t=24; HILL.m.position.set(x,0,z); ringFx(V3(x,0,z),5,0xffd60a); }
   function hillStart(){ const g=new THREE.Group(); const d=new THREE.Mesh(new THREE.CircleGeometry(3.6,48),new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:.28,depthWrite:false})); d.rotation.x=-Math.PI/2; d.position.y=.07;
     const w=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,3.5,48,1,true),new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending})); w.position.y=1.75; g.add(d,w); scene.add(g); HILL.m=g; HILL.pts=0; HILL.acc=0; hillMove(); }
   function hillEnd(){ if(HILL.m){ scene.remove(HILL.m); HILL.m=null; } const s=$('#hillSub'); if(s)s.remove(); }
-  function updateHill(dt){ if(!HILL.m)return; HILL.t-=dt; if(HILL.t<=0){ hillMove(); showMsg('','MÄGI LIIKUS – otsi kollane ring',1.6); } HILL.m.children[1].material.opacity=.12+Math.sin(state.time*4)*.05;
+  function updateHill(dt){ if(!HILL.m)return; HILL.t-=dt; if(HILL.t<=0){ hillMove(); showMsg('',TX('msg.magi_liikus_otsi_kollane_ring'),1.6); } HILL.m.children[1].material.opacity=.12+Math.sin(state.time*4)*.05;
     const on=state.players.some(p=>p.alive&&Math.hypot(p.pos.x-HILL.x,p.pos.z-HILL.z)<3.6); if(on){ HILL.acc+=dt; if(HILL.acc>=1){ HILL.acc-=1; HILL.pts++; state.score+=15; if(HILL.pts%5===0)state.coins=(state.coins||0)+1; floatText(V3(HILL.x,2.6,HILL.z),'+15',HILL.pts%5===0?'big':''); } }
-    let s=$('#hillSub'); if(!s){ s=document.createElement('div'); s.id='hillSub'; $('#top').appendChild(s); } s.textContent='Mäel '+HILL.pts+' s'; }
+    let s=$('#hillSub'); if(!s){ s=document.createElement('div'); s.id='hillSub'; $('#top').appendChild(s); } s.textContent=TX('hill.time',{s:HILL.pts}); }
 
   /* ---------- lumekiht ---------- */
   const SNOW={d:0,m:null,said:false,H:[],geo:null,mat:null};
@@ -107,16 +107,16 @@
     if(SNOW.d<=0){ if(SNOW.m)SNOW.m.visible=false; for(const e of ents)e.v54q=null; return; }
     if(!SNOW.m){ const g=new THREE.PlaneGeometry(ARENA*2+50,ARENA*2+50); g.rotateX(-Math.PI/2); SNOW.m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xf4f8ff,roughness:.95,transparent:true,opacity:0,depthWrite:false})); SNOW.m.receiveShadow=true; SNOW.m.renderOrder=2; scene.add(SNOW.m); }
     SNOW.m.visible=true; SNOW.m.material.opacity=Math.min(.88,SNOW.d*1.25); SNOW.m.position.y=.03+SNOW.d*.06;
-    if(!SNOW.said&&SNOW.H.some(h=>h.h>.45)){ SNOW.said=true; showMsg('','LUMI KOGUNEB HANGEDESSE – hanges sumpad aeglaselt, hüppa üle või tallu rada sisse',2.6); }
+    if(!SNOW.said&&SNOW.H.some(h=>h.h>.45)){ SNOW.said=true; showMsg('',TX('msg.lumi_koguneb_hangedesse_hanges_sumpa'),2.6); }
     for(const e of ents){ if(e.team!=='e'||!e.alive||e.fly!==undefined){ continue; } const hs=heapAt(e.pos.x,e.pos.z), k=.12*SNOW.d+.5*hs, q=e.v54q||(e.v54q=V3().copy(e.pos)); const dx=e.pos.x-q.x, dz=e.pos.z-q.z; if(dx*dx+dz*dz<9){ e.pos.x-=dx*k; e.pos.z-=dz*k; } q.copy(e.pos);
       if(e.anim.moving&&hs>.1){ heapAt.h.h=Math.max(.05,heapAt.h.h-dt*.05); if(Math.random()<dt*7)puff(e.pos,{color:0xffffff,size:.7,speed:1.1,rise:.9,life:.45,y:.3,opacity:.8}); } }
     for(const p of state.players){ if(!p.alive||!p.anim.moving||p.onGround===false)continue; const hs=heapAt(p.pos.x,p.pos.z); if(hs>.1){ heapAt.h.h=Math.max(.05,heapAt.h.h-dt*(p.ride?1.3:.11)); if(Math.random()<dt*(p.ride?40:16))puff(p.pos,{color:0xffffff,size:p.ride?1.1:.8,n:2,speed:p.ride?2.4:1.3,rise:1,life:.5,y:p.pos.y+.25,opacity:.85}); }
       else if(SNOW.d>.3&&Math.random()<dt*6)puff(p.pos,{color:0xffffff,size:.5,speed:.8,rise:.7,life:.35,y:p.pos.y+.15,opacity:.6}); } }
   /* ---------- hookid ---------- */
   function face(cam){ for(const q of V52.pets){ if(q.paper&&q.m.visible)q.m.rotation.y=Math.atan2(cam.position.x-q.pos.x,cam.position.z-q.pos.z); } }
-  function onKill(e,src){ if(e.team!=='e'||e.peaceful)return; const n=e.bot&&e.bot.name; if(n){ BANK.st[n]=(BANK.st[n]||0)+1; WAL.dirty=true; } if(isStory()&&e.type==='kuningas'&&e.label!=='LUUPRINTS')ST.done=true; }
-  function preStart(){ $('#over b.big').textContent='MÄNG LÄBI'; if(isStory()){ const L=stages(); ST.i=clamp(ST.start,0,L.length-1); ST.done=false; ST.t=0; setActiveMap(L[ST.i]); } }
-  function reset(){ WAL.last=0; snowClear(); clearTricks(); clearRides(); hillEnd(); TR.hint={}; RD.wave=0; for(const p of state.players){ attachHat(p); for(const m of p.mats)m.envMapIntensity=.45; } starsReset(); if(isHill())hillStart(); if(isStory())comicShow(stages()[ST.i],null,true); if(isStory())setTimeout(()=>{ if(state.mode==='play')showMsg(stages()[ST.i].toUpperCase(),'areen '+(ST.i+1)+' / '+stages().length+' · boss tuleb 3. lainega',2.6); },300); }
+  function onKill(e,src){ if(e.team!=='e'||e.peaceful)return; const n=e.bot&&e.bot.name; if(n){ BANK.st[n]=(BANK.st[n]||0)+1; WAL.dirty=true; } if(isStory()&&e.type==='kuningas'&&e.label!==TX('txt.luuprints'))ST.done=true; }
+  function preStart(){ $('#over b.big').textContent=TX('txt.mang_labi'); if(isStory()){ const L=stages(); ST.i=clamp(ST.start,0,L.length-1); ST.done=false; ST.t=0; setActiveMap(L[ST.i]); } }
+  function reset(){ WAL.last=0; snowClear(); clearTricks(); clearRides(); hillEnd(); TR.hint={}; RD.wave=0; for(const p of state.players){ attachHat(p); for(const m of p.mats)m.envMapIntensity=.45; } starsReset(); if(isHill())hillStart(); if(isStory())comicShow(stages()[ST.i],null,true); if(isStory())setTimeout(()=>{ if(state.mode==='play')showMsg(stages()[ST.i].toUpperCase(),TX('story.arena_start',{i:(ST.i+1),n:stages().length}),2.6); },300); }
   function leave(){ comicClose(true); starsLeave(); snowClear(); clearTricks(); clearRides(); hillEnd(); if(WAL.dirty)saveBank(); menuRefresh(); }
   function update(dt,rdt){ LOOK.time.value+=rdt; if(state.mode!=='play'){ if(WAL.dirty)saveBank(); return; }
     const c=state.coins||0; if(c>WAL.last){ BANK.coins+=c-WAL.last; WAL.dirty=true; } WAL.last=c; WAL.t+=rdt; if(WAL.dirty&&WAL.t>4){ WAL.t=0; saveBank(); }
@@ -131,15 +131,15 @@
   const bossWave=n=>isStory()?n===3:n%5===0;
 
   /* ---------- menüü ---------- */
-  const MODEHINT={duel:'Duell: vastased tulevad ükshaaval, igaühel nimi, iseloom ja suu.',horde:'Möll: kamp korraga, lained lähevad järjest suuremaks.',story:'Seiklus: kuus areeni järjest, igas kolm lainet ja boss.',hill:'Mägi: seisa kollases ringis ja kogu punkte – ring liigub.'};
+  const MODEHINT={duel:TX('modehint.duel'),horde:TX('modehint.horde'),story:TX('modehint.story'),hill:TX('modehint.hill')};
   function menuRefresh(){ const el=$('#bankCoins'); if(el)el.textContent=BANK.coins; const bs=$('#bankStars'); if(bs)bs.textContent=BANK.stars||0; const sm=$('#storyMap'); if(!sm)return; const story=isStory(); sm.style.display=story?'':'none'; const ar=$('#arenaSeg'); if(ar&&ar.parentElement)ar.parentElement.style.display=story?'none':''; $('#modeHint').textContent=MODEHINT[SET.gameMode]||MODEHINT.horde;
     if(story){ const L=stages(), un=Math.min(BANK.story||0,L.length-1); ST.start=clamp(ST.start,0,un); sm.innerHTML=L.map((n,i)=>`<button class="sn${i<(BANK.story||0)?' done':''}${i===ST.start?' on':''}" data-i="${i}"${i>un?' disabled':''}><i>${i+1}</i><span></span></button>`).join('<em></em>'); sm.querySelectorAll('.sn span').forEach((s,i)=>{ s.textContent=L[i]; });
       sm.querySelectorAll('.sn').forEach(b=>b.addEventListener('click',()=>{ ST.start=+b.dataset.i; menuRefresh(); })); } }
-  function initUI(){ buildOverlays(); const seg=$('#modeSeg'); for(const [m,t] of [['story','SEIKLUS'],['hill','MÄGI']]){ const b=document.createElement('button'); b.dataset.m=m; b.textContent=t; b.classList.toggle('on',SET.gameMode===m); b.addEventListener('click',()=>{ SET.gameMode=m; saveSettings(); seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); seg.appendChild(b); }
+  function initUI(){ buildOverlays(); const seg=$('#modeSeg'); for(const [m,t] of [['story',TX('txt.seiklus')],['hill',TX('txt.magi')]]){ const b=document.createElement('button'); b.dataset.m=m; b.textContent=t; b.classList.toggle('on',SET.gameMode===m); b.addEventListener('click',()=>{ SET.gameMode=m; saveSettings(); seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); seg.appendChild(b); }
     seg.addEventListener('click',()=>setTimeout(menuRefresh,0));
     const sm=document.createElement('div'); sm.id='storyMap'; sm.style.display='none'; const ar=$('#arenaSeg').parentElement; ar.parentElement.insertBefore(sm,ar);
-    const row=document.createElement('div'); row.className='row2 v54btns'; row.innerHTML='<button class="btn2 acc" id="oDraw">Joonista oma tegelane</button><button class="btn2" id="oShop">Pood</button><button class="btn2" id="oAlbum">Kleepsud</button><span class="mapname">Mündid: <b id="bankCoins">0</b> · Tähed: <i class="st">★</i> <b id="bankStars">0</b></span>';
+    const row=document.createElement('div'); row.className='row2 v54btns'; row.innerHTML=TXH('<button class="btn2 acc" id="oDraw">{{draw.title}}</button><button class="btn2" id="oShop">{{shop.title}}</button><button class="btn2" id="oAlbum">{{album.button}}</button><span class="mapname">{{bank.coins}} <b id="bankCoins">0</b> · {{bank.stars}} <i class="st">★</i> <b id="bankStars">0</b></span>');
     const st=$('#start'); st.parentElement.insertBefore(row,st.nextSibling);
     $('#oDraw').addEventListener('click',()=>{ dbGallery(); $('#drawOv').classList.add('show'); }); $('#oShop').addEventListener('click',()=>{ renderShop(); $('#shopOv').classList.add('show'); }); $('#oAlbum').addEventListener('click',()=>{ renderAlbum(); $('#albumOv').classList.add('show'); });
-    const g=document.querySelector('.setgrid'); if(g){ g.insertAdjacentHTML('beforeend','<label>Sõidukid (takso, traktor, paat…)</label><input type="checkbox" id="sRides"><span></span>'); $('#sRides').checked=SET.rides!==false; $('#sRides').addEventListener('change',e=>{ SET.rides=e.target.checked; saveSettings(); }); }
+    const g=document.querySelector('.setgrid'); if(g){ g.insertAdjacentHTML('beforeend',TXH('<label>{{set.rides}}</label><input type="checkbox" id="sRides"><span></span>')); $('#sRides').checked=SET.rides!==false; $('#sRides').addEventListener('change',e=>{ SET.rides=e.target.checked; saveSettings(); }); }
     $('#again').addEventListener('click',()=>setTimeout(menuRefresh,0)); starsInit(); comicInit(); menuRefresh(); }

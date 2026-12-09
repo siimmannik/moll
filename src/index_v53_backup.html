@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap">
 <style>
+html:not(.i18n) body{visibility:hidden}
 :root{
   --bg:#12151c; --panel:rgba(22,27,38,.82); --line:rgba(255,255,255,.12);
   --text:#f5f1e8; --muted:#9aa3b5; --accent:#ffd23f; --hp:#5ee06b; --hp-low:#ff5c5c;
@@ -349,98 +350,98 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
 <div id="labels"></div>
 
 <div id="hud" class="hidden">
-  <div id="top"><div id="wave">LAINE 1</div><div id="sub">Vastaseid: 0</div></div>
-  <div id="score"><b id="scoreV">0</b><span>Punktid</span><div id="coins">🪙 0</div></div>
-  <div id="chestBar"><i></i><span>AVAN KIRSTU…</span></div>
+  <div id="top"><div id="wave">{{ui.laine_1}}</div><div id="sub">{{ui.vastaseid_0}}</div></div>
+  <div id="score"><b id="scoreV">0</b><span>{{ui.punktid}}</span><div id="coins">🪙 0</div></div>
+  <div id="chestBar"><i></i><span>{{ui.avan_kirstu}}</span></div>
   <div id="subs"></div>
   <div id="vs"></div>
   <div id="msg"><b></b><span></span></div>
-  <div id="combo"><b>0×</b><span>KOMBO</span><em><i></i></em></div>
+  <div id="combo"><b>0×</b><span>{{ui.kombo}}</span><em><i></i></em></div>
   <div class="xh xh1"><i></i></div><div class="xh xh2"><i></i></div>
   <div id="flash"></div>
-  <div class="pp" id="pp1"><div class="hd"><b class="nm">–</b><span>Mängija 1</span></div><div class="bar"><i></i><em></em></div><div class="sbar"><i></i></div><div class="abil"></div><div class="keys"><kbd>Nooled</kbd>/<kbd>WASD</kbd> liigu (kaamera järgib) · <kbd>klõps</kbd>/<kbd>Tühik</kbd>/<kbd>Shift</kbd> löök · <kbd>parem</kbd>/<kbd>E</kbd>/<kbd>Enter</kbd> super/X · <kbd>Z</kbd>/<kbd>Q</kbd> Z-võime · <kbd>vasak Shift</kbd> hüppa · <kbd>C</kbd> pööra vastase poole · <kbd>V</kbd> tants</div><div class="buffs"></div></div>
-  <div class="pp hidden" id="pp2"><div class="hd"><b class="nm">–</b><span>Mängija 2</span></div><div class="bar"><i></i><em></em></div><div class="sbar"><i></i></div><div class="abil"></div><div class="keys"><kbd>↑↓</kbd> liigu · <kbd>←→</kbd> pööra · <kbd>.</kbd> löök · <kbd>,</kbd> super/X · <kbd>M</kbd> Z-võime</div><div class="buffs"></div></div>
+  <div class="pp" id="pp1"><div class="hd"><b class="nm">–</b><span>{{ui.mangija_1}}</span></div><div class="bar"><i></i><em></em></div><div class="sbar"><i></i></div><div class="abil"></div><div class="keys">{{ui.nooled_wasd_liigu_kaamera_jargib}}</div><div class="buffs"></div></div>
+  <div class="pp hidden" id="pp2"><div class="hd"><b class="nm">–</b><span>{{ui.mangija_2}}</span></div><div class="bar"><i></i><em></em></div><div class="sbar"><i></i></div><div class="abil"></div><div class="keys">{{ui.liigu_poora_look_super_x}}</div><div class="buffs"></div></div>
 </div>
 <div id="diag"></div>
 <div id="cards"></div>
-<div id="pause">PAUS<small>klõpsa mänguväljale või vajuta Esc, et jätkata · F = efektid</small><div class="pbtns"><button class="btn2 acc" id="pResume">JÄTKA</button><button class="btn2" id="pMenu">LÕPETA JA MENÜÜSSE</button></div></div>
+<div id="pause">{{ui.paus}}<small>{{ui.klopsa_manguvaljale_voi_vajuta_esc}}</small><div class="pbtns"><button class="btn2 acc" id="pResume">{{ui.jatka}}</button><button class="btn2" id="pMenu">{{ui.lopeta_ja_menuusse}}</button></div></div>
 
 <div id="menu">
   <div class="card">
     <div id="front">
-      <h1>MÖLL</h1>
-      <div class="tag">Vangikoopa areen · skeletid tulevad ükshaaval ja räägivad · kui kaugele jõuad?</div>
-      <div class="row"><span style="color:var(--muted);font:500 12px var(--body);letter-spacing:.12em;text-transform:uppercase">Mängijaid</span>
-        <div class="seg"><button class="on" data-n="1">ÜKSI</button><button data-n="2">KAHEKESI</button></div>
-        <span style="color:var(--muted);font:500 12px var(--body);letter-spacing:.12em;text-transform:uppercase;margin-left:14px">Režiim</span>
-        <div class="seg" id="modeSeg"><button data-m="duel" class="on">DUELL</button><button data-m="horde">MÖLL</button></div></div>
-      <p class="hint" id="modeHint" style="text-align:center;margin:-8px 0 10px">Duell: vastased tulevad ükshaaval, igaühel nimi, iseloom ja suu. Möll: kamp korraga.</p>
-      <div class="row" style="margin-bottom:12px"><span class="lab">Joonistatud tegelased</span><div class="seg" id="styleSeg"><button data-s="paper">PABERINUKK</button><button data-s="poly">3D</button></div><span class="hint" style="margin:0">KILD, VIKAT ja KAPI on lapse joonistuste järgi – vali, kumb kuju areenil on.</span></div>
-      <div class="row" style="margin-bottom:12px"><span class="lab">Areen</span><div class="seg" id="arenaSeg"></div></div>
-      <div class="pick" id="pick1"><h3>Mängija 1 valib</h3></div>
-      <div class="pick" id="pick2" style="display:none"><h3>Mängija 2 valib</h3></div>
+      <h1>{{brand.name}}</h1>
+      <div class="tag">{{ui.vangikoopa_areen_skeletid_tulevad_uk}}</div>
+      <div class="row"><span style="color:var(--muted);font:500 12px var(--body);letter-spacing:.12em;text-transform:uppercase">{{ui.mangijaid}}</span>
+        <div class="seg"><button class="on" data-n="1">{{ui.uksi}}</button><button data-n="2">{{ui.kahekesi}}</button></div>
+        <span style="color:var(--muted);font:500 12px var(--body);letter-spacing:.12em;text-transform:uppercase;margin-left:14px">{{ui.reziim}}</span>
+        <div class="seg" id="modeSeg"><button data-m="duel" class="on">{{ui.duell}}</button><button data-m="horde">{{mode.horde}}</button></div></div>
+      <p class="hint" id="modeHint" style="text-align:center;margin:-8px 0 10px">{{ui.duell_vastased_tulevad_ukshaaval_iga}}</p>
+      <div class="row" style="margin-bottom:12px"><span class="lab">{{ui.joonistatud_tegelased}}</span><div class="seg" id="styleSeg"><button data-s="paper">{{ui.paberinukk}}</button><button data-s="poly">3D</button></div><span class="hint" style="margin:0">{{ui.kild_vikat_ja_kapi_on}}</span></div>
+      <div class="row" style="margin-bottom:12px"><span class="lab">{{ui.areen}}</span><div class="seg" id="arenaSeg"></div></div>
+      <div class="pick" id="pick1"><h3>{{ui.mangija_1_valib}}</h3></div>
+      <div class="pick" id="pick2" style="display:none"><h3>{{ui.mangija_2_valib}}</h3></div>
       <div class="ctrl">
-        <div><b>Mängija 1</b><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> või <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> liigu · · <kbd>klõps</kbd>, <kbd>Tühik</kbd> või <kbd>parem Shift</kbd> löök · <kbd>parem klõps</kbd>, <kbd>E</kbd> või <kbd>Enter</kbd> super<br>Kaamera järgib ise: vajuta suunda ja tegelane läheb sinna, kaamera keerab kaasa – hiirt pole vaja. Hiirega saab soovi korral ise ringi vaadata. <kbd>vasak Shift</kbd> hüppab – nii saab kastidele ja üle madalate tõkete, ja <b>vastasele pähe maandudes</b> saab ta pauguga viga ning sina põrkad uuesti õhku (kett = suurem pauk). <kbd>C</kbd> keerab kohe lähima vastase poole (kui keegi tagant hiilib). <kbd>V</kbd> tantsib – vastased jäävad vaatama või tantsivad kaasa. Süütenööriga tünnid <b>plahvatavad</b> löögist (meelita vastased nende juurde!), roosad <b>trampliinid</b> viskavad kõrgele. Löök tõmbab ise lähima vastase poole. Kahekesi mängides on nooled mängija 2 päralt.</div>
-        <div><b>Mängija 2</b><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> liigu (kaamera keerab ise kaasa) · <kbd>.</kbd> löök · <kbd>,</kbd> super/X · <kbd>M</kbd> Z-võime · <kbd>/</kbd> hüppa · <kbd>L</kbd> pööra vastase poole · <kbd>;</kbd> tants<br>Pult on mugavam: vasak kepp liigu, parem kepp vaata, <kbd>A</kbd>/<kbd>RT</kbd> löök, <kbd>B</kbd>/<kbd>LT</kbd> super/X, <kbd>X</kbd> Z-võime, <kbd>Y</kbd> hüpe, õlanupp pöörab vastase poole, rist alla tantsib. Kahekesi = jagatud ekraan. <kbd>Esc</kbd> paus.<br><b style="display:inline;color:var(--super)">Z ja X</b> on uute kangelaste võimed – neil on ooteaeg sekundites (kaartidel kirjas), mitte superlaeng.</div>
+        <div>{{ui.mangija_1_voi_w_a}}</div>
+        <div>{{ui.mangija_2_liigu_kaamera_keerab}}</div>
       </div>
-      <button id="start">ALUSTA MÖLLU</button>
-      <div class="row2"><span class="mapname">Kaart: <b id="mapNow">Krüpt</b></span><button class="btn2" id="openSettings">SEADED &amp; KAARDIEHITAJA</button></div>
+      <button id="start">{{ui.alusta_mollu}}</button>
+      <div class="row2"><span class="mapname">{{ui.kaart_2}} <b id="mapNow">Krüpt</b></span><button class="btn2" id="openSettings">{{ui.seaded_kaardiehitaja}}</button></div>
     </div>
     <div id="settings" style="display:none">
-      <h2>SEADED</h2>
-      <div class="tabs"><button class="on" data-tab="set">Seaded</button><button data-tab="map">Kaardiehitaja</button></div>
+      <h2>{{ui.seaded_2}}</h2>
+      <div class="tabs"><button class="on" data-tab="set">{{ui.seaded}}</button><button data-tab="map">{{ui.kaardiehitaja}}</button></div>
       <div id="tab-set">
         <div class="setgrid">
-          <label>Hiire tundlikkus</label><input type="range" id="sSens" min="0.4" max="2.5" step="0.1"><output id="oSens">1.0</output>
-          <label>Kaamera kaugus</label><input type="range" id="sCam" min="5" max="13" step="0.5"><output id="oCam">8</output>
-          <label>Kaamera järgib ise (lapsesõbralik)</label><input type="checkbox" id="sAutoCam"><span></span>
-          <label>Pöördumise kiirus</label><input type="range" id="sTurn" min="2.5" max="14" step="0.5"><output id="oTurn">5</output>
-          <label>Pealehüpe (hüppa vastasele pähe)</label><input type="checkbox" id="sStomp"><span></span>
-          <label>Raskus</label><div class="seg" id="sDiff"><button data-v="0.35">MÕNUS</button><button data-v="0.7">KERGE</button><button data-v="1" class="on">TAVALINE</button><button data-v="1.4">RASKE</button></div><span></span>
-          <label>Efektid (bloom)</label><input type="checkbox" id="sBloom"><span></span>
-          <label>Heli</label><input type="checkbox" id="sSound"><span></span>
-          <label>Kontaktvarjud (SSAO)</label><input type="checkbox" id="sSsao"><span></span>
-          <label>Tõrvikuvarjud</label><input type="checkbox" id="sTorch"><span></span>
-          <label>Skelettide hääl</label><div class="seg" id="sVoice"><button data-v="auto">PÄRIS/AUTO</button><button data-v="mumble">SÜNTEES</button><button data-v="tts">BRAUSER</button><button data-v="off">VÄLJAS</button></div><span></span>
-          <label>Hääle valjus</label><input type="range" id="sVoiceVol" min="0" max="1" step="0.05"><output id="oVoiceVol">0.9</output>
-          <label>Kellaaeg</label><div class="seg" id="sTime"><button data-v="0">ÕHTU</button><button data-v="1" class="on">ÖÖ</button></div><span></span>
+          <label>{{ui.hiire_tundlikkus}}</label><input type="range" id="sSens" min="0.4" max="2.5" step="0.1"><output id="oSens">1.0</output>
+          <label>{{ui.kaamera_kaugus}}</label><input type="range" id="sCam" min="5" max="13" step="0.5"><output id="oCam">8</output>
+          <label>{{ui.kaamera_jargib_ise_lapsesobralik}}</label><input type="checkbox" id="sAutoCam"><span></span>
+          <label>{{ui.poordumise_kiirus}}</label><input type="range" id="sTurn" min="2.5" max="14" step="0.5"><output id="oTurn">5</output>
+          <label>{{ui.pealehupe_huppa_vastasele_pahe}}</label><input type="checkbox" id="sStomp"><span></span>
+          <label>{{ui.raskus}}</label><div class="seg" id="sDiff"><button data-v="0.35">{{ui.monus}}</button><button data-v="0.7">{{ui.kerge}}</button><button data-v="1" class="on">{{ui.tavaline}}</button><button data-v="1.4">{{ui.raske}}</button></div><span></span>
+          <label>{{ui.efektid_bloom}}</label><input type="checkbox" id="sBloom"><span></span>
+          <label>{{ui.heli}}</label><input type="checkbox" id="sSound"><span></span>
+          <label>{{ui.kontaktvarjud_ssao}}</label><input type="checkbox" id="sSsao"><span></span>
+          <label>{{ui.torvikuvarjud}}</label><input type="checkbox" id="sTorch"><span></span>
+          <label>{{ui.skelettide_haal}}</label><div class="seg" id="sVoice"><button data-v="auto">{{ui.paris_auto}}</button><button data-v="mumble">{{ui.suntees}}</button><button data-v="tts">{{ui.brauser}}</button><button data-v="off">{{ui.valjas}}</button></div><span></span>
+          <label>{{ui.haale_valjus}}</label><input type="range" id="sVoiceVol" min="0" max="1" step="0.05"><output id="oVoiceVol">0.9</output>
+          <label>{{ui.kellaaeg}}</label><div class="seg" id="sTime"><button data-v="0">{{ui.ohtu}}</button><button data-v="1" class="on">{{ui.oo}}</button></div><span></span>
         </div>
-        <p class="hint">MÕNUS = harjutusrežiim: skeletid on aeglased, vähem ja löövad väga õrnalt, elud taastuvad kohe, surra on peaaegu võimatu. Raskus muudab skelettide elusid ja kahju. Bloomi saab mängu ajal lülitada klahviga <b>F</b>. Seaded jäävad sellesse brauserisse meelde.</p>
+        <p class="hint">{{ui.monus_harjutusreziim_skeletid_on_aeg}}</p>
       </div>
       <div id="tab-map" style="display:none">
         <div class="edtools">
-          <span class="lbl2">Kaart</span><select id="mapSel"></select>
-          <span class="lbl2">Stiil</span><select id="mapTheme"><option value="krupt">Krüpt</option><option value="linn">Linn</option><option value="farm">Farm</option><option value="kosmos">Kosmos</option><option value="piraat">Piraadisaar</option><option value="volur">Võlurikool</option></select>
-          <input type="text" id="mapName" placeholder="uue kaardi nimi" maxlength="24">
-          <span class="lbl2">Laius</span><input type="number" id="mapW" min="8" max="24" value="16">
-          <span class="lbl2">Kõrgus</span><input type="number" id="mapH" min="8" max="24" value="15">
-          <button class="btn2" id="mapNew">UUS TÜHI</button>
+          <span class="lbl2">{{ui.kaart}}</span><select id="mapSel"></select>
+          <span class="lbl2">{{ui.stiil}}</span><select id="mapTheme"><option value="krupt">Krüpt</option><option value="linn">Linn</option><option value="farm">Farm</option><option value="kosmos">Kosmos</option><option value="piraat">Piraadisaar</option><option value="volur">Võlurikool</option></select>
+          <input type="text" id="mapName" placeholder="{{ui.uue_kaardi_nimi}}" maxlength="24">
+          <span class="lbl2">{{ui.laius}}</span><input type="number" id="mapW" min="8" max="24" value="16">
+          <span class="lbl2">{{ui.korgus}}</span><input type="number" id="mapH" min="8" max="24" value="15">
+          <button class="btn2" id="mapNew">{{ui.uus_tuhi}}</button>
         </div>
         <div class="ed">
           <div class="pal" id="pal"></div>
           <div><div class="grid" id="grid"></div><div id="edMsg"></div>
-            <p class="hint">Klõpsa või lohista värvimiseks, <b>parem klõps</b> teeb põrandaks. Ääred on alati sein. Vaja on <b>1</b>, <b>2</b> ja vähemalt üht <b>E</b> luuki – kui puuduvad, pannakse need ise. Skeletid leiavad tee igas labürindis, aga kinnised ruumid jäävad tühjaks.</p></div>
+            <p class="hint">{{ui.klopsa_voi_lohista_varvimiseks_parem}}</p></div>
         </div>
         <div class="row2" style="justify-content:flex-start">
-          <button class="btn2 acc" id="mapPlay">MÄNGI SELLE KAARDIGA</button>
-          <button class="btn2" id="mapSave">SALVESTA</button>
-          <button class="btn2 danger" id="mapDel">KUSTUTA</button>
-          <button class="btn2" id="mapExport">TEKSTIKS</button>
-          <button class="btn2" id="mapImport">TEKSTIST</button>
+          <button class="btn2 acc" id="mapPlay">{{ui.mangi_selle_kaardiga}}</button>
+          <button class="btn2" id="mapSave">{{ui.salvesta}}</button>
+          <button class="btn2 danger" id="mapDel">{{ui.kustuta}}</button>
+          <button class="btn2" id="mapExport">{{ui.tekstiks}}</button>
+          <button class="btn2" id="mapImport">{{ui.tekstist}}</button>
         </div>
         <textarea id="mapText" style="display:none;margin-top:10px" spellcheck="false"></textarea>
       </div>
-      <div class="row2" style="justify-content:flex-start;margin-top:18px"><button class="btn2" id="closeSettings">← TAGASI</button></div>
+      <div class="row2" style="justify-content:flex-start;margin-top:18px"><button class="btn2" id="closeSettings">{{ui.tagasi}}</button></div>
     </div>
     <div id="over">
-      <b class="big">MÄNG LÄBI</b>
-      <div class="stats"><div><b id="oWave">0</b><span>Lainet</span></div><div><b id="oScore">0</b><span>Punkti</span></div><div><b id="oKills">0</b><span>Botti maha</span></div><div><b id="oCombo">0</b><span>Parim kombo</span></div></div>
-      <button id="again" class="" style="background:var(--accent);color:#1b1500;border:0;border-radius:10px;font:30px/1 var(--display);letter-spacing:.1em;padding:12px 30px;cursor:pointer;box-shadow:0 5px 0 #a87f00">UUESTI</button>
+      <b class="big">{{ui.mang_labi}}</b>
+      <div class="stats"><div><b id="oWave">0</b><span>{{ui.lainet}}</span></div><div><b id="oScore">0</b><span>{{ui.punkti}}</span></div><div><b id="oKills">0</b><span>{{ui.botti_maha}}</span></div><div><b id="oCombo">0</b><span>{{ui.parim_kombo}}</span></div></div>
+      <button id="again" class="" style="background:var(--accent);color:#1b1500;border:0;border-radius:10px;font:30px/1 var(--display);letter-spacing:.1em;padding:12px 30px;cursor:pointer;box-shadow:0 5px 0 #a87f00">{{ui.uuesti}}</button>
     </div>
   </div>
 </div>
 
-<!--__VENDOR__-->
+<!--__I18N__--><!--__VENDOR__-->
 <script>
 /* MUDELIANDMED – build/build.mjs asendab järgmise rea base64-pakitud GLB-failidega (models/opt/). Ilma buildita kasutab mäng klotsitegelasi. */
 /*__MODELS__*/
@@ -780,7 +781,7 @@ function explodeBarrel(b){
     damage(e,dmg,null,true); if(!e.alive)kills++;
     e.kb.set((e.pos.x-b.x)/(d||1)*15*k,0,(e.pos.z-b.z)/(d||1)*15*k); e.stun=Math.max(e.stun||0,.6); }
   for(const p of state.players){ if(!p.alive)continue; const d=Math.hypot(p.pos.x-b.x,p.pos.z-b.z); if(d<R){ p.vy=Math.max(p.vy||0,8*(1-d/R)); p.onGround=false; } }   // mängija lendab õhku
-  if(kills>=2){ state.slowmo=Math.max(state.slowmo,.7); floatText(pos,kills+' KORRAGA!','big'); }
+  if(kills>=2){ state.slowmo=Math.max(state.slowmo,.7); floatText(pos,TX('float.multi_kill',{n:kills}),'big'); }
   if(b.mesh&&b.mesh.parent)b.mesh.parent.remove(b.mesh);
   if(b.ob){ const i=OBST.indexOf(b.ob); if(i>=0)OBST.splice(i,1); }
   if(b.fl){ scene.remove(b.fl.sp); const i=FLAMES.indexOf(b.fl); if(i>=0)FLAMES.splice(i,1); }
@@ -805,9 +806,9 @@ function breakProp(b,src){
   if(b.mesh&&b.mesh.parent)b.mesh.parent.remove(b.mesh);
   if(b.ob){ const i=OBST.indexOf(b.ob); if(i>=0)OBST.splice(i,1); }
   if(b.onBreak){ b.onBreak(src); return; }
-  state.score+=5; floatText(pos,pick(['KRÄKS!','PRAKS!','KOLKS!','KILD-KÄLD!']),'');
+  state.score+=5; floatText(pos,pick(TXL('lines.kraks')),'');
   const r=Math.random(); if(r<.3)spawnPickup('coin',V3(b.x+rand(-.5,.5),0,b.z+rand(-.5,.5))); else if(r<.45&&(b.key.includes('grave')||b.key.includes('coffin')))spawnPickup('heart',V3(b.x,0,b.z));
-  if(b.key.includes('coffin')&&Math.random()<.35){ const [ex,ez]=[b.x+rand(-.5,.5),b.z+rand(-.5,.5)]; setTimeout(()=>{ if(state.mode==='play'){ ringFx(V3(ex,0,ez),2,0xff4fa3); ents.push(makeBot('roomaja',ex,ez)); showMsg('','kirstust tuli midagi välja…',1.4); } },500); }
+  if(b.key.includes('coffin')&&Math.random()<.35){ const [ex,ez]=[b.x+rand(-.5,.5),b.z+rand(-.5,.5)]; setTimeout(()=>{ if(state.mode==='play'){ ringFx(V3(ex,0,ez),2,0xff4fa3); ents.push(makeBot('roomaja',ex,ez)); showMsg('',TX('msg.kirstust_tuli_midagi_valja'),1.4); } },500); }
 }
 function hitBreakablesArc(p,a0,range,cone){ for(const b of BREAKABLES){ if(!b.alive)continue; const dx=b.x-p.pos.x,dz=b.z-p.pos.z,d=Math.hypot(dx,dz); if(d>range+(b.rad||1.3))continue; const da=Math.atan2(Math.sin(Math.atan2(dx,dz)-a0),Math.cos(Math.atan2(dx,dz)-a0)); if(Math.abs(da)<cone+(b.rad?.6:.25))hitBreakable(b,p); } }
 function hitBreakablesRadius(x,z,r,smash){ for(const b of BREAKABLES){ if(b.alive&&Math.hypot(b.x-x,b.z-z)<r+(b.rad||1.2)){ if(smash&&!b.rad)breakProp(b); else hitBreakable(b); } } }
@@ -830,7 +831,7 @@ function updatePlats(dt){ if(state.mode!=='play')return;
     const it=spawnPickup(Math.random()<.22?'heal':'coin',V3(P.x,0,P.z)); if(!it){ P.t=30; continue; } it.I=Object.assign({},it.I,{magnet:false}); it.life=1e9; it.g.position.y=PLAT_H; P.it=it; }
   for(const S of SECRETS){ if(S.found)continue; if(!S.open){ S.open=!BREAKABLES.some(b=>b.alive&&b.rad&&Math.hypot(b.x-S.x,b.z-S.z)<TILE*1.6); if(!S.open)continue; } S.t+=dt; if(S.glow)S.glow.material.opacity=.5+Math.sin(S.t*4)*.2;
     for(const p of state.players){ if(!p.alive||Math.hypot(p.pos.x-S.x,p.pos.z-S.z)>2.2)continue; S.found=true; if(S.mesh&&S.mesh.parent)S.mesh.parent.remove(S.mesh);
-      state.score+=200; showMsg('SALARUUM!','aare leitud · +200 punkti',2.4); sfx('super'); shake(.2); burst(V3(S.x,1,S.z),26,0xffd23f,.26,9); ringFx(V3(S.x,0,S.z),3.2,0xffd23f); floatText(V3(S.x,2.4,S.z),'AARE!','big');
+      state.score+=200; showMsg(TX('msg.salaruum'),TX('msg.aare_leitud_200_punkti'),2.4); sfx('super'); shake(.2); burst(V3(S.x,1,S.z),26,0xffd23f,.26,9); ringFx(V3(S.x,0,S.z),3.2,0xffd23f); floatText(V3(S.x,2.4,S.z),TX('float.aare'),'big');
       spawnPickup('coins',V3(S.x-.9,0,S.z)); spawnPickup('coins',V3(S.x+.9,0,S.z)); spawnPickup('heal',V3(S.x,0,S.z+.9)); spawnPickup(pick(['sup','shield','speed','giant']),V3(S.x,0,S.z-.9)); break; } } }
 /* ---- SALARUUM: nõrk sein (?) läheb 3 löögiga puruks, taga aare (%) ---- */
 function makeWeakWall(g,x,z,r,c,at){ const T=currentTheme(); const grp=new THREE.Group(); grp.position.set(x,0,z); const open=ch=>ch!=='#';
@@ -845,7 +846,7 @@ function makeWeakWall(g,x,z,r,c,at){ const T=currentTheme(); const grp=new THREE
     zig.forEach(([px,py,a],i)=>{ const b=box(.09,.78,.05,dark,px+.5,py,0); b.rotation.z=a; b.castShadow=false; f.add(b); if(i%2===0){ const b2=box(.06,.5,.05,dark,px+.95,py-.2,0); b2.rotation.z=-a*1.3; b2.castShadow=false; f.add(b2); } });
     [[-1.3,.5],[1.1,2.9],[1.4,1.2]].forEach(([px,py])=>{ const h=box(.5,.36,.05,dark,px,py,0); h.castShadow=false; f.add(h); }); grp.add(f); });
   addO(x,z,TILE,TILE,'wall',4); makeBreakableMesh(g,grp,x,z,0,OBST[OBST.length-1],3,T?0xb8a890:0x8a8690,'secretwall'); const b=BREAKABLES[BREAKABLES.length-1]; b.rad=2.6;
-  b.onBreak=()=>{ if(WALK[r])WALK[r][c]=true; state.score+=25; floatText(V3(x,2.2,z),'SALAKÄIK!','big'); showMsg('','sein varises – seal taga on midagi!',1.8); burst(V3(x,2,z),22,b.color,.34,10); puff(V3(x,0,z),{color:0xb8a488,size:3.4,n:14,speed:2.2,rise:1.4,life:1.1,y:1.4,opacity:.6}); shake(.35); }; }
+  b.onBreak=()=>{ if(WALK[r])WALK[r][c]=true; state.score+=25; floatText(V3(x,2.2,z),TX('float.salakaik'),'big'); showMsg('',TX('msg.sein_varises_seal_taga_on'),1.8); burst(V3(x,2,z),22,b.color,.34,10); puff(V3(x,0,z),{color:0xb8a488,size:3.4,n:14,speed:2.2,rise:1.4,life:1.1,y:1.4,opacity:.6}); shake(.35); }; }
 function makeSecretTreasure(g,x,z){ const grp=new THREE.Group(); grp.position.set(x,0,z); const ch=placeProp('chest',0,0,0,0,1.25); if(ch)grp.add(ch);
   [[-1.1,.7],[1.0,.9],[.9,-.8],[-.9,-.9],[0,1.2]].forEach(([a,b],i)=>{ const m=placeProp(i%2?'coin_stack_small':'coin',a,0,b,rand(0,6.28),i%2?1.2:1.6); if(m)grp.add(m); });
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,color:0xffd23f,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending})); glow.scale.set(4.5,4.5,1); glow.position.y=1.1; grp.add(glow);
@@ -1148,8 +1149,8 @@ const MODELS={
 const GLTF={}; // laetud gltf-id võtme järgi
 function b64ToBuf(b64){ const bin=atob(b64); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return u.buffer; }
 function diag(t,bad=false){ const d=document.getElementById('diag'); if(!d)return; d.textContent=t; d.classList.toggle('bad',bad); }
-window.addEventListener('error',e=>{ diag('VIGA: '+(e.message||'?').slice(0,120),true); });
-window.addEventListener('unhandledrejection',e=>{ diag('VIGA: '+String(e.reason&&e.reason.message||e.reason).slice(0,120),true); });
+window.addEventListener('error',e=>{ diag(TX('diag.error',{msg:(e.message||'?').slice(0,120)}),true); });
+window.addEventListener('unhandledrejection',e=>{ diag(TX('diag.error',{msg:String(e.reason&&e.reason.message||e.reason).slice(0,120)}),true); });
 /* Mudelid ja vokaalid tulevad kolmel moel:
    1) moll.html – kõik base64-na faili sees (window.MODEL_DATA / VOICE_DATA);
    2) dist/ – eraldi skriptifailid <script async src="models/x.js" data-model="x">, mis täidavad MODEL_DATA / VOICE_DATA (MODEL_EXT=".js").
@@ -1176,7 +1177,7 @@ function loadModels(onProgress){
     if(window.MODEL_DATA&&window.MODEL_DATA[k]) parse(k,res);
     else if(ext==='.js') waitScriptData('MODEL_DATA','model',k,base+k+ext,240000).then(()=>parse(k,res),onErr(k,res));
     else { try{ loader.load(base+k+ext,onLoad(k,res),undefined,onErr(k,res)); }catch(err){ onErr(k,res)(err); } }
-  }))).then(()=>{ const n=Object.keys(GLTF).length; diag(n?`mudelid ${n}/${keys.length}`:'MUDELID EI LAADINUD – klotsivariant',!n||n<keys.length); if(n<keys.length) probeFailed(keys.filter(k=>!GLTF[k]),base,ext); return n; });
+  }))).then(()=>{ const n=Object.keys(GLTF).length; diag(n?TX('diag.models',{n:n,total:keys.length}):TX('txt.mudelid_ei_laadinud_klotsivariant'),!n||n<keys.length); if(n<keys.length) probeFailed(keys.filter(k=>!GLTF[k]),base,ext); return n; });
 }
 /* laadimisvea uurimine: näita ekraanil, mis URL-ilt faili küsiti ja mida server vastas (artefakti liivakastis pole konsooli näha) */
 async function probeFailed(failed,base,ext){
@@ -1203,10 +1204,10 @@ function animOnce(e,st,duration,hold=false){ const u=e.mesh.userData; if(!u.mode
 function animClipDur(e,st){ const u=e.mesh.userData; const a=u.model&&u.actions[st]; return a?a.getClip().duration:0; }
 
 const HEROES={
-  kalju:{ key:'kalju', name:'KALJU', role:'Tank · lähivõitlus', color:'#c9a06a', hp:5200, speed:5.0, radius:.8, build:buildKalju, model:'barbarian',
+  kalju:{ key:'kalju', name:TX('heroes.kalju.name'), role:TX('heroes.kalju.role'), color:'#c9a06a', hp:5200, speed:5.0, radius:.8, build:buildKalju, model:'barbarian',
     stats:{elud:5,kiirus:2,joud:4},
-    attack:{name:'Kirvehoop',cd:.8,range:3.4, desc:'lai kirvelöök enda ees (900)'},
-    sup:{name:'Maavärin',need:4000, desc:'lööb kõik ümberringi eemale (1600)'},
+    attack:{name:TX('heroes.kalju.attack.name'),cd:.8,range:3.4, desc:TX('heroes.kalju.attack.desc')},
+    sup:{name:TX('heroes.kalju.sup.name'),need:4000, desc:TX('heroes.kalju.sup.desc')},
     doAttack(p,aim){ p.anim.swing=.3; sfx('smash'); const a0=Math.atan2(aim.x,aim.z);
       arcFx(p.pos,aim,3.4,0xe0b64a);
       for(const e of foes(p.team)){ const dx=e.pos.x-p.pos.x,dz=e.pos.z-p.pos.z; const d=Math.hypot(dx,dz); if(d>3.4+e.radius)continue;
@@ -1215,47 +1216,47 @@ const HEROES={
     doSuper(p){ sfx('boom'); shake(.6); ringFx(p.pos,7,0xe0b64a); burst(p.pos,26,0x9a8a6a,.4); puff(p.pos,{color:0xb8a488,size:2.5,n:14,speed:3,rise:.3,life:.9,spread:1.5,y:p.pos.y+.3});
       for(const e of foes(p.team)){ const dx=e.pos.x-p.pos.x,dz=e.pos.z-p.pos.z; const d=Math.hypot(dx,dz); if(d<7+e.radius){ damage(e,1600,p,true); e.kb.set(dx/(d||1)*14,0,dz/(d||1)*14); e.stun=Math.max(e.stun,.8);} } }
   },
-  vilkur:{ key:'vilkur', name:'VILKUR', role:'Kiire · kaugvõitlus', color:'#22c3e6', hp:3000, speed:7.4, radius:.55, build:buildVilkur, model:'rogue',
+  vilkur:{ key:'vilkur', name:TX('heroes.vilkur.name'), role:TX('heroes.vilkur.role'), color:'#22c3e6', hp:3000, speed:7.4, radius:.55, build:buildVilkur, model:'rogue',
     stats:{elud:2,kiirus:5,joud:3},
-    attack:{name:'Kolmiknool',cd:.55,range:10, desc:'3 kiiret ambunoolt (3×380)'},
-    sup:{name:'Välksööst',need:3600, desc:'sööst läbi vastaste (1300), haavamatu'},
+    attack:{name:TX('heroes.vilkur.attack.name'),cd:.55,range:10, desc:TX('heroes.vilkur.attack.desc')},
+    sup:{name:TX('heroes.vilkur.sup.name'),need:3600, desc:TX('heroes.vilkur.sup.desc')},
     doAttack(p,aim){ p.burst={n:3,t:0,dir:aim.clone()}; },
     doSuper(p,aim){ sfx('super'); p.dash={t:.28,dir:aim.clone(),hit:new Set()}; p.invuln=Math.max(p.invuln,.35); }
   },
-  sade:{ key:'sade', name:'SÄDE', role:'Maag · tuli', color:'#a86bff', hp:3600, speed:5.8, radius:.6, build:buildSade, model:'mage',
+  sade:{ key:'sade', name:TX('heroes.sade.name'), role:TX('heroes.sade.role'), color:'#a86bff', hp:3600, speed:5.8, radius:.6, build:buildSade, model:'mage',
     stats:{elud:3,kiirus:3,joud:5},
-    attack:{name:'Tulekera',cd:.9,range:9, desc:'plahvatav tulekera (850, ala)'},
-    sup:{name:'Meteoor',need:4200, desc:'meteoor lähimale vastasele (2600) + põlev maa'},
+    attack:{name:TX('heroes.sade.attack.name'),cd:.9,range:9, desc:TX('heroes.sade.attack.desc')},
+    sup:{name:TX('heroes.sade.sup.name'),need:4200, desc:TX('heroes.sade.sup.desc')},
     doAttack(p,aim){ p.anim.swing=.25; sfx('fire'); spawnProj({pos:p.pos.clone().add(V3(0,1.3,0)).add(aim.clone().multiplyScalar(.8)),dir:aim,speed:13,range:9,dmg:850,radius:.42,splash:1.9,color:0xff7a1a,team:p.team,owner:p,emissive:true}); },
     doSuper(p,aim){ sfx('super'); let tgt=null,best=11; for(const e of foes(p.team)){ const d=e.pos.distanceTo(p.pos); if(d<best){best=d;tgt=e;} }
       const at=tgt?tgt.pos.clone():p.pos.clone().add(aim.clone().multiplyScalar(5)); at.y=0; meteor(at,p); }
   },
   /* ---- LAPSE KAARTIDE KANGELASED: rünnak + Z (ooteaeg) + X (ooteaeg) või passiiv. use() tagastab false = ei kasutatud, 'nocd' = kasutatud, ooteaeg veel ei alga ---- */
-  kild:{ key:'kild', name:'KILD', role:'Kildumaag · kaugvõitlus', color:'#ff6fd8', hp:3400, speed:6.0, radius:.7, build:buildSade, model:'kild', modelPaper:'kild_paper',
+  kild:{ key:'kild', name:TX('heroes.kild.name'), role:TX('heroes.kild.role'), color:'#ff6fd8', hp:3400, speed:6.0, radius:.7, build:buildSade, model:'kild', modelPaper:'kild_paper',
     stats:{elud:3,kiirus:4,joud:3},
-    attack:{name:'Maagiline kuul',cd:.42,range:12, desc:'roosa kuul (500) – laseb tihedamini kui teised'},
-    z:{name:'Triple Warp',cd:15, desc:'3 roosat kildu keerlevad ümber; iga järgmine Z kulutab killu ja teleporteerib', anim:'sup'},
-    x:{name:'Shockwave',cd:25, desc:'lööklaine enda ümber – lükkab vastased eemale (1000)', anim:'sup'},
+    attack:{name:TX('heroes.kild.attack.name'),cd:.42,range:12, desc:TX('heroes.kild.attack.desc')},
+    z:{name:TX('heroes.kild.z.name'),cd:15, desc:TX('heroes.kild.z.desc'), anim:'sup'},
+    x:{name:TX('heroes.kild.x.name'),cd:25, desc:TX('heroes.kild.x.desc'), anim:'sup'},
     doAttack(p,aim){ p.anim.swing=.15; sfx('laser'); const from=p.pos.clone().add(V3(0,1.4,0)).add(aim.clone().multiplyScalar(.9)); puff(from,{color:0xff6fd8,size:.7,n:2,add:true,speed:.5,life:.25,y:from.y,spread:.1});
       spawnProj({pos:from,dir:aim,speed:22,range:12,dmg:500,radius:.3,color:0xff6fd8,team:'p',owner:p,emissive:true}); },
     doZ(p,aim,inp){ if(!p.shards){ summonShards(p); return 'nocd'; } return warp(p,inp); },
     doX(p,aim){ shockwave(p,6.5,1000,0xff6fd8); }
   },
-  vikat:{ key:'vikat', name:'VIKAT', role:'Vikatimees · lähivõitlus', color:'#c9cfe0', hp:4400, speed:5.6, radius:.75, build:buildKalju, model:'vikat', modelPaper:'vikat_paper',
+  vikat:{ key:'vikat', name:TX('heroes.vikat.name'), role:TX('heroes.vikat.role'), color:'#c9cfe0', hp:4400, speed:5.6, radius:.75, build:buildKalju, model:'vikat', modelPaper:'vikat_paper',
     stats:{elud:4,kiirus:3,joud:4},
-    attack:{name:'Vikatilöök',cd:.7,range:3.4, desc:'lõikab lähedal olevaid vastaseid (800)'},
-    z:{name:'Dash',cd:15, desc:'sööstab lähima vastase poole (1000) ja saab iga tabamuse eest +250 elu', anim:'attack'},
-    x:{name:'Lock',cd:30, desc:'lähim vastane ei saa 5 s rünnata – pea kohal on lukk'},
+    attack:{name:TX('heroes.vikat.attack.name'),cd:.7,range:3.4, desc:TX('heroes.vikat.attack.desc')},
+    z:{name:TX('heroes.vikat.z.name'),cd:15, desc:TX('heroes.vikat.z.desc'), anim:'attack'},
+    x:{name:TX('heroes.vikat.x.name'),cd:30, desc:TX('heroes.vikat.x.desc')},
     doAttack(p,aim){ meleeArc(p,aim,3.4,800,1.35,0xc9cfe0); },
     doZ(p,aim){ let tgt=null,best=14; for(const e of foes(p.team)){ if(e.peaceful)continue; const d=e.pos.distanceTo(p.pos); if(d<best){best=d;tgt=e;} }
       const dir=tgt?V3(tgt.pos.x-p.pos.x,0,tgt.pos.z-p.pos.z).normalize():aim.clone(); const dist=tgt?best:7; sfx('super'); p.dash={t:clamp(dist/26,.2,.5),dir,hit:new Set(),dmg:1000,heal:250,color:0xc9cfe0}; p.invuln=Math.max(p.invuln,.35); },
-    doX(p,aim){ let tgt=null,best=13; for(const e of foes(p.team)){ if(e.peaceful)continue; const d=e.pos.distanceTo(p.pos); if(d<best){best=d;tgt=e;} } if(!tgt){ floatText(p.pos,'POLE SIHTMÄRKI','hurt'); return false; } lockEnemy(tgt,5,p); }
+    doX(p,aim){ let tgt=null,best=13; for(const e of foes(p.team)){ if(e.peaceful)continue; const d=e.pos.distanceTo(p.pos); if(d<best){best=d;tgt=e;} } if(!tgt){ floatText(p.pos,TX('float.pole_sihtmarki'),'hurt'); return false; } lockEnemy(tgt,5,p); }
   },
-  kapi:{ key:'kapi', name:'KAPI', role:'Kapibaara · keskmaa · tervendaja', color:'#e0894f', hp:4600, speed:5.2, radius:.8, build:buildKalju, model:'kapi', modelPaper:'kapi_paper',
+  kapi:{ key:'kapi', name:TX('heroes.kapi.name'), role:TX('heroes.kapi.role'), color:'#e0894f', hp:4600, speed:5.2, radius:.8, build:buildKalju, model:'kapi', modelPaper:'kapi_paper',
     stats:{elud:4,kiirus:3,joud:3}, passiveHeal:50,
-    attack:{name:'Veelaine',cd:.85,range:7, desc:'löök + veest lööklaine (750)'},
-    z:{name:'Water Shield',cd:13, desc:'veekilp, mis blokeerib 3 vastase lööki', anim:'sup'},
-    passive:{name:'Tervendus', desc:'iga tabamus annab Kapile ja tiimikaaslastele +50 elu'},
+    attack:{name:TX('heroes.kapi.attack.name'),cd:.85,range:7, desc:TX('heroes.kapi.attack.desc')},
+    z:{name:TX('heroes.kapi.z.name'),cd:13, desc:TX('heroes.kapi.z.desc'), anim:'sup'},
+    passive:{name:TX('heroes.kapi.passive.name'), desc:TX('heroes.kapi.passive.desc')},
     doAttack(p,aim){ p.anim.swing=.25; sfx('wave'); const from=p.pos.clone().add(V3(0,.9,0)).add(aim.clone().multiplyScalar(1.0)); puff(from,{color:0x3fc9ff,size:1.2,n:5,add:true,speed:1.2,life:.35,y:from.y});
       spawnProj({pos:from,dir:aim,speed:13,range:7,dmg:750,radius:.9,splash:1.7,color:0x3fc9ff,team:'p',owner:p,emissive:true,wave:true}); },
     doZ(p){ giveWaterShield(p,3,12); }
@@ -1272,14 +1273,14 @@ function removeShards(p,startCd){ if(!p.shards)return; scene.remove(p.shards.g);
 function updateShards(p,dt){ const s=p.shards; if(!s)return; s.t+=dt; s.life-=dt; s.g.position.set(p.pos.x,p.pos.y+1.5,p.pos.z);
   s.meshes.forEach((m,i)=>{ m.visible=i<s.n; const a=s.t*3+i*Math.PI*2/3; m.position.set(Math.cos(a)*1.5,Math.sin(s.t*4+i)*.25,Math.sin(a)*1.5); m.rotation.x+=dt*3; m.rotation.y+=dt*4; });
   if(Math.floor(s.t*8)%4===0)puff(s.g.position,{color:0xff6fd8,size:.5,n:1,add:true,speed:.3,rise:.5,life:.4,y:s.g.position.y,spread:1.5,opacity:.5});
-  if(s.life<=0||s.n<=0){ removeShards(p,true); floatText(p.pos,'KILLUD OTSAS',''); } }
+  if(s.life<=0||s.n<=0){ removeShards(p,true); floatText(p.pos,TX('float.killud_otsas'),''); } }
 function warp(p,inp){ const s=p.shards; if(!s||s.n<=0)return false;
   const f=fwd(p), rt=V3(-f.z,0,f.x); let d=f.clone().multiplyScalar(-inp.mz).add(rt.multiplyScalar(inp.mx)); if(d.lengthSq()<.01)d=f.clone(); d.normalize(); // liikumissuunas, muidu vaatesuunas
   const from=p.pos.clone(); let dist=0; const to=p.pos.clone();
   for(const ang of [0,.6,-.6,1.2,-1.2,Math.PI]){ const dd=d.clone().applyAxisAngle(V3(0,1,0),ang); let k2=0; const t2=p.pos.clone(); for(let k=.5;k<=7;k+=.5){ const x=p.pos.x+dd.x*k, z=p.pos.z+dd.z*k; if(blockedMove(x,z,p.radius)||Math.abs(x)>ARENA-p.radius||Math.abs(z)>ARENA-p.radius)break; t2.set(x,0,z); k2=k; } if(k2>dist){ dist=k2; to.copy(t2); } if(dist>=3.5)break; } // kui ees on sein, proovi kõrvale/taha
-  if(dist<1){ floatText(p.pos,'SEIN EES','hurt'); return false; }
+  if(dist<1){ floatText(p.pos,TX('float.sein_ees'),'hurt'); return false; }
   s.n--; burst(from,10,0xff6fd8,.2,6); puff(from,{color:0xff6fd8,size:1.4,n:6,add:true,speed:1,life:.4,y:from.y+1});
-  p.pos.copy(to); p.invuln=Math.max(p.invuln,.3); ringFx(to,3,0xff6fd8); puff(to,{color:0xff6fd8,size:1.4,n:8,add:true,speed:1.2,life:.4,y:to.y+1}); sfx('super'); floatText(to,'WARP!','big'); p.fovKick=.6;
+  p.pos.copy(to); p.invuln=Math.max(p.invuln,.3); ringFx(to,3,0xff6fd8); puff(to,{color:0xff6fd8,size:1.4,n:8,add:true,speed:1.2,life:.4,y:to.y+1}); sfx('super'); floatText(to,TX('float.warp'),'big'); p.fovKick=.6;
   if(s.n<=0){ removeShards(p,true); return true; } return 'nocd'; }
 function shockwave(p,r,dmg,color){ sfx('boom'); shake(.7); p.fovKick=1.2; ringFx(p.pos,r,color); ringFx(p.pos,r*.6,0xffffff); burst(p.pos,30,color,.3,9); puff(p.pos,{color,size:2.5,n:16,add:true,speed:3,rise:.3,life:.7,spread:1.5,y:p.pos.y+.5}); state.hitStop=Math.max(state.hitStop,.05);
   hitBarrelsRadius(p.pos.x,p.pos.z,r); hitBreakablesRadius(p.pos.x,p.pos.z,r,true); for(const e of foes(p.team)){ const dx=e.pos.x-p.pos.x,dz=e.pos.z-p.pos.z; const d=Math.hypot(dx,dz); if(d<r+e.radius){ damage(e,dmg,p,true); e.kb.set(dx/(d||1)*16,0,dz/(d||1)*16); e.stun=Math.max(e.stun,.7); } } }
@@ -1289,18 +1290,18 @@ const LOCK_TEX=(()=>{ const c=document.createElement('canvas'); c.width=c.height
   g.fillStyle='#ffd23f'; g.strokeStyle='#000'; g.lineWidth=6; rr(22,54,84,64,12); g.fill(); g.stroke(); g.fillStyle='#000'; g.beginPath(); g.arc(64,80,9,0,Math.PI*2); g.fill(); g.fillRect(59,80,10,20); const t=new THREE.CanvasTexture(c); return t; })();
 function lockEnemy(e,dur,src){ e.locked=Math.max(e.locked||0,dur); e.windup=null; markHide(e); e.charge=null;
   if(!e.lockSp){ e.lockSp=new THREE.Sprite(new THREE.SpriteMaterial({map:LOCK_TEX,transparent:true,depthTest:false,depthWrite:false})); e.lockSp.renderOrder=971; e.lockSp.scale.set(1.4,1.4,1); scene.add(e.lockSp); } e.lockSp.visible=true;
-  sfx('ready'); floatText(e.pos,'LUKUS '+dur+' s','big'); puff(e.pos,{color:0xffd23f,size:1.2,n:6,add:true,speed:1,rise:1,life:.5,y:e.pos.y+1.5}); if(e.persona)sayText(e,pick(['Hei! Mu käed!','Ma ei saa lüüa! Miks ma ei saa lüüa?','See on petmine!','Kes selle luku siia pani?'])); }
+  sfx('ready'); floatText(e.pos,TX('float.locked',{s:dur}),'big'); puff(e.pos,{color:0xffd23f,size:1.2,n:6,add:true,speed:1,rise:1,life:.5,y:e.pos.y+1.5}); if(e.persona)sayText(e,pick(TXL('lines.hei_mu_kaed'))); }
 function giveWaterShield(p,n,dur){ p.waterShield=n; p.waterT=dur; if(!p.waterMesh){ p.waterMesh=new THREE.Mesh(new THREE.SphereGeometry(1.7,18,12),new THREE.MeshStandardMaterial({color:0x1a6fa8,emissive:0x0b3d66,emissiveIntensity:.5,transparent:true,opacity:.22,roughness:.15,depthWrite:false})); scene.add(p.waterMesh); }
-  p.waterMesh.visible=true; sfx('pickup'); puff(p.pos,{color:0x3fc9ff,size:1.5,n:10,add:true,speed:1.5,rise:1.2,life:.6,y:p.pos.y+1.2}); floatText(p.pos,'VEEKILP ×'+n,'big'); }
-function updateWaterShield(p,dt){ if(p.waterShield>0){ p.waterT-=dt; if(p.waterT<=0){ p.waterShield=0; floatText(p.pos,'VEEKILP KADUS',''); } if(p.waterMesh){ p.waterMesh.visible=p.waterShield>0; p.waterMesh.position.set(p.pos.x,p.pos.y+1.4,p.pos.z); const sc=(1+Math.sin(state.time*5)*.06)*(p.sizeMul||1); p.waterMesh.scale.set(sc,sc*.85,sc); p.waterMesh.rotation.y+=dt; } } else if(p.waterMesh)p.waterMesh.visible=false; }
+  p.waterMesh.visible=true; sfx('pickup'); puff(p.pos,{color:0x3fc9ff,size:1.5,n:10,add:true,speed:1.5,rise:1.2,life:.6,y:p.pos.y+1.2}); floatText(p.pos,TX('float.water_shield_n',{n:n}),'big'); }
+function updateWaterShield(p,dt){ if(p.waterShield>0){ p.waterT-=dt; if(p.waterT<=0){ p.waterShield=0; floatText(p.pos,TX('float.veekilp_kadus'),''); } if(p.waterMesh){ p.waterMesh.visible=p.waterShield>0; p.waterMesh.position.set(p.pos.x,p.pos.y+1.4,p.pos.z); const sc=(1+Math.sin(state.time*5)*.06)*(p.sizeMul||1); p.waterMesh.scale.set(sc,sc*.85,sc); p.waterMesh.rotation.y+=dt; } } else if(p.waterMesh)p.waterMesh.visible=false; }
 const BOTS={
-  roomaja:{name:'Kondike',hp:1100,speed:4.7,radius:.55,dmg:260,cd:1.0,kind:'melee',score:10,build:buildCrawler,height:1.3,model:'skeleton_minion'},
-  laskur:{name:'Luukütt',hp:950,speed:3.7,radius:.55,dmg:340,cd:1.7,kind:'ranged',score:15,build:buildShooter,height:1.6,model:'skeleton_rogue'},
-  jassakas:{name:'Luusõdalane',hp:3800,speed:2.9,radius:.95,dmg:750,cd:1.5,kind:'melee',score:40,build:()=>buildBrute(1,false),height:3.4,model:'skeleton_warrior'},
-  pommar:{name:'Pommiluukere',hp:650,speed:6.0,radius:.5,dmg:0,cd:1,kind:'bomber',score:20,build:buildCrawler,height:2.3,model:'skeleton_minion',tint:0xff3a10,turn:5},
-  kilp:{name:'Kilbimees',hp:1700,speed:2.9,radius:.62,dmg:320,cd:1.5,kind:'melee',score:30,build:buildCrawler,height:2.5,model:'skeleton_shieldman',shield:true,turn:2.2},
-  rott:{name:'Rott',hp:240,speed:7.6,radius:.36,dmg:110,cd:.6,kind:'rat',score:8,build:buildRat,height:.9,noPersona:true},
-  kuningas:{name:'LUUKUNINGAS',hp:15000,speed:2.7,radius:1.35,dmg:520,cd:2.4,kind:'boss',score:250,build:()=>buildBrute(1.5,true),height:5.0,model:'skeleton_mage'}
+  roomaja:{name:TX('bots.roomaja.name'),hp:1100,speed:4.7,radius:.55,dmg:260,cd:1.0,kind:'melee',score:10,build:buildCrawler,height:1.3,model:'skeleton_minion'},
+  laskur:{name:TX('bots.laskur.name'),hp:950,speed:3.7,radius:.55,dmg:340,cd:1.7,kind:'ranged',score:15,build:buildShooter,height:1.6,model:'skeleton_rogue'},
+  jassakas:{name:TX('bots.jassakas.name'),hp:3800,speed:2.9,radius:.95,dmg:750,cd:1.5,kind:'melee',score:40,build:()=>buildBrute(1,false),height:3.4,model:'skeleton_warrior'},
+  pommar:{name:TX('bots.pommar.name'),hp:650,speed:6.0,radius:.5,dmg:0,cd:1,kind:'bomber',score:20,build:buildCrawler,height:2.3,model:'skeleton_minion',tint:0xff3a10,turn:5},
+  kilp:{name:TX('bots.kilp.name'),hp:1700,speed:2.9,radius:.62,dmg:320,cd:1.5,kind:'melee',score:30,build:buildCrawler,height:2.5,model:'skeleton_shieldman',shield:true,turn:2.2},
+  rott:{name:TX('bots.rott.name'),hp:240,speed:7.6,radius:.36,dmg:110,cd:.6,kind:'rat',score:8,build:buildRat,height:.9,noPersona:true},
+  kuningas:{name:TX('bots.kuningas.name'),hp:15000,speed:2.7,radius:1.35,dmg:520,cd:2.4,kind:'boss',score:250,build:()=>buildBrute(1.5,true),height:5.0,model:'skeleton_mage'}
 };
 
 /* ---------------- OLEKUD ---------------- */
@@ -1344,8 +1345,8 @@ function makePlayer(i,heroKey){
   p.yaw=Math.PI; p.facing=Math.PI; p.pitch=.32; p.cam=new THREE.PerspectiveCamera(60,1,0.1,(currentTheme()||{}).far||200); makeBar(p); p.buffs={speed:0,shield:0,giant:0,tiny:0,wine:0}; p.shieldHp=0;
   return p;
 }
-function makePeeter(x,z){ const e=makeBot('roomaja',x,z); e.peaceful=true; e.label=pick(FUN.peterNames)+' (ära löö)'; e.bar.key=''; e.bar.sp.scale.set(3.6,.9,1); e.hp=e.maxHp=600; return e; }
-function makeMiniBoss(x,z){ const e=makeBot('kuningas',x,z); e.label='LUUPRINTS'; e.bar.key=''; e.hp=e.maxHp=Math.round(e.maxHp*.35); e.bot=Object.assign({},e.bot,{speed:e.bot.speed*1.7,score:120}); if(e.mesh.userData.spin){ e.baseScale=.58; e.mesh.scale.setScalar(.58); } else e.mesh.children[0].scale.setScalar(1.1); e.height=3.2; e.radius=.9; return e; }
+function makePeeter(x,z){ const e=makeBot('roomaja',x,z); e.peaceful=true; e.label=TX('foe.peaceful_label',{name:pick(FUN.peterNames)}); e.bar.key=''; e.bar.sp.scale.set(3.6,.9,1); e.hp=e.maxHp=600; return e; }
+function makeMiniBoss(x,z){ const e=makeBot('kuningas',x,z); e.label=TX('txt.luuprints'); e.bar.key=''; e.hp=e.maxHp=Math.round(e.maxHp*.35); e.bot=Object.assign({},e.bot,{speed:e.bot.speed*1.7,score:120}); if(e.mesh.userData.spin){ e.baseScale=.58; e.mesh.scale.setScalar(.58); } else e.mesh.children[0].scale.setScalar(1.1); e.height=3.2; e.radius=.9; return e; }
 function makeBot(type,x,z){
   const B0=BOTS[type]; const T=currentTheme(); const skin=T&&T.foes&&T.foes[type];
   const B=skin?Object.assign({},B0,{name:skin.name,model:skin.build?null:(skin.model||B0.model),build:skin.build||B0.build,height:skin.height||B0.height,radius:skin.radius||B0.radius,speed:B0.speed*(skin.speedMul||1),tint:skin.tint!==undefined?skin.tint:B0.tint}):(type==='kuningas'&&GLTF.b_kuningas&&typeof bossModel==='function'?Object.assign({},B0,{model:null,build:()=>bossModel('b_kuningas'),height:5.6}):B0);
@@ -1407,23 +1408,23 @@ let flashT=0; function screenFlash(t){ flashT=Math.max(flashT,t); }
 
 /* ---------------- MAAST LEITAVAD ESEMED ---------------- */
 const ITEMS={
-  heal:{name:'Tervisejook +35%',color:0x5ee06b,model:'d_bottle_A_labeled_green',scale:1.5,on(p){ p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.35); puff(p.pos,{color:0x5ee06b,size:1.2,n:8,add:true,speed:1.2,rise:1.5,life:.7,y:p.pos.y+1}); }},
+  heal:{name:TX('items.heal.name'),color:0x5ee06b,model:'d_bottle_A_labeled_green',scale:1.5,on(p){ p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.35); puff(p.pos,{color:0x5ee06b,size:1.2,n:8,add:true,speed:1.2,rise:1.5,life:.7,y:p.pos.y+1}); }},
   coin:{name:'+25',color:0xffd23f,model:'d_coin',scale:2.2,magnet:true,on(p){ state.score+=25; state.coins=(state.coins||0)+1; }},
   coins:{name:'+100',color:0xffd23f,model:'d_coin_stack_small',scale:1.4,magnet:true,on(p){ state.score+=100; state.coins=(state.coins||0)+4; }},
-  sup:{name:'Superjook – super täis!',color:0xff4fa3,model:'d_bottle_A_brown',scale:1.5,on(p){ if(p.hero.sup){ p.superReady=true; p.superCharge=p.hero.sup.need; } else { p.cdZ=0; p.cdX=0; } sfx('ready'); puff(p.pos,{color:0xff4fa3,size:1.3,n:10,add:true,speed:1.5,rise:1.5,life:.7,y:p.pos.y+1}); }},
-  speed:{name:'Energiakruus – kiirus 8 s',color:0x3fc9ff,model:'w_mug_full',scale:2.0,on(p){ p.buffs.speed=8; }},
-  shield:{name:'Kilp 10 s',color:0x9ecbff,model:'w_shield_round',scale:1.3,on(p){ p.buffs.shield=10; p.shieldHp=1500; }},
-  giant:{name:'HIIGLASETÜNN! 8 s',color:0xff5c5c,model:'d_keg',scale:.6,on(p){ p.buffs.giant=8; p.buffs.tiny=0; sfx('boom'); shake(.6); }},
-  tiny:{name:'Kahanemisvõti – 8 s',color:0xb7ffb0,model:'d_key',scale:1.6,on(p){ p.buffs.tiny=8; p.buffs.giant=0; }},
-  party:{name:'DISKOKÜÜNAL – PIDU!',color:0xff8ae2,model:'h_candle_triple',scale:1.4,on(p){ for(const e of foes('p')){ if(e.peaceful)continue; e.dance=5; floatText(e.pos,'PIDU!',''); } showMsg('','SKELETID TANTSIVAD 5 s',1.5); }},
-  curse:{name:'Needuskõrvits – skeletid lähevad segi',color:0xc26bff,model:'h_pumpkin_orange_small',scale:1.3,on(p){ const near=foes('p').filter(e=>!e.peaceful).sort((a,b)=>a.pos.distanceTo(p.pos)-b.pos.distanceTo(p.pos)).slice(0,3); for(const e of near){ e.cursed=7; giveHat(e,0xc26bff); floatText(e.pos,'???',''); } }},
-  bone:{name:'LIBE KONT!',color:0xfff1a0,model:'h_bone_C',scale:1.5,trap:true,on(p){ slip(p); }},
-  wine:{name:'Veinipudel… uhh',color:0xb04fd6,model:'d_bottle_B_green',scale:1.5,on(p){ p.buffs.wine=5; showMsg('','JUHTIMINE PÖÖRDUS 5 s',1.2); }},
-  bomb:{name:'Tulekõrvits!',color:0xff8a20,model:'h_pumpkin_orange_jackolantern',scale:1.0,on(p,it){ fx.push({m:new THREE.Object3D(),t:0,life:1.0,kind:'fuse',at:it.pos.clone(),owner:p}); warnFx(it.pos,4.2,0xff8a20,1.0); }},
+  sup:{name:TX('items.sup.name'),color:0xff4fa3,model:'d_bottle_A_brown',scale:1.5,on(p){ if(p.hero.sup){ p.superReady=true; p.superCharge=p.hero.sup.need; } else { p.cdZ=0; p.cdX=0; } sfx('ready'); puff(p.pos,{color:0xff4fa3,size:1.3,n:10,add:true,speed:1.5,rise:1.5,life:.7,y:p.pos.y+1}); }},
+  speed:{name:TX('items.speed.name'),color:0x3fc9ff,model:'w_mug_full',scale:2.0,on(p){ p.buffs.speed=8; }},
+  shield:{name:TX('items.shield.name'),color:0x9ecbff,model:'w_shield_round',scale:1.3,on(p){ p.buffs.shield=10; p.shieldHp=1500; }},
+  giant:{name:TX('items.giant.name'),color:0xff5c5c,model:'d_keg',scale:.6,on(p){ p.buffs.giant=8; p.buffs.tiny=0; sfx('boom'); shake(.6); }},
+  tiny:{name:TX('items.tiny.name'),color:0xb7ffb0,model:'d_key',scale:1.6,on(p){ p.buffs.tiny=8; p.buffs.giant=0; }},
+  party:{name:TX('items.party.name'),color:0xff8ae2,model:'h_candle_triple',scale:1.4,on(p){ for(const e of foes('p')){ if(e.peaceful)continue; e.dance=5; floatText(e.pos,TX('float.pidu'),''); } showMsg('',TX('msg.skeletid_tantsivad_5_s'),1.5); }},
+  curse:{name:TX('items.curse.name'),color:0xc26bff,model:'h_pumpkin_orange_small',scale:1.3,on(p){ const near=foes('p').filter(e=>!e.peaceful).sort((a,b)=>a.pos.distanceTo(p.pos)-b.pos.distanceTo(p.pos)).slice(0,3); for(const e of near){ e.cursed=7; giveHat(e,0xc26bff); floatText(e.pos,'???',''); } }},
+  bone:{name:TX('items.bone.name'),color:0xfff1a0,model:'h_bone_C',scale:1.5,trap:true,on(p){ slip(p); }},
+  wine:{name:TX('items.wine.name'),color:0xb04fd6,model:'d_bottle_B_green',scale:1.5,on(p){ p.buffs.wine=5; showMsg('',TX('msg.juhtimine_poordus_5_s'),1.2); }},
+  bomb:{name:TX('items.bomb.name'),color:0xff8a20,model:'h_pumpkin_orange_jackolantern',scale:1.0,on(p,it){ fx.push({m:new THREE.Object3D(),t:0,life:1.0,kind:'fuse',at:it.pos.clone(),owner:p}); warnFx(it.pos,4.2,0xff8a20,1.0); }},
 };
 const pickups=[]; let chestObj=null;
 /* naljakad sõnad – lisa vabalt juurde */
-const FUN={hitWords:['AU!','KRÕKS','OI','KOLKS','PAUH','NÄKKU','MITTE NÄKKU','PLÄKS','KRIGIN'], killWords:['KONDID KOTTI','PUHKA RAHUS','KRÕKS-KRÕKS','LUUD LAIALI','HEAD AEGA','TSAU'], hurtWords:['AU!','OI','AI','MITTE NÄKKU','APPI','NO KUULE','UHH'], peterNames:['PEETER','TOOMAS','JÜRI','MATI','RAIVO']};
+const FUN={hitWords:TXL('fun.hitwords'), killWords:TXL('fun.killwords'), hurtWords:TXL('fun.hurtwords'), peterNames:TXL('fun.peternames')};
 function spawnPickup(kind,pos){ const I=ITEMS[kind]; if(!I)return null; const src=GLTF[I.model]; const m=src?src.scene.clone():box(.5,.5,.5,mat(I.color)); if(src)m.traverse(o=>{ if(o.isMesh)o.castShadow=true; });
   const g=new THREE.Group(); g.add(m); m.scale.setScalar(I.scale); g.position.set(pos.x,0,pos.z);
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,color:I.color,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending})); glow.scale.set(2.2,2.2,1); glow.position.y=.7; g.add(glow);
@@ -1439,20 +1440,20 @@ function spawnWaveLoot(){ const n=state.nPlayers===2?2:1; for(let i=0;i<n;i++)sp
 function spawnChest(){ if(chestObj)return; let pos; if(CHEST_SPOTS.length){ const sp=pick(CHEST_SPOTS); pos=V3(sp[0],0,sp[1]); } else pos=randomFloorSpot();
   const src=GLTF.d_chest; const m=src?src.scene.clone():box(1.6,1.2,1.4,mat(0xd9a441)); m.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); m.position.copy(pos); m.rotation.y=Math.PI; scene.add(m);
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_SOFT,color:0xffd23f,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending})); glow.scale.set(4,4,1); glow.position.set(0,1,0); m.add(glow);
-  chestObj={m,pos,open:0,glow,done:false}; showMsg('','AARDEKIRST ILMUS!',1.5); }
+  chestObj={m,pos,open:0,glow,done:false}; showMsg('',TX('msg.aardekirst_ilmus'),1.5); }
 function removeChest(){ if(chestObj){ scene.remove(chestObj.m); chestObj=null; } }
 function updatePickups(dt){
   for(let i=pickups.length-1;i>=0;i--){ const it=pickups[i]; it.t+=dt; it.life-=dt;
     it.m.position.y=.55+Math.sin(it.t*2.5)*.15; it.m.rotation.y+=dt*1.6; it.glow.material.opacity=.4+Math.sin(it.t*4)*.15; it.glow.scale.setScalar(2+Math.sin(it.t*3)*.3);
     if(it.life<4) it.g.visible=Math.floor(it.life*6)%2===0; if(it.life<=0){ scene.remove(it.g); pickups.splice(i,1); continue; }
     let taken=false;
-    if(it.I.trap){ for(const e of ents){ if(e.team!=='e'||!e.alive||e.slip)continue; if(Math.hypot(e.pos.x-it.pos.x,e.pos.z-it.pos.z)<1.0){ slip(e); floatText(e.pos,'OI!',''); scene.remove(it.g); pickups.splice(i,1); taken=true; break; } } if(taken)continue; }
+    if(it.I.trap){ for(const e of ents){ if(e.team!=='e'||!e.alive||e.slip)continue; if(Math.hypot(e.pos.x-it.pos.x,e.pos.z-it.pos.z)<1.0){ slip(e); floatText(e.pos,TX('float.oi'),''); scene.remove(it.g); pickups.splice(i,1); taken=true; break; } } if(taken)continue; }
     for(const p of state.players){ if(!p.alive)continue; const dx=p.pos.x-it.pos.x, dz=p.pos.z-it.pos.z; const d=Math.hypot(dx,dz);
       if(it.I.magnet&&d<3.5&&d>.1){ it.pos.x+=dx/d*dt*9; it.pos.z+=dz/d*dt*9; }
       if(d<1.25){ it.I.on(p,it); sfx(it.kind==='coin'||it.kind==='coins'?'coin':'pickup'); floatText(p.pos,it.I.name,it.kind==='coin'?'':'big'); puff(it.pos,{color:it.I.color,size:.8,n:5,add:true,speed:1.5,life:.4,y:.6}); scene.remove(it.g); pickups.splice(i,1); taken=true; break; } }
     if(taken)continue; }
   if(chestObj&&!chestObj.done){ const c=chestObj; c.glow.material.opacity=.4+Math.sin(state.time*3)*.15; let near=false; for(const p of state.players){ if(p.alive&&Math.hypot(p.pos.x-c.pos.x,p.pos.z-c.pos.z)<2.4)near=true; }
-    if(near){ c.open+=dt; if(c.open>=1.5){ c.done=true; if(Math.random()<.12){ sfx('boom'); shake(.8); showMsg('ÜLLATUS!','kirstus oli Luuprints',2); puff(c.pos,{color:0xa259e6,size:2,n:14,add:true,speed:2.5,life:.7,y:1}); ents.push(makeMiniBoss(c.pos.x,c.pos.z+1.5)); setTimeout(removeChest,300); return; } sfx('super'); state.score+=200; floatText(c.pos,'+200','big'); puff(c.pos,{color:0xffd23f,size:1.6,n:16,add:true,speed:2.5,rise:2,life:.8,y:1});
+    if(near){ c.open+=dt; if(c.open>=1.5){ c.done=true; if(Math.random()<.12){ sfx('boom'); shake(.8); showMsg(TX('msg.ullatus'),TX('msg.kirstus_oli_luuprints'),2); puff(c.pos,{color:0xa259e6,size:2,n:14,add:true,speed:2.5,life:.7,y:1}); ents.push(makeMiniBoss(c.pos.x,c.pos.z+1.5)); setTimeout(removeChest,300); return; } sfx('super'); state.score+=200; floatText(c.pos,'+200','big'); puff(c.pos,{color:0xffd23f,size:1.6,n:16,add:true,speed:2.5,rise:2,life:.8,y:1});
         for(let k=0;k<5;k++)spawnPickup('coin',c.pos.clone().add(V3(rand(-1.5,1.5),0,rand(-1.5,1.5)))); spawnPickup(pick(['heal','sup','shield','speed']),c.pos.clone().add(V3(0,0,1.6))); setTimeout(removeChest,4000); } else if(Math.floor(c.open*8)%2===0) puff(c.pos,{color:0xffd23f,size:.5,n:1,add:true,speed:.5,rise:2,life:.5,y:1}); }
     else c.open=Math.max(0,c.open-dt*2); }
 }
@@ -1471,12 +1472,12 @@ function damage(e,amt,src,big=false){
   if(src&&src.team==='p'&&src.up)amt=V52.outDmg(src,e,amt,big);
   if(e.shield&&!big&&src&&src.pos){ const a=Math.atan2(src.pos.x-e.pos.x,src.pos.z-e.pos.z); if(Math.abs(angDiff(a,e.facing))<1.1){   // KILBIMEES: eest ei mõju
       sfx('ready'); e.blockT=.3; puff(V3(e.pos.x+Math.sin(e.facing)*.6,1.2,e.pos.z+Math.cos(e.facing)*.6),{color:0xcfe0ff,size:.9,n:4,add:true,speed:1.6,life:.3,y:1.2}); burst(V3(e.pos.x+Math.sin(e.facing)*.6,.5,e.pos.z+Math.cos(e.facing)*.6),3,0xdfe6ff,.1,4);
-      floatText(e.pos,'BLOKK','hurt'); if(!state.shieldHint){ state.shieldHint=true; showMsg('KILBIMEES','eest ei mõju – mine selja taha (C) või hüppa pähe',2.4); }
+      floatText(e.pos,TX('float.blokk'),'hurt'); if(!state.shieldHint){ state.shieldHint=true; showMsg(TX('msg.kilbimees'),TX('msg.eest_ei_moju_mine_selja'),2.4); }
       if(src.team==='p'&&src.kb){ src.kb.set(Math.sin(e.facing)*3,0,Math.cos(e.facing)*3); }
-      e.shieldLeft=(e.shieldLeft===undefined?6:e.shieldLeft)-1; if(e.shieldLeft<=0){ e.shield=false; if(e.shieldMesh){ e.mesh.remove(e.shieldMesh); e.shieldMesh=null; } burst(V3(e.pos.x,1.1,e.pos.z),14,0x8a5a2b,.2,7); sfx('smash'); shake(.25); e.stun=Math.max(e.stun,.9); floatText(V3(e.pos.x,e.height+.3,e.pos.z),'KILP PURUNES!','big'); if(e.persona)sayText(e,pick(['Mu kilp!','Ei-ei-ei.','See oli mu lemmikkilp.'])); }
+      e.shieldLeft=(e.shieldLeft===undefined?6:e.shieldLeft)-1; if(e.shieldLeft<=0){ e.shield=false; if(e.shieldMesh){ e.mesh.remove(e.shieldMesh); e.shieldMesh=null; } burst(V3(e.pos.x,1.1,e.pos.z),14,0x8a5a2b,.2,7); sfx('smash'); shake(.25); e.stun=Math.max(e.stun,.9); floatText(V3(e.pos.x,e.height+.3,e.pos.z),TX('float.kilp_purunes'),'big'); if(e.persona)sayText(e,pick(TXL('lines.mu_kilp'))); }
       return; } }
-  if(e.team==='p'&&e.waterShield>0){ e.waterShield--; sfx('pickup'); ringFx(e.pos,2.5,0x3fc9ff); puff(e.pos,{color:0x3fc9ff,size:1.3,n:6,add:true,speed:1.5,life:.4,y:e.pos.y+1.2}); floatText(e.pos,e.waterShield>0?'BLOKK ('+e.waterShield+')':'BLOKK! kilp kadus',''); return; }
-  if(e.team==='p'&&e.shieldHp>0){ const abs=Math.min(e.shieldHp,amt); e.shieldHp-=abs; amt-=abs; puff(e.pos,{color:0x9ecbff,size:1.1,n:3,add:true,speed:1,life:.35,y:e.pos.y+1.2}); if(e.shieldHp<=0){ e.buffs.shield=0; floatText(e.pos,'KILP PURUNES','hurt'); } if(amt<=0){ floatText(e.pos,'0','hurt'); return; } }
+  if(e.team==='p'&&e.waterShield>0){ e.waterShield--; sfx('pickup'); ringFx(e.pos,2.5,0x3fc9ff); puff(e.pos,{color:0x3fc9ff,size:1.3,n:6,add:true,speed:1.5,life:.4,y:e.pos.y+1.2}); floatText(e.pos,e.waterShield>0?TX('float.block_n',{n:e.waterShield}):TX('txt.blokk_kilp_kadus'),''); return; }
+  if(e.team==='p'&&e.shieldHp>0){ const abs=Math.min(e.shieldHp,amt); e.shieldHp-=abs; amt-=abs; puff(e.pos,{color:0x9ecbff,size:1.1,n:3,add:true,speed:1,life:.35,y:e.pos.y+1.2}); if(e.shieldHp<=0){ e.buffs.shield=0; floatText(e.pos,TX('float.kilp_purunes_2'),'hurt'); } if(amt<=0){ floatText(e.pos,'0','hurt'); return; } }
   e.hp-=amt; e.lastHurt=state.time; e.hurtT=.1; V52.onHit(e,amt,src,big);
   if(e.team==='p'&&Math.random()<.35) floatText(e.pos,pick(FUN.hurtWords),'hurt'); else if(e.team!=='p'&&Math.random()<.22&&!big) floatText(e.pos,pick(FUN.hitWords),''); else floatText(e.pos,Math.round(amt),(big?'big ':'')+(e.team==='p'?'hurt':''));
   if(src&&src.team==='p'&&src.hero&&src.hero.sup){ if(!src.superReady){ src.superCharge+=amt*(1+.3*V52.lv(src,'cool')); if(src.superCharge>=src.hero.sup.need){src.superReady=true;src.superCharge=src.hero.sup.need;sfx('ready');} } }
@@ -1506,7 +1507,7 @@ function kill(e,src){
     if(e.peaceful){ if(src&&src.team==='p'){ state.score-=100; floatText(e.pos,e.label+' :(','big'); showMsg('',e.label.toUpperCase()+' :( −100',1.5); } else floatText(e.pos,e.label+' :(','hurt'); } else { state.score+=e.bot.score; state.kills++; dropLoot(e); if(Math.random()<.3)floatText(e.pos.clone().add(V3(0,.8,0)),pick(FUN.killWords),''); } burst(e.pos,e.type==='kuningas'?60:16,e.mats[0].color.getHex(),e.type==='kuningas'?.45:.25,e.type==='kuningas'?12:7); if(e.type==='kuningas')shake(.8); puff(e.pos,{color:0xcfc6b4,size:1.6,n:e.type==='kuningas'?18:6,speed:1.2,y:e.pos.y+.6,life:.9});
     if(e.mesh.userData.model&&animOnce(e,'death',Math.min(1.2,animClipDur(e,'death')),true)){ e.dying=1.6; e.bar.sp.visible=false; e.flash(false); } else removeEntity(e); V52.onKill(e,src); }
   else { burst(e.pos,24,0xff5c5c,.3); e.hurtT=0; e.flash(false); speak(e,'','death'); if(e.mesh.userData.model){ animOnce(e,'death',Math.min(1.2,animClipDur(e,'death')),true); e.mesh.visible=true; } else e.mesh.visible=false; e.bar.sp.visible=false; e.respawn=SET.diff<.5?3:6;
-    const alive=state.players.some(p=>p.alive); if(!alive){ gameOver(); } else showMsg(e.hero.name+' LANGES','tuleb tagasi 6 s pärast',1.8); }
+    const alive=state.players.some(p=>p.alive); if(!alive){ gameOver(); } else showMsg(TX('msg.hero_fell',{name:e.hero.name}),TX('msg.tuleb_tagasi_6_s_parast'),1.8); }
 }
 
 /* ---------------- LASUD ---------------- */
@@ -1539,7 +1540,7 @@ function setPause(on){ if(state.mode!=='play'&&state.mode!=='pause')return; if(o
 function tryLock(){ if(state.mode==='play'&&canvas.requestPointerLock){ try{ const r=canvas.requestPointerLock(); if(r&&r.catch)r.catch(()=>{}); }catch(e){} } }
 document.addEventListener('pointerlockchange',()=>{ if(document.pointerLockElement!==canvas&&state.mode==='play'){ state.lockExitT=state.time; setPause(true); } });
 addEventListener('keydown',e=>{ if(!keys[e.code])once[e.code]=true; keys[e.code]=true; if(state.mode==='play'&&(e.code==='Space'||e.code.startsWith('Arrow')||e.code==='Enter'||e.code==='ShiftRight'))e.preventDefault();
-  if(e.code==='KeyF'&&state.mode==='play'){ setFpv(!SET.fpv); showMsg('',SET.fpv?'VAADE SILMADEST':'VAADE SELJA TAGANT',1.2); }
+  if(e.code==='KeyF'&&state.mode==='play'){ setFpv(!SET.fpv); showMsg('',SET.fpv?TX('txt.vaade_silmadest'):TX('txt.vaade_selja_tagant'),1.2); }
   if(e.code==='Escape'&&state.time-state.lockExitT>.4){ if(state.mode==='pause'){ setPause(false); tryLock(); } else setPause(true); } });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 document.addEventListener('mousemove',e=>{ const p=state.players[0]; if(!p||state.mode!=='play'||state.time<.5||Math.abs(e.movementX)>150||Math.abs(e.movementY)>150)return; const k=.0024*SET.sens; if(e.movementX)p.manualT=state.time; p.yaw-=e.movementX*k; p.pitch=clamp(p.pitch+e.movementY*k,.02,1.15); });
@@ -1586,7 +1587,7 @@ function updatePlayer(p,dt){
     sfx('ready'); floatText(V3(p.pos.x,(p.height||2.6)+.4,p.pos.z),'♪ ♪','big');
     for(const e of foes(p.team)){ if(!e.alive||e.peaceful)continue; const d=Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z); if(d>11)continue;
       const eu=e.mesh.userData; if(eu.model&&eu.actions&&eu.actions.dance&&Math.random()<.65) e.dance=Math.max(e.dance||0,2.8); else e.think=Math.max(e.think||0,2.4);
-      if(e.persona&&Math.random()<.4)sayText(e,pick(['Oo, see on hea!','Mina ka! Mina ka!','Oota, ma ei oska…','Kas see on lõks?','Tantsime!'])); }
+      if(e.persona&&Math.random()<.4)sayText(e,pick(TXL('lines.oo_see_on_hea'))); }
   }
   if(p.dancing>0){ p.dancing-=dt; p.anim.moving=false;
     const busy=Math.hypot(inp.mx,inp.mz)>.1||inp.atk||inp.sup||inp.z||inp.jump||inp.turn;
@@ -1668,7 +1669,7 @@ function updatePlayer(p,dt){
         p.vy=JUMP_V*0.82; p.pos.y=Math.max(p.pos.y,top);
         state.hitStop=Math.max(state.hitStop,.05); shake(.22+.05*n); sfx('smash');
         puff(e.pos,{color:0xffd23f,size:1.1,n:6,add:true,speed:1.6,rise:.6,life:.4,y:top});
-        floatText(V3(e.pos.x,top+.6,e.pos.z),n>1?n+'× PAUK!':'PAUK!',n>2?'big':'');
+        floatText(V3(e.pos.x,top+.6,e.pos.z),n>1?TX('float.bang_n',{n:n}):TX('txt.pauk'),n>2?'big':'');
         if(n>=2)state.slowmo=Math.max(state.slowmo,.35);
         if(n>=3)heroVoice(p,'win',.6);
         break; } } }
@@ -1730,12 +1731,12 @@ function updateBot(e,dt){
   if(e.windup){ e.windup.t-=dt; const t=e.windup.tgt; if(t&&t.alive){ e.facing=Math.atan2(t.pos.x-e.pos.x,t.pos.z-e.pos.z); }
     if(e.windup.t<=0){ const w=e.windup; e.windup=null; markHide(e); e.cd=B.cd;
       if(t&&t.alive){ const dx=t.pos.x-e.pos.x,dz=t.pos.z-e.pos.z; const d=Math.hypot(dx,dz); const dir=V3(dx/(d||1),0,dz/(d||1));
-        if(w.kind==='melee'){ const reach=e.radius+t.radius+.9; if(d<reach){ const f=fwd(t); const facing=(f.x*-dir.x+f.z*-dir.z)>.4; if(t.parryT>0&&facing){ sfx('ready'); state.hitStop=Math.max(state.hitStop,.08); shake(.2); floatText(t.pos,'PARAAD!','big'); e.stun=Math.max(e.stun,1.6); e.kb.set(-dir.x*7,0,-dir.z*7); puff(e.pos,{color:0xffd23f,size:1.2,n:6,add:true,speed:2,life:.4,y:e.pos.y+1.2}); if(e.persona)sayText(e,pick(['Kuidas?!','See oli minu löök!','Ebaaus!'])); t.superCharge+=300; }
+        if(w.kind==='melee'){ const reach=e.radius+t.radius+.9; if(d<reach){ const f=fwd(t); const facing=(f.x*-dir.x+f.z*-dir.z)>.4; if(t.parryT>0&&facing){ sfx('ready'); state.hitStop=Math.max(state.hitStop,.08); shake(.2); floatText(t.pos,TX('float.paraad'),'big'); e.stun=Math.max(e.stun,1.6); e.kb.set(-dir.x*7,0,-dir.z*7); puff(e.pos,{color:0xffd23f,size:1.2,n:6,add:true,speed:2,life:.4,y:e.pos.y+1.2}); if(e.persona)sayText(e,pick(TXL('lines.kuidas'))); t.superCharge+=300; }
             else { damage(t,B.dmg); t.kb.addScaledVector(dir,3); burst(t.pos,5,0xff5c5c,.15,4); if(e.persona&&Math.random()<.5)say(e,'hit'); } } }
         else { sfx('laser'); e.anim.swing=.15; spawnProj({pos:e.pos.clone().add(V3(0,.9,0)).add(dir.clone().multiplyScalar(.9)),dir,speed:11,range:13,dmg:B.dmg,radius:.28,color:0xb06bff,team:'e',owner:e}); if(e.persona&&Math.random()<.35)say(e,'hit'); } } }
     e.anim.moving=false; e.mesh.position.copy(e.pos); return; }
   if(e.think>0){ e.think-=dt; e.anim.moving=false; e.mesh.position.copy(e.pos); return; }
-  if(e.flee>0){ e.flee-=dt; if(tgt){ const dir=V3(e.pos.x-tgt.pos.x,0,e.pos.z-tgt.pos.z).normalize(); mv.copy(dir); e.facing=Math.atan2(dir.x,dir.z); } e.anim.moving=mv.lengthSq()>.01; e.pos.addScaledVector(mv,B.speed*1.2*dt); resolve(e.pos,e.radius); if(e.flee<=0)sayText(e,pick(['Olgu. Olgu! Ma tulen tagasi.','Hea küll, proovime uuesti.','Ma ei kartnud, ma soojendasin.'])); return; }
+  if(e.flee>0){ e.flee-=dt; if(tgt){ const dir=V3(e.pos.x-tgt.pos.x,0,e.pos.z-tgt.pos.z).normalize(); mv.copy(dir); e.facing=Math.atan2(dir.x,dir.z); } e.anim.moving=mv.lengthSq()>.01; e.pos.addScaledVector(mv,B.speed*1.2*dt); resolve(e.pos,e.radius); if(e.flee<=0)sayText(e,pick(TXL('lines.olgu_olgu_ma_tulen_tagasi'))); return; }
   if(e.fuse!==undefined){ e.fuse-=dt; e.anim.moving=false; if(tgt)e.facing=Math.atan2(tgt.pos.x-e.pos.x,tgt.pos.z-e.pos.z); e.mesh.position.copy(e.pos); if(e.fuse<=0)bomberExplode(e,true); return; }
   if(e.scurry>0){ e.scurry-=dt; if(tgt){ const dir=V3(e.pos.x-tgt.pos.x,0,e.pos.z-tgt.pos.z).normalize(); const side=V3(-dir.z,0,dir.x).multiplyScalar(Math.sin(state.time*9+e.pos.x)*.7); mv.copy(dir).add(side).normalize(); e.facing=Math.atan2(mv.x,mv.z); } if(blockedMove(e.pos.x+mv.x*.8,e.pos.z+mv.z*.8,e.radius)){ mv.set(-mv.z,0,mv.x); } e.anim.moving=true; e.pos.addScaledVector(mv,B.speed*dt); e.pos.addScaledVector(e.kb,dt); e.kb.multiplyScalar(Math.max(0,1-8*dt)); resolve(e.pos,e.radius); return; }
   if(e.stun>0){ /* uimane */ }
@@ -1745,10 +1746,10 @@ function updateBot(e,dt){
     const dir=V3(tgt.pos.x-e.pos.x,0,tgt.pos.z-e.pos.z); const d=dir.length(); dir.normalize(); e.facing=Math.atan2(dir.x,dir.z);
     const losMove=d<2.5||lineFree(e.pos.x,e.pos.z,tgt.pos.x,tgt.pos.z,e.radius*.9,true);
     if(B.kind==='bomber'){ const reach=e.radius+tgt.radius+1.1; if(d>reach){ if(losMove)mv.copy(dir); else { const pd=pathDir(e,tgt); mv.copy(pd||dir); e.facing=Math.atan2(mv.x,mv.z); } if(Math.random()<dt*1.2)sfx('laser'); }
-      else { e.fuse=SET.diff<.5?1.15:.8; floatText(V3(e.pos.x,e.height+.3,e.pos.z),'TSSSS…','hurt'); sfx('fire'); if(e.persona)sayText(e,pick(['Kallista mind!','Siin ma olen!','Tere, hüvasti!']),1); else if(Math.random()<.4)sayText(e,pick(['TSSSS','PAUK TULEB','JOOKSE!']),1); } }
+      else { e.fuse=SET.diff<.5?1.15:.8; floatText(V3(e.pos.x,e.height+.3,e.pos.z),TX('float.tssss'),'hurt'); sfx('fire'); if(e.persona)sayText(e,pick(TXL('lines.kallista_mind')),1); else if(Math.random()<.4)sayText(e,pick(TXL('lines.tssss')),1); } }
     else if(B.kind==='rat'){ const reach=e.radius+tgt.radius+.3; if(d>reach){ const side=V3(-dir.z,0,dir.x).multiplyScalar(Math.sin(state.time*7+e.pos.z)*.55); if(losMove)mv.copy(dir).add(side).normalize(); else { const pd=pathDir(e,tgt); mv.copy(pd||dir); } e.facing=Math.atan2(mv.x,mv.z); }
-      else if(e.cd<=0){ e.cd=B.cd; e.anim.swing=.2; sfx('squeak'); damage(tgt,B.dmg,null); tgt.kb.addScaledVector(dir,1.5); burst(tgt.pos,3,0xff5c5c,.12,3); e.scurry=rand(.9,1.5); if(Math.random()<.3)floatText(e.pos,pick(['NÄMM','PIIKS','NÄKS']),''); } }
-    else if(B.kind==='melee'||B.kind==='boss'){ const reach=e.radius+tgt.radius+.5; if(d>reach){ if(losMove)mv.copy(dir); else { const pd=pathDir(e,tgt); mv.copy(pd||dir); e.facing=Math.atan2(mv.x,mv.z); } } else if(e.cd<=0&&!e.windup){ if(e.proudPending){ e.proudPending=false; e.dance=1.3; sayText(e,pick(['Vaata seda poosi.','Enne lööki – tähelepanu!','Ma alustan, kui olen valmis.'])); } else { const W=SET.diff<.5?.85:.55; e.windup={t:W,tgt,kind:'melee'}; markShow(e); animOnce(e,'attack',W+.25); if(Math.random()<(e.persona?.6:.35))speak(e,'','attack'); } }
+      else if(e.cd<=0){ e.cd=B.cd; e.anim.swing=.2; sfx('squeak'); damage(tgt,B.dmg,null); tgt.kb.addScaledVector(dir,1.5); burst(tgt.pos,3,0xff5c5c,.12,3); e.scurry=rand(.9,1.5); if(Math.random()<.3)floatText(e.pos,pick(TXL('lines.namm')),''); } }
+    else if(B.kind==='melee'||B.kind==='boss'){ const reach=e.radius+tgt.radius+.5; if(d>reach){ if(losMove)mv.copy(dir); else { const pd=pathDir(e,tgt); mv.copy(pd||dir); e.facing=Math.atan2(mv.x,mv.z); } } else if(e.cd<=0&&!e.windup){ if(e.proudPending){ e.proudPending=false; e.dance=1.3; sayText(e,pick(TXL('lines.vaata_seda_poosi'))); } else { const W=SET.diff<.5?.85:.55; e.windup={t:W,tgt,kind:'melee'}; markShow(e); animOnce(e,'attack',W+.25); if(Math.random()<(e.persona?.6:.35))speak(e,'','attack'); } }
       if(B.kind==='boss'){ if(e.abilT<=0){ e.abilT=rand(4,6); if(d>5&&losMove&&Math.random()<.5){ e.charge={t:.8,dir:dir.clone(),hit:new Set()}; sfx('smash'); shake(.3);} else { sfx('fire'); animOnce(e,'sup',1.0); for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; spawnProj({pos:e.pos.clone().add(V3(Math.sin(a)*1.6,1.6,Math.cos(a)*1.6)),dir:V3(Math.sin(a),0,Math.cos(a)),speed:9,range:14,dmg:380,radius:.3,color:0xff4fa3,team:'e',owner:e}); } } } } }
     else { // ranged
       const losShot=lineFree(e.pos.x,e.pos.z,tgt.pos.x,tgt.pos.z,.3,false);
@@ -1769,10 +1770,10 @@ function updateBot(e,dt){
 }
 
 function bossPhase(e,ph){
-  if(ph===2){ sayText(e,pick(['MMM… SA OLED TUGEVAM, KUI MA ARVASIN.','HÄSTI. SIIS TULEVAD MU SÕBRAD.','KAS SA ARVAD, ET SEE OLI KÕIK?']),3.2); showMsg('KUNINGAS VIHASTAB','kutsub abilisi',1.8); shake(.5); sfx('sup');
+  if(ph===2){ sayText(e,pick(TXL('lines.mmm_sa_oled_tugevam_kui')),3.2); showMsg(TX('msg.kuningas_vihastab'),TX('msg.kutsub_abilisi'),1.8); shake(.5); sfx('sup');
     for(const m of e.mats){ m.emissive.setHex(0x8a1010); m.emissiveIntensity=.55; } rememberEmissive(e); e.invuln=Math.max(e.invuln,.8); e.stun=Math.max(e.stun,.9); animOnce(e,'sup',.9);
-    const n=e.label==='LUUPRINTS'?2:3; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; const [sx,sz]=[e.pos.x+Math.sin(a)*2.6,e.pos.z+Math.cos(a)*2.6]; ringFx(V3(sx,0,sz),2.5,0xff4fa3); setTimeout(()=>{ if(state.mode==='play'&&e.alive){ const b=makeBot(pick(['roomaja','roomaja','rott']),sx,sz); ents.push(b); } },250+i*180); } }
-  else if(ph===3){ sayText(e,pick(['RAEV!!!','NÜÜD ON MUL KÕRINI!','KAS SA TUNNED SEDA? SEE ON VIHA.']),3); showMsg('RAEV!','kuningas on nüüd kiirem',1.8); shake(.7); sfx('scream'); state.slowmo=Math.max(state.slowmo,.7);
+    const n=e.label===TX('txt.luuprints')?2:3; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; const [sx,sz]=[e.pos.x+Math.sin(a)*2.6,e.pos.z+Math.cos(a)*2.6]; ringFx(V3(sx,0,sz),2.5,0xff4fa3); setTimeout(()=>{ if(state.mode==='play'&&e.alive){ const b=makeBot(pick(['roomaja','roomaja','rott']),sx,sz); ents.push(b); } },250+i*180); } }
+  else if(ph===3){ sayText(e,pick(TXL('lines.raev')),3); showMsg(TX('msg.raev'),TX('msg.kuningas_on_nuud_kiirem'),1.8); shake(.7); sfx('scream'); state.slowmo=Math.max(state.slowmo,.7);
     for(const m of e.mats){ m.emissive.setHex(0xff2020); m.emissiveIntensity=1.0; } rememberEmissive(e); e.bot=Object.assign({},e.bot,{speed:e.bot.speed*1.55,cd:e.bot.cd*.6}); e.abilT=Math.min(e.abilT,1.2); e.invuln=Math.max(e.invuln,.5);
     puff(e.pos,{color:0xff3030,size:3,n:14,add:true,speed:2.5,rise:1.5,life:.8,y:e.pos.y+2}); }
 }
@@ -1788,13 +1789,13 @@ function spawnPoint(){ const far=SPAWN_E.filter(([x,z])=>state.players.every(p=>
   const [x,z]=SPAWN_E[spawnRot[spawnIdx++]]; return [x+rand(-.8,.8),z+rand(-.8,.8)]; }
 function updateWaves(dt){
   if(SET.gameMode==='duel'){ updateDuel(dt); return; }
-  if(state.waveState==='break'){ state.timer-=dt; if(state.timer<=0){ state.wave++; state.queue=waveComp(state.wave); state.spawnT=0; state.waveState='fight'; sfx('wave'); state.pumpkinWave=state.wave%7===0; if(state.pumpkinWave){ setTimeout(()=>showMsg('KÕRVITSAPIDU!','kõik kõrvitsad peas · saak: ainult kõrvitsad ja mündid',2.2),1700); } if(state.wave>=2&&Math.random()<.7){ const [px,pz]=spawnPoint(); setTimeout(()=>{ if(state.mode==='play')ents.push(makePeeter(px,pz)); },1500); } showMsg('LAINE '+state.wave,state.wave%5===0?'KUNINGAS TULEB!':state.queue.length+' vastast',1.6); $('#wave').textContent='LAINE '+state.wave; } }
+  if(state.waveState==='break'){ state.timer-=dt; if(state.timer<=0){ state.wave++; state.queue=waveComp(state.wave); state.spawnT=0; state.waveState='fight'; sfx('wave'); state.pumpkinWave=state.wave%7===0; if(state.pumpkinWave){ setTimeout(()=>showMsg(TX('msg.korvitsapidu'),TX('msg.koik_korvitsad_peas_saak_ainult'),2.2),1700); } if(state.wave>=2&&Math.random()<.7){ const [px,pz]=spawnPoint(); setTimeout(()=>{ if(state.mode==='play')ents.push(makePeeter(px,pz)); },1500); } showMsg(TX('hud.wave',{n:state.wave}),state.wave%5===0?TX('txt.kuningas_tuleb'):TX('msg.n_foes',{n:state.queue.length}),1.6); $('#wave').textContent=TX('hud.wave',{n:state.wave}); } }
   else { if(state.queue.length){ state.spawnT-=dt; if(state.spawnT<=0){ state.spawnT=state.queue[0]==='kuningas'?1.5:(SET.diff<.5?2.6:rand(1.1,1.9)); const t=state.queue.shift(); const [x,z]=spawnPoint(); ringFx(V3(x,0,z),3,0xff4fa3); puff(V3(x,0,z),{color:0x9a8f80,size:1.4,n:6,speed:1,life:.8,y:.3}); const nb=makeBot(t,x,z); ents.push(nb);
-      state.seen=state.seen||{}; if(!state.seen[t]){ state.seen[t]=true; const INTRO={pommar:'jookseb sinu juurde ja plahvatab – hüppa eest ära või löö kaugelt',kilp:'eest ei mõju – mine selja taha (C) või hüppa pähe',rott:'väike ja kiire – hammustab ja jookseb ära'}; if(INTRO[t])setTimeout(()=>showMsg(nb.bot.name.toUpperCase()+'!',INTRO[t],2.6),900); } } }
+      state.seen=state.seen||{}; if(!state.seen[t]){ state.seen[t]=true; const INTRO={pommar:TX('intro.pommar'),kilp:TX('intro.kilp'),rott:TX('intro.rott')}; if(INTRO[t])setTimeout(()=>showMsg(nb.bot.name.toUpperCase()+'!',INTRO[t],2.6),900); } } }
     for(const e of ents){ if(e.duelist&&e.alive&&!e.said.intro&&!(e.spawnAnim>0)){ e.said.intro=true; say(e,'intro',true); } if(e.duelist&&e.alive&&e.persona){ e.idleSayT-=dt; if(e.idleSayT<=0){ e.idleSayT=rand(18,30); say(e,'idle'); } if(e.hp<e.maxHp*.3&&!e.said.low){ e.said.low=true; say(e,'low',true); if(e.persona==='arg')e.flee=3; } } }
-    const left=ents.filter(e=>e.team==='e'&&e.alive&&!e.peaceful).length; $('#sub').textContent='Vastaseid: '+(left+state.queue.length);
-    if(!state.queue.length&&left===0){ state.waveState='break'; state.timer=4; V52.waveCleared(); showMsg('LAINE '+state.wave+' ✔',(state.wave%5===0?'KONDIPURUSTAJA! · ':'')+'+30% elu · järgmine 4 s pärast',2.2);
-      for(const e of [...ents]){ if(e.peaceful&&e.alive){ state.score+=75; state.coins=(state.coins||0)+3; floatText(e.pos,e.label.split(' ')[0]+' TÄNAB +75','big'); puff(e.pos,{color:0xffd23f,size:1.2,n:8,add:true,speed:1.5,rise:1.5,life:.7,y:1}); removeEntity(e); } }
+    const left=ents.filter(e=>e.team==='e'&&e.alive&&!e.peaceful).length; $('#sub').textContent=TX('hud.foes_left',{n:(left+state.queue.length)});
+    if(!state.queue.length&&left===0){ state.waveState='break'; state.timer=4; V52.waveCleared(); showMsg(TX('msg.wave_done',{n:state.wave}),(state.wave%5===0?TX('txt.kondipurustaja'):'')+TX('msg.wave_heal_next'),2.2);
+      for(const e of [...ents]){ if(e.peaceful&&e.alive){ state.score+=75; state.coins=(state.coins||0)+3; floatText(e.pos,TX('float.thanks',{name:e.label.split(' ')[0]}),'big'); puff(e.pos,{color:0xffd23f,size:1.2,n:8,add:true,speed:1.5,rise:1.5,life:.7,y:1}); removeEntity(e); } }
       for(const p of state.players){ if(p.alive){ p.celebrate=1.6; if(p.mesh.userData.model)animOnce(p,'win',1.6,true); heroVoice(p,'win',1); } } state.score+=state.wave*25; spawnWaveLoot(); if((state.wave+1)%3===0)spawnChest();
       for(const p of state.players){ if(p.alive)p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.3); } } }
 }
@@ -1802,20 +1803,20 @@ function updateWaves(dt){
 /* ---------------- DUELL: nimed, iseloomud, repliigid ---------------- */
 function duelNames(){ const T=(typeof currentTheme==='function')&&currentTheme(); return (T&&T.names)||DUEL.names; }
 function duelPool(T,event){ let pool=T[event]; const th=(typeof currentTheme==='function')&&currentTheme(); if(pool&&th&&th.noBones){ const f=pool.filter(l=>!/kont|kond|luu|krüpt|pealuu|lihas/i.test(l)); if(f.length)pool=f; } return pool; }
-function placeWord(f){ const th=(typeof currentTheme==='function')&&currentTheme(); const pl=(th&&th.place)||{ill:'krüpti',in:'krüptis',nom:'Krüpt'}; return pl[f]; }
+function placeWord(f){ const th=(typeof currentTheme==='function')&&currentTheme(); const pl=(th&&th.place)||{ill:TX('txt.krupti'),in:TX('txt.kruptis'),nom:TX('txt.krupt')}; return pl[f]; }
 const DUEL={
-  names:['Kondi-Toivo','Luu-Leo','Ribi-Rein','Kolju-Kalev','Sääre-Sass','Puusa-Priit','Kanna-Kaie','Lõualuu-Liina','Selgroo-Sven','Küünar-Ülo','Põlve-Pille','Varba-Villu','Randme-Raul','Kukla-Kusti','Abaluu-Aare','Ninaluu-Nele'],
+  names:TXL('duel.names'),
   traits:{
-    uhke:{label:'uhke',intro:['Mina olen {n}. Kummarda.','{n} ei kaota kunagi. Kirjuta üles.','Sa oled vist kuulnud minust. Kõik on.','Vaata mu poosi. Vaata!'],hit:['Näed? Legend.','Kirjuta see oma päevikusse.','Mul on veel parem löök ka.'],hurt:['See ei loe!','Ma lasin sul tabada.','Mu maine!'],low:['See on… taktika.','Ma hoian end tagasi!'],death:['Kuulsus… on… üürike.','Pange kirja, et ma peaaegu võitsin.','Mu fännid…'],idle:['Kas sa üldse tead, kes ma olen?','Mu pealuul on oma Instagram.','Ma ootan. Legend ootab.']},
-    arg:{label:'arg',intro:['Ää… tere? Kas me peame?','Ma tulin tegelikult ainult vaatama.','Mind saadeti. Ma ei tahtnud.','Kas sa oled see hirmus? Sa oled.'],hit:['Vabandust! Vabandust!','Oi, see läks kogemata!','Ära vihasta!'],hurt:['AI! Ma ütlesin, et ei taha!','Ema!','Miks mina?'],low:['EMA! EMAAA!','Ma lähen koju!','Aitab, ma annan alla!'],death:['Ma… ütlesin… ju…','Emps, ma tulen…','See ei ole aus.'],idle:['Äkki teeme viigi?','Ma olen tegelikult päris sõbralik.','Palun ära löö näkku.']},
-    kohmakas:{label:'kohmakas',intro:['Tere, mina olen {n} ja ma— oih.','Kus mu teine jalg on?','Ma tulin, ootan hetk, kont on lahti.','Ära naera mu jalgade üle.'],hit:['Oo, tabasin? Päriselt?','See oli meelega. Peaaegu.','Vaata, ma oskan!'],hurt:['Kont lendas! See on minu oma!','Ai, mitte jälle põlv.','Kus mu lõualuu läks?'],low:['Ma kukun kohe ise.','Kondid… ei püsi… koos.'],death:['Ma vist… kukkusin.','Lõpuks ometi… saan… pikali.','Kes mu kondid kokku korjab?'],idle:['Oih.','Hetk, kingapael. Mul pole kingi.','Kas siin on libe?']},
-    filosoof:{label:'filosoof',intro:['Mis on võitlus, kui mitte vestlus kontidega?','{n}. Ma olen mõelnud sinu peale.','Kas sa oled kunagi mõelnud, miks me üldse lööme?','Enne kui alustame – mis on surm ühele surnule?'],hit:['Valu on ainult informatsioon.','Kas sa tundsid seda? Või mõtlesid, et tundsid?','Iga löök on küsimus.'],hurt:['Huvitav. Väga huvitav.','Nii on ka elu.','Ma tundsin midagi. Või ei tundnud.'],low:['Lõpp on ainult uus algus.','Ma olen juba surnud. Mis see siis on?'],death:['Nüüd… saan… teada.','Kondid lähevad, mõtted jäävad.','Ah. Nii siis.'],idle:['Kui skelett kukub metsas ja keegi ei kuule…','Mis on kont ilma lihata? Vaba.','Ma mõtlen, järelikult ma… hm.']},
-    sportlane:{label:'sportlane',intro:['{n}! Soojendus tehtud, lähme!','Üks kord veel! Rekord!','Tänane trenn: sina.','Ma jooksen 100 meetrit 9 sekundiga. Kontidega.'],hit:['Üks veel!','Kordus! Kordus!','Tunned põletust?'],hurt:['Hea! Ei valuta, kasvab!','Rohkem! Ma armastan valu!','See on lihtsalt piimhape. Mul pole lihaseid, aga ikkagi.'],low:['Viimane ring!','Finiš on lähedal!'],death:['Isiklik… rekord.','Homme… uus… trenn.','Venitus jäi tegemata.'],idle:['Ma teen vahepeal kükke.','Kas sa oled soojendust teinud?','Kaks seeriat veel!']},
-    boss:{label:'kuningas',intro:['MINA OLEN {n}. PÕLVILI.','Kes julgeb mu {p} tulla?','Mu troon on kondist. Sinu omast varsti ka.','Kummarda või kukud.'],hit:['Kuninglik löök.','Nii lüüakse troonilt.','Väike putukas.'],hurt:['KUIDAS SA JULGED?','Valvurid! Ah, need olid sina.','Mu kroon!'],low:['MINA EI KAOTA!','{P}, aita oma kuningat!'],death:['Kroon… kuulub… nüüd sulle.','Kuningas on surnud. Uuesti.','Mu… kondid… mu kuningriik…'],idle:['Sa oled mu {ps} liiga kaua.','Ma annan sulle võimaluse põgeneda.']},
+    uhke:{label:TX('duel.traits.uhke.label'),intro:TXL('duel.traits.uhke.intro'),hit:TXL('duel.traits.uhke.hit'),hurt:TXL('duel.traits.uhke.hurt'),low:TXL('duel.traits.uhke.low'),death:TXL('duel.traits.uhke.death'),idle:TXL('duel.traits.uhke.idle')},
+    arg:{label:TX('duel.traits.arg.label'),intro:TXL('duel.traits.arg.intro'),hit:TXL('duel.traits.arg.hit'),hurt:TXL('duel.traits.arg.hurt'),low:TXL('duel.traits.arg.low'),death:TXL('duel.traits.arg.death'),idle:TXL('duel.traits.arg.idle')},
+    kohmakas:{label:TX('duel.traits.kohmakas.label'),intro:TXL('duel.traits.kohmakas.intro'),hit:TXL('duel.traits.kohmakas.hit'),hurt:TXL('duel.traits.kohmakas.hurt'),low:TXL('duel.traits.kohmakas.low'),death:TXL('duel.traits.kohmakas.death'),idle:TXL('duel.traits.kohmakas.idle')},
+    filosoof:{label:TX('duel.traits.filosoof.label'),intro:TXL('duel.traits.filosoof.intro'),hit:TXL('duel.traits.filosoof.hit'),hurt:TXL('duel.traits.filosoof.hurt'),low:TXL('duel.traits.filosoof.low'),death:TXL('duel.traits.filosoof.death'),idle:TXL('duel.traits.filosoof.idle')},
+    sportlane:{label:TX('duel.traits.sportlane.label'),intro:TXL('duel.traits.sportlane.intro'),hit:TXL('duel.traits.sportlane.hit'),hurt:TXL('duel.traits.sportlane.hurt'),low:TXL('duel.traits.sportlane.low'),death:TXL('duel.traits.sportlane.death'),idle:TXL('duel.traits.sportlane.idle')},
+    boss:{label:TX('duel.traits.boss.label'),intro:TXL('duel.traits.boss.intro'),hit:TXL('duel.traits.boss.hit'),hurt:TXL('duel.traits.boss.hurt'),low:TXL('duel.traits.boss.low'),death:TXL('duel.traits.boss.death'),idle:TXL('duel.traits.boss.idle')},
   },
   twins:[['Kaksik-Kalle','Kaksik-Kalju'],['Kaksik-Tiit','Kaksik-Tiina'],['Kaksik-Ott','Kaksik-Ats']],
-  twinIntro:['Me oleme kaksikud. Ta on koledam.','Mina olen see targem.','Ta sünnitas kaks minutit hiljem. Ma olen boss.','Ära aja meid segi. Tema on see vasakul. Või parem.'],
-  helperIntro:['Ma tulin appi, {n}!','Kas ma jäin hiljaks? Ma jäin hiljaks.','Keegi kutsus tugevdust? Mina olengi.'],
+  twinIntro:TXL('duel.twinintro'),
+  helperIntro:TXL('duel.helperintro'),
 };
 /* ---------------- HÄÄLED ----------------
    1) päris klipid (ElevenLabs, build/voices.mjs → voices/*.mp3 → VOICE_DATA), 2) kondikeel (sünteesitud pomin), 3) brauseri TTS.
@@ -1883,7 +1884,7 @@ function vocal(e,kind){ const c=ac(); if(!c)return; const P=VOICE_PROFILE[voiceP
   }
 }
 function ttsSpeak(e,text){ const ss=window.speechSynthesis; ss.cancel(); const u=new SpeechSynthesisUtterance(text); const vs=ss.getVoices(); const v=vs.find(v=>/^et/i.test(v.lang))||vs.find(v=>/^fi/i.test(v.lang))||vs.find(v=>/^de/i.test(v.lang))||vs[0]; if(v)u.voice=v; u.lang=v?v.lang:'et-EE'; const P=VOICE_PROFILE[voicePersona(e)]||VOICE_PROFILE.uhke; u.pitch=clamp(P.base/220,.3,2); u.rate=P.rate*1.05; u.volume=SET.voiceVol; ss.speak(u); }
-function speakTest(){ const fake=Math.random()<.4?{hero:HEROES[pick(['kalju','vilkur','sade','kild','vikat','kapi'])]}:{persona:pick(['uhke','arg','kohmakas','filosoof','sportlane','boss']),shortName:'Kondi-Toivo',label:'Kondi-Toivo'}; fake.voxTest=true; speak(fake,'Ha!',fake.hero?pick(['attack','sup','hurt']):pick(['intro','attack','hurt','low','death'])); }
+function speakTest(){ const fake=Math.random()<.4?{hero:HEROES[pick(['kalju','vilkur','sade','kild','vikat','kapi'])]}:{persona:pick(['uhke','arg','kohmakas','filosoof','sportlane','boss']),shortName:'Kondi-Toivo',label:TX('txt.kondi_toivo')}; fake.voxTest=true; speak(fake,TX('txt.ha'),fake.hero?pick(['attack','sup','hurt']):pick(['intro','attack','hurt','low','death'])); }
 function pickTrait(){ return pick(['uhke','arg','kohmakas','filosoof','sportlane']); }
 function fmt(s,e){ return s.replace(/\{n\}/g,(e.shortName||e.label||'')).replace(/\{ps\}/g,placeWord('in')).replace(/\{p\}/g,placeWord('ill')).replace(/\{P\}/g,placeWord('nom')); }
 function say(e,event,force=false){ if(!e.persona||!e.alive&&event!=='death')return; const T=DUEL.traits[e.persona]; const pool=duelPool(T,event); if(!pool||!pool.length)return; if(!force&&state.time-(e.lastSay||-9)<2.2)return; const raw=pick(pool); const text=fmt(raw,e); e.lastSay=state.time; bubble(e,text,3.2); subtitle(e.shortName||e.label,e.persona==='boss'?'#ffd23f':'#dfe6ff',text,3.4); speak(e,raw,event); }
@@ -1905,28 +1906,28 @@ function duelOpponentType(n){ if(n%5===0)return 'kuningas'; const w={roomaja:Mat
 function spawnDuelist(type,name,trait,lineEvent){ const [x,z]=spawnPoint(); const e=makeBot(type,x,z); givePersona(e,trait,name); e.duelist=true; ents.push(e); e.introEvent=lineEvent||'intro'; return e; }
 function startDuel(){ state.wave++; const n=state.wave; state.duelT=0; state.helperSent=false; state.waveState='fight'; sfx('wave'); state.pumpkinWave=n%7===0;
   const twins=(n%4===0&&n%5!==0); const type=duelOpponentType(n); let title='';
-  if(type==='kuningas'){ const T=currentTheme(); const bn=(T&&T.foes&&T.foes.kuningas)?T.foes.kuningas.name:'LUUKUNINGAS'; const e=spawnDuelist('kuningas',bn,'boss'); title=bn; }
+  if(type==='kuningas'){ const T=currentTheme(); const bn=(T&&T.foes&&T.foes.kuningas)?T.foes.kuningas.name:TX('txt.luukuningas'); const e=spawnDuelist('kuningas',bn,'boss'); title=bn; }
   else if(twins){ const pair=pick(DUEL.twins); const t=pickTrait(); const a=spawnDuelist(pick(['roomaja','laskur']),pair[0],t); const b=spawnDuelist(pick(['roomaja','laskur']),pair[1],t); a.twin=b; b.twin=a; a.introEvent='twin'; b.introEvent='twin2'; title=pair[0]+' & '+pair[1]; }
   else { const name=pick(duelNames().filter(x=>x!==state.lastName)); state.lastName=name; const t=pickTrait(); spawnDuelist(type,name,t); title=name; state.lastTrait=t; }
   const trait=type==='kuningas'?'kuningas':DUEL.traits[state.lastTrait||'uhke'].label; showVS(state.players.map(p=>p.hero.name).join(' & '),title,twins?'kaksikud':trait);
-  $('#wave').textContent='DUELL '+n; $('#sub').textContent=title;
+  $('#wave').textContent=TX('hud.duel_n',{n:n}); $('#sub').textContent=title;
   if(n>=3&&Math.random()<.4){ const [px,pz]=spawnPoint(); setTimeout(()=>{ if(state.mode==='play')ents.push(makePeeter(px,pz)); },2500); }
 }
-function showVS(a,b,trait){ const el=$('#vs'); el.innerHTML=`<div class="l">${a}</div><div class="v">VS</div><div class="r">${b}<small>${trait}</small></div>`; el.classList.add('show'); sfx('super'); setTimeout(()=>el.classList.remove('show'),2300); }
+function showVS(a,b,trait){ const el=$('#vs'); el.innerHTML=`<div class="l">${a}</div><div class="v">${TX('vs.vs')}</div><div class="r">${b}<small>${trait}</small></div>`; el.classList.add('show'); sfx('super'); setTimeout(()=>el.classList.remove('show'),2300); }
 function updateDuel(dt){
   if(state.waveState==='break'){ state.timer-=dt; if(state.timer<=0)startDuel(); return; }
   state.duelT+=dt; const foesAlive=ents.filter(e=>e.team==='e'&&e.alive&&!e.peaceful);
   // intro-repliik, kui vastane on maast välja tulnud
-  for(const e of foesAlive){ if(e.duelist&&!e.said.intro&&!(e.spawnAnim>0)){ e.said.intro=true; if(e.introEvent==='twin')sayText(e,pick(DUEL.twinIntro)); else if(e.introEvent==='twin2')setTimeout(()=>{ if(e.alive)sayText(e,'Ta valetab.'); },1800); else if(e.introEvent==='helper')sayText(e,fmt(pick(DUEL.helperIntro),{shortName:state.lastName})); else say(e,'intro',true); }
+  for(const e of foesAlive){ if(e.duelist&&!e.said.intro&&!(e.spawnAnim>0)){ e.said.intro=true; if(e.introEvent==='twin')sayText(e,pick(DUEL.twinIntro)); else if(e.introEvent==='twin2')setTimeout(()=>{ if(e.alive)sayText(e,TX('txt.ta_valetab')); },1800); else if(e.introEvent==='helper')sayText(e,fmt(pick(DUEL.helperIntro),{shortName:state.lastName})); else say(e,'intro',true); }
     if(e.duelist&&e.persona){ e.idleSayT-=dt; if(e.idleSayT<=0){ e.idleSayT=rand(6,10); say(e,'idle'); }
       // iseloomu veidrused
-      e.quirkT-=dt; if(e.quirkT<=0){ e.quirkT=rand(7,11); if(e.persona==='kohmakas'&&!e.slip){ slip(e); sayText(e,pick(['Oih.','Kont!','Kes selle siia pani?'])); } else if(e.persona==='filosoof'){ e.think=2.2; sayText(e,pick(['Hetk. Mõte tuli.','Kas sein on ka sein, kui keegi ei vaata?','Ma pean selle üle järele mõtlema.'])); } }
+      e.quirkT-=dt; if(e.quirkT<=0){ e.quirkT=rand(7,11); if(e.persona==='kohmakas'&&!e.slip){ slip(e); sayText(e,pick(TXL('lines.oih'))); } else if(e.persona==='filosoof'){ e.think=2.2; sayText(e,pick(TXL('lines.hetk_mote_tuli'))); } }
       if(e.persona==='arg'&&e.hp<e.maxHp*.3&&!e.flee&&!e.said.low){ e.said.low=true; e.flee=4; say(e,'low',true); }
       else if(e.hp<e.maxHp*.3&&!e.said.low){ e.said.low=true; say(e,'low',true); } } }
   // abiline, kui duell venib
-  if(state.duelT>40&&!state.helperSent&&foesAlive.length){ state.helperSent=true; const e=spawnDuelist('roomaja',pick(['Abi-Ants','Tugev-Tõnu','Sõber-Sander']),pickTrait(),'helper'); }
-  if(!foesAlive.length&&state.duelT>1){ state.waveState='break'; state.timer=3.5; V52.duelWon(); state.score+=state.wave*30; showMsg('VÕIT','duell '+state.wave+' · järgmine tuleb kohe',2.2);
-    for(const e of [...ents]){ if(e.peaceful&&e.alive){ state.score+=75; state.coins=(state.coins||0)+3; floatText(e.pos,e.label.split(' ')[0]+' TÄNAB +75','big'); removeEntity(e); } }
+  if(state.duelT>40&&!state.helperSent&&foesAlive.length){ state.helperSent=true; const e=spawnDuelist('roomaja',pick(TXL('lines.abi_ants')),pickTrait(),'helper'); }
+  if(!foesAlive.length&&state.duelT>1){ state.waveState='break'; state.timer=3.5; V52.duelWon(); state.score+=state.wave*30; showMsg(TX('msg.voit'),TX('msg.duel_won_sub',{n:state.wave}),2.2);
+    for(const e of [...ents]){ if(e.peaceful&&e.alive){ state.score+=75; state.coins=(state.coins||0)+3; floatText(e.pos,TX('float.thanks',{name:e.label.split(' ')[0]}),'big'); removeEntity(e); } }
     for(const p of state.players){ if(p.alive){ p.celebrate=1.4; if(p.mesh.userData.model)animOnce(p,'win',1.4,true); p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.25); heroVoice(p,'win',1); } }
     if(state.wave%2===0)spawnWaveLoot(); if((state.wave+1)%3===0)spawnChest(); }
 }
@@ -1940,11 +1941,11 @@ function updateHud(dt){
   $('#scoreV').textContent=state.score; $('#coins').textContent='🪙 '+(state.coins||0); const cp=chestProgress(); $('#chestBar').style.display=cp>0?'block':'none'; $('#chestBar').querySelector('i').style.width=(cp*100)+'%';
   state.players.forEach((p,i)=>{ const el=$('#pp'+(i+1)); el.classList.toggle('dead',!p.alive); el.querySelector('.nm').textContent=p.hero.name; el.querySelector('.nm').style.color=p.hero.color;
     const hpF=clamp(p.hp/p.maxHp,0,1); const b=el.querySelector('.bar i'); b.style.width=hpF*100+'%'; b.style.background=hpF<.3?'var(--hp-low)':'var(--hp)';
-    el.querySelector('.bar em').textContent=p.alive?Math.round(p.hp)+' / '+p.maxHp:'TAGASI '+Math.ceil(p.respawn)+' s';
+    el.querySelector('.bar em').textContent=p.alive?Math.round(p.hp)+' / '+p.maxHp:TX('hud.respawn',{s:Math.ceil(p.respawn)});
     const sb=el.querySelector('.sbar'); const H=p.hero; if(H.sup){ sb.style.display=''; sb.classList.toggle('ready',p.superReady); sb.querySelector('i').style.width=(p.superReady?100:p.superCharge/H.sup.need*100)+'%'; } else sb.style.display='none';
     const ab=el.querySelector('.abil'); { let h=''; const slot=(key,A,cd)=>{ const rdy=cd<=0; return `<div class="slot${rdy?' ready':''}"><b>${key}</b>${A.name}<i style="width:${rdy?100:(1-cd/A.cd)*100}%"></i>${rdy?'':`<em>${Math.ceil(cd)}</em>`}</div>`; };
       if(H.z)h+=slot('Z',H.z,p.cdZ||0); if(H.x)h+=slot('X',H.x,p.cdX||0); if(H.passive)h+=`<div class="slot passive"><b>♥</b>${H.passive.name} +${H.passiveHeal}</div>`; if(ab.innerHTML!==h)ab.innerHTML=h; }
-    let bh=''; if(p.shards)bh+=`<span style="background:#ff6fd8">KILLUD ${p.shards.n} · ${Math.ceil(p.shards.life)}s</span>`; if(p.waterShield>0)bh+=`<span style="background:#3fc9ff">VEEKILP ${p.waterShield}</span>`; if(p.buffs.speed>0)bh+=`<span class="b-speed">KIIRUS ${Math.ceil(p.buffs.speed)}s</span>`; if(p.buffs.shield>0)bh+=`<span class="b-shield">KILP ${p.shieldHp}</span>`; if(p.buffs.giant>0)bh+=`<span style="background:#ff5c5c">HIIGLANE ${Math.ceil(p.buffs.giant)}s</span>`; if(p.buffs.tiny>0)bh+=`<span style="background:#b7ffb0">KÄÄBUS ${Math.ceil(p.buffs.tiny)}s</span>`; if(p.buffs.wine>0)bh+=`<span style="background:#b04fd6;color:#fff">VEIN ${Math.ceil(p.buffs.wine)}s</span>`; const be=el.querySelector('.buffs'); if(be.innerHTML!==bh)be.innerHTML=bh; });
+    let bh=''; if(p.shards)bh+=`<span style="background:#ff6fd8">${TX('hud.buff.shards')} ${p.shards.n} · ${Math.ceil(p.shards.life)}s</span>`; if(p.waterShield>0)bh+=`<span style="background:#3fc9ff">${TX('hud.buff.water')} ${p.waterShield}</span>`; if(p.buffs.speed>0)bh+=`<span class="b-speed">${TX('hud.buff.speed')} ${Math.ceil(p.buffs.speed)}s</span>`; if(p.buffs.shield>0)bh+=`<span class="b-shield">${TX('hud.buff.shield')} ${p.shieldHp}</span>`; if(p.buffs.giant>0)bh+=`<span style="background:#ff5c5c">${TX('hud.buff.giant')} ${Math.ceil(p.buffs.giant)}s</span>`; if(p.buffs.tiny>0)bh+=`<span style="background:#b7ffb0">${TX('hud.buff.tiny')} ${Math.ceil(p.buffs.tiny)}s</span>`; if(p.buffs.wine>0)bh+=`<span style="background:#b04fd6;color:#fff">${TX('hud.buff.wine')} ${Math.ceil(p.buffs.wine)}s</span>`; const be=el.querySelector('.buffs'); if(be.innerHTML!==bh)be.innerHTML=bh; });
 }
 
 /* ---------------- ANIMATSIOON ---------------- */
@@ -2050,7 +2051,7 @@ function renderViews(){
 
 /* ---------------- MÄNGU VOOG ---------------- */
 function startGame(){
-  if(modelKeys().length&&Object.keys(GLTF).length<modelKeys().length*.5){ diag('laadin mudelid uuesti…'); loadModels().then(()=>{ builtMapKey=''; startGame2(); }); return; }
+  if(modelKeys().length&&Object.keys(GLTF).length<modelKeys().length*.5){ diag(TX('txt.laadin_mudelid_uuesti')); loadModels().then(()=>{ builtMapKey=''; startGame2(); }); return; }
   startGame2();
 }
 function startGame2(){
@@ -2059,7 +2060,7 @@ function startGame2(){
   for(const t of texts)scene.remove(t.sp); texts.length=0; for(const it of pickups)scene.remove(it.g); pickups.length=0; removeChest(); state.coins=0; state.slowmo=0; state.pumpkinWave=false;
   state.players=[]; for(let i=0;i<state.nPlayers;i++){ const p=makePlayer(i,state.picks[i]); state.players.push(p); ents.push(p); }
   state.wave=0; state.score=0; state.kills=0; state.waveState='break'; state.timer=SET.gameMode==='duel'?1.5:2; state.lastName=null; $('#subs').classList.remove('show'); $('#vs').classList.remove('show'); state.queue=[]; state.mode='play'; state.time=0;
-  $('#menu').classList.add('hidden'); $('#hud').classList.remove('hidden'); $('#hud').classList.toggle('split',state.nPlayers===2); $('#hud').classList.toggle('p1',state.nPlayers===1); $('#pp2').classList.toggle('hidden',state.nPlayers<2); $('#wave').textContent=SET.gameMode==='duel'?'DUELL':'VALMISTU'; $('#sub').textContent='';
+  $('#menu').classList.add('hidden'); $('#hud').classList.remove('hidden'); $('#hud').classList.toggle('split',state.nPlayers===2); $('#hud').classList.toggle('p1',state.nPlayers===1); $('#pp2').classList.toggle('hidden',state.nPlayers<2); $('#wave').textContent=SET.gameMode==='duel'?TX('txt.duell'):TX('txt.valmistu'); $('#sub').textContent='';
   V52.reset(); ac(); window.focus(); canvas.focus(); tryLock();
 }
 function exitToMenu(){ V52.leave(); if(document.pointerLockElement===canvas)document.exitPointerLock(); $('#pause').classList.remove('show'); state.mode='menu';
@@ -2075,7 +2076,7 @@ $('#modeSeg').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.
 function heroCard(H,i){ const s=H.stats; const bar=(v)=>`<i><em style="width:${v*20}%"></em></i>`;
   const d=document.createElement('button'); d.className='hero'+(state.picks[i]===H.key?' on':''); d.dataset.k=H.key; d.style.setProperty('--hc',H.color);
   d.innerHTML=`<div class="sw" style="background:${H.color}"></div><b style="color:${H.color}">${H.name}</b><div class="role">${H.role}</div>
-  <div class="st"><span>Elud${bar(s.elud)}</span><span>Kiirus${bar(s.kiirus)}</span><span>Jõud${bar(s.joud)}</span></div>
+  <div class="st"><span>${TX('hero.stat.hp')}${bar(s.elud)}</span><span>${TX('hero.stat.speed')}${bar(s.kiirus)}</span><span>${TX('hero.stat.power')}${bar(s.joud)}</span></div>
   <p><b>${H.attack.name}</b> – ${H.attack.desc}<br>${H.sup?`<b class="s">★ ${H.sup.name}</b> – ${H.sup.desc}`:[H.z?`<b class="s">Z ${H.z.name}</b> – ${H.z.desc} <i>(${H.z.cd} s)</i>`:'',H.x?`<b class="s">X ${H.x.name}</b> – ${H.x.desc} <i>(${H.x.cd} s)</i>`:'',H.passive?`<b class="s">♥ ${H.passive.name}</b> – ${H.passive.desc}`:''].filter(Boolean).join('<br>')}</p>${H.modelPaper?'<img class="thumb" alt="">':''}`;
   d.addEventListener('click',()=>{ state.picks[i]=H.key; d.parentElement.querySelectorAll('.hero').forEach(x=>x.classList.toggle('on',x.dataset.k===H.key)); }); return d; }
 Object.values(HEROES).forEach(H=>{ $('#pick1').appendChild(heroCard(H,0)); $('#pick2').appendChild(heroCard(H,1)); });
@@ -2088,13 +2089,13 @@ function heroThumbs(){ Object.values(HEROES).forEach(H=>{ if(!H.modelPaper||!GLT
   try{ const img=tex.image; const s=96/Math.max(img.width,img.height); const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*s)); c.height=Math.max(1,Math.round(img.height*s)); c.getContext('2d').drawImage(img,0,0,c.width,c.height); const url=c.toDataURL(); document.querySelectorAll(`.hero[data-k="${H.key}"] .thumb`).forEach(im=>{ im.src=url; im.style.display='block'; }); }catch(e){ console.warn('pisipilt',e); } }); }
 $('#styleSeg').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.s===SET.heroStyle); b.addEventListener('click',()=>{ SET.heroStyle=b.dataset.s; saveSettings(); $('#styleSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); buildDemo(); }); });
 function updateDemo(dt){ demo.forEach((m,i)=>{ m.visible=state.mode==='menu'||state.mode==='over'; const face=Math.atan2(camera.position.x-m.position.x,camera.position.z-m.position.z)+Math.sin(state.time*.5+i)*.25; if(m.userData.model){ m.userData.mixer.update(dt); m.rotation.y=face; } else { m.position.y=Math.abs(Math.sin(state.time*2+i))*.15; m.rotation.y=face; } }); }
-const startBtn=$('#start'); startBtn.disabled=true; startBtn.textContent='LAADIN MUDELEID…';
+const startBtn=$('#start'); startBtn.disabled=true; startBtn.textContent=TX('txt.laadin_mudeleid');
 loadVoices();
-loadModels((d,n)=>{ startBtn.textContent=`LAADIN MUDELEID… ${d}/${n}`; }).then(n=>{ ensureArena(activeMapRows()); buildDemo(); heroThumbs(); V53.thumbs(); startBtn.disabled=false; startBtn.textContent='ALUSTA MÖLLU'; if(!n) console.info('Mudeleid pole – kasutan klotsitegelasi'); });
+loadModels((d,n)=>{ startBtn.textContent=TX('menu.loading_n',{d:d,n:n}); }).then(n=>{ ensureArena(activeMapRows()); buildDemo(); heroThumbs(); V53.thumbs(); startBtn.disabled=false; startBtn.textContent=TX('txt.alusta_mollu'); if(!n) console.info('Mudeleid pole – kasutan klotsitegelasi'); });
 
 /* ---------------- PEATSÜKKEL ---------------- */
 /* ---------------- SEADETE LEHT + KAARDIEHITAJA ---------------- */
-const TILES={'#':{n:'Sein',c:'#5b5f6b'},'H':{n:'Hoone (päris linn)',c:'#8a7a6a'},'.':{n:'Põrand',c:'#cbbfa8'},'P':{n:'Sammas',c:'#9aa0b0'},'B':{n:'Tünnid / kastid',c:'#b8743f'},'R':{n:'Killustik',c:'#8a7460'},'-':{n:'Tõke ↔ (laserid üle)',c:'#a9afbc'},'|':{n:'Tõke ↕',c:'#a9afbc'},'S':{n:'Okaslõks',c:'#e04e4e'},'^':{n:'Trampliin (hüppepadi)',c:'#ff5fa0'},'=':{n:'Platvorm (hüppa peale)',c:'#6f8fd8'},'?':{n:'Nõrk sein (salaruumi uks)',c:'#b08a5a'},'%':{n:'Salaruumi aare',c:'#ffd23f'},'~':{n:'Umbrohi (peidab)',c:'#5aa653'},'G':{n:'Rest (dekoor)',c:'#77736e'},'E':{n:'Skeletiluuk',c:'#a259e6'},'T':{n:'Surnud puu',c:'#6b5a4a'},'C':{n:'Kirst',c:'#5a4570'},'+':{n:'Haud',c:'#9a9aa6'},'L':{n:'Latern (valgus)',c:'#e0b64a'},'$':{n:'Aardekoht (kirst)',c:'#d9a441'},'1':{n:'Mängija 1',c:'#ffd23f'},'2':{n:'Mängija 2',c:'#3fc9ff'}};
+const TILES={'#':{n:TX('tiles.c35.n'),c:'#5b5f6b'},'H':{n:TX('tiles.h.n'),c:'#8a7a6a'},'.':{n:TX('tiles.c46.n'),c:'#cbbfa8'},'P':{n:TX('tiles.p.n'),c:'#9aa0b0'},'B':{n:TX('tiles.b.n'),c:'#b8743f'},'R':{n:TX('tiles.r.n'),c:'#8a7460'},'-':{n:TX('tiles.c45.n'),c:'#a9afbc'},'|':{n:TX('tiles.c124.n'),c:'#a9afbc'},'S':{n:TX('tiles.s.n'),c:'#e04e4e'},'^':{n:TX('tiles.c94.n'),c:'#ff5fa0'},'=':{n:TX('tiles.c61.n'),c:'#6f8fd8'},'?':{n:TX('tiles.c63.n'),c:'#b08a5a'},'%':{n:TX('tiles.c37.n'),c:'#ffd23f'},'~':{n:TX('tiles.c126.n'),c:'#5aa653'},'G':{n:TX('tiles.g.n'),c:'#77736e'},'E':{n:TX('tiles.e.n'),c:'#a259e6'},'T':{n:TX('tiles.t.n'),c:'#6b5a4a'},'C':{n:TX('tiles.c.n'),c:'#5a4570'},'+':{n:TX('tiles.c43.n'),c:'#9a9aa6'},'L':{n:TX('tiles.l.n'),c:'#e0b64a'},'$':{n:TX('tiles.c36.n'),c:'#d9a441'},'1':{n:TX('tiles.1.n'),c:'#ffd23f'},'2':{n:TX('tiles.2.n'),c:'#3fc9ff'}};
 let ED={rows:[],name:'Krüpt',brush:'#',painting:false,erase:false};
 function edSetRows(rows,name){ ED.rows=rows.map(r=>r.split('')); ED.name=name; $('#mapName').value=name; const th=$('#mapTheme'); if(th){ th.value=PRESET_THEME[name]||loadMapThemes()[name]||'krupt'; th.disabled=!!PRESETS[name]; } $('#mapW').value=ED.rows[0].length; $('#mapH').value=ED.rows.length; edRender(); }
 function edBlank(w,h){ const rows=[]; for(let r=0;r<h;r++){ let line=''; for(let c=0;c<w;c++) line+=(r===0||c===0||r===h-1||c===w-1)?'#':'.'; rows.push(line); } return rows; }
@@ -2104,7 +2105,7 @@ function edPaint(cell,erase){ if(!cell||!cell.classList.contains('cell')||cell.c
   const setCell=(rr,cc,x)=>{ ED.rows[rr][cc]=x; const el=$('#grid').children[rr*ED.rows[0].length+cc]; if(el){ el.style.background=(TILES[x]||TILES['.']).c; el.textContent=x==='.'?'':x; } };
   if(ch==='1'||ch==='2'){ ED.rows.forEach((row,rr)=>row.forEach((x,cc)=>{ if(x===ch)setCell(rr,cc,'.'); })); }
   setCell(r,c,ch); }
-function edValidate(){ const rows=ED.rows.map(r=>r.join('')); const txt=rows.join(''); const msgs=[]; if(!txt.includes('1'))msgs.push('Mängija 1 algus puudub (pannakse ise).'); if(!txt.includes('E'))msgs.push('Skeletiluuki pole (pannakse ise).'); if(!txt.includes('.'))msgs.push('Põrandat pole!'); $('#edMsg').textContent=msgs.join(' '); return rows; }
+function edValidate(){ const rows=ED.rows.map(r=>r.join('')); const txt=rows.join(''); const msgs=[]; if(!txt.includes('1'))msgs.push(TX('txt.mangija_1_algus_puudub_pannakse')); if(!txt.includes('E'))msgs.push(TX('txt.skeletiluuki_pole_pannakse_ise')); if(!txt.includes('.'))msgs.push(TX('txt.porandat_pole')); $('#edMsg').textContent=msgs.join(' '); return rows; }
 function edFillSelect(){ const sel=$('#mapSel'); const custom=loadMaps(); sel.innerHTML=''; [...Object.keys(PRESETS).map(n=>[n,'preset']),...Object.keys(custom).map(n=>[n,'custom'])].forEach(([n,t])=>{ const o=document.createElement('option'); o.value=n; o.textContent=(t==='preset'?'★ ':'')+n; sel.appendChild(o); }); sel.value=ED.name; if(sel.value!==ED.name)sel.value=Object.keys(PRESETS)[0]; }
 function edLoad(name){ const custom=loadMaps(); const rows=custom[name]||PRESETS[name]; if(rows)edSetRows(rows,name); }
 function initSettingsUI(){
@@ -2114,14 +2115,14 @@ function initSettingsUI(){
   g.addEventListener('pointerover',e=>{ if(ED.painting)edPaint(e.target,ED.erase); });
   addEventListener('pointerup',()=>{ ED.painting=false; });
   $('#mapSel').addEventListener('change',e=>edLoad(e.target.value));
-  $('#mapNew').addEventListener('click',()=>{ const w=clamp(+$('#mapW').value||16,8,24),h=clamp(+$('#mapH').value||15,8,24); edSetRows(edBlank(w,h),$('#mapName').value.trim()||'Minu kaart'); });
-  $('#mapSave').addEventListener('click',()=>{ const name=($('#mapName').value.trim()||'Minu kaart').slice(0,24); if(PRESETS[name]){ $('#edMsg').textContent='See nimi on kinni (valmiskaart) – pane teine nimi.'; return; } const m=loadMaps(); m[name]=edValidate(); saveMaps(m); ED.name=name; edFillSelect(); $('#edMsg').textContent='Salvestatud: '+name; });
-  $('#mapDel').addEventListener('click',()=>{ const m=loadMaps(); if(!m[ED.name]){ $('#edMsg').textContent='Valmiskaarti ei saa kustutada.'; return; } delete m[ED.name]; saveMaps(m); if(activeMapName()===ED.name)setActiveMap('Krüpt'); edLoad('Krüpt'); edFillSelect(); $('#mapNow').textContent=activeMapName(); });
-  $('#mapPlay').addEventListener('click',()=>{ const rows=edValidate(); let name=($('#mapName').value.trim()||'Minu kaart').slice(0,24); if(PRESETS[name]&&rows.join('|')!==PRESETS[name].join('|')){ name=(name+' (minu)').slice(0,24); $('#mapName').value=name; } if(!PRESETS[name]){ const m=loadMaps(); m[name]=rows; saveMaps(m); ED.name=name; edFillSelect(); saveMapTheme(name,$('#mapTheme').value); } setActiveMap(name); $('#mapNow').textContent=name; if(window.fillArenaSeg)fillArenaSeg(); ensureArena(rows); state.nPlayers=state.nPlayers||1; startGame(); });
+  $('#mapNew').addEventListener('click',()=>{ const w=clamp(+$('#mapW').value||16,8,24),h=clamp(+$('#mapH').value||15,8,24); edSetRows(edBlank(w,h),$('#mapName').value.trim()||TX('txt.minu_kaart')); });
+  $('#mapSave').addEventListener('click',()=>{ const name=($('#mapName').value.trim()||TX('txt.minu_kaart')).slice(0,24); if(PRESETS[name]){ $('#edMsg').textContent=TX('txt.see_nimi_on_kinni_valmiskaart'); return; } const m=loadMaps(); m[name]=edValidate(); saveMaps(m); ED.name=name; edFillSelect(); $('#edMsg').textContent=TX('ed.saved',{name:name}); });
+  $('#mapDel').addEventListener('click',()=>{ const m=loadMaps(); if(!m[ED.name]){ $('#edMsg').textContent=TX('txt.valmiskaarti_ei_saa_kustutada'); return; } delete m[ED.name]; saveMaps(m); if(activeMapName()===ED.name)setActiveMap('Krüpt'); edLoad('Krüpt'); edFillSelect(); $('#mapNow').textContent=activeMapName(); });
+  $('#mapPlay').addEventListener('click',()=>{ const rows=edValidate(); let name=($('#mapName').value.trim()||TX('txt.minu_kaart')).slice(0,24); if(PRESETS[name]&&rows.join('|')!==PRESETS[name].join('|')){ name=(name+TX('ed.mine_suffix')).slice(0,24); $('#mapName').value=name; } if(!PRESETS[name]){ const m=loadMaps(); m[name]=rows; saveMaps(m); ED.name=name; edFillSelect(); saveMapTheme(name,$('#mapTheme').value); } setActiveMap(name); $('#mapNow').textContent=name; if(window.fillArenaSeg)fillArenaSeg(); ensureArena(rows); state.nPlayers=state.nPlayers||1; startGame(); });
   $('#mapExport').addEventListener('click',()=>{ const t=$('#mapText'); t.style.display=''; t.value=edValidate().join('\n'); t.select(); });
-  $('#mapImport').addEventListener('click',()=>{ const t=$('#mapText'); if(t.style.display==='none'){ t.style.display=''; t.value=''; t.placeholder='Kleebi kaart siia (read # . P B R - | S ~ G E 1 2) ja vajuta uuesti TEKSTIST'; t.focus(); return; }
-    const rows=t.value.split(/\r?\n/).map(r=>r.trim()).filter(r=>r.length); if(rows.length<3||rows.some(r=>r.length!==rows[0].length)){ $('#edMsg').textContent='Read peavad olema ühepikkused (vähemalt 3 rida).'; return; }
-    const clean=rows.map(r=>[...r].map(ch=>TILES[ch]?ch:'.').join('')); edSetRows(clean,$('#mapName').value.trim()||'Imporditud'); $('#edMsg').textContent='Kaart loetud – salvesta või mängi.'; });
+  $('#mapImport').addEventListener('click',()=>{ const t=$('#mapText'); if(t.style.display==='none'){ t.style.display=''; t.value=''; t.placeholder=TX('txt.kleebi_kaart_siia_read_p'); t.focus(); return; }
+    const rows=t.value.split(/\r?\n/).map(r=>r.trim()).filter(r=>r.length); if(rows.length<3||rows.some(r=>r.length!==rows[0].length)){ $('#edMsg').textContent=TX('txt.read_peavad_olema_uhepikkused_vahema'); return; }
+    const clean=rows.map(r=>[...r].map(ch=>TILES[ch]?ch:'.').join('')); edSetRows(clean,$('#mapName').value.trim()||TX('txt.imporditud')); $('#edMsg').textContent=TX('txt.kaart_loetud_salvesta_voi_mangi'); });
   // seaded
   const sSens=$('#sSens'),sCam=$('#sCam'); sSens.value=SET.sens; sCam.value=SET.camDist; $('#oSens').textContent=SET.sens.toFixed(1); $('#oCam').textContent=SET.camDist; $('#sBloom').checked=SET.bloom; $('#sSound').checked=SET.sound;
   sSens.addEventListener('input',()=>{ SET.sens=+sSens.value; $('#oSens').textContent=SET.sens.toFixed(1); saveSettings(); });
@@ -2144,7 +2145,7 @@ function initSettingsUI(){
   $('#mapNow').textContent=activeMapName();
   // areeni valik avalehel
   const AR=$('#arenaSeg'); function fillArena(){ AR.innerHTML=''; Object.keys(PRESETS).forEach(n=>{ const b=document.createElement('button'); b.textContent=n.toUpperCase(); b.dataset.n=n; b.classList.toggle('on',activeMapName()===n); b.addEventListener('click',()=>{ setActiveMap(n); AR.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); $('#mapNow').textContent=n; updateTag(); if(!startBtn.disabled)ensureArena(activeMapRows()); }); AR.appendChild(b); }); }
-  function updateTag(){ const T=currentTheme(); $('.tag').textContent=T?T.tag:'Vangikoopa areen · skeletid tulevad ükshaaval ja räägivad · kui kaugele jõuad?'; }
+  function updateTag(){ const T=currentTheme(); $('.tag').textContent=T?T.tag:TX('txt.vangikoopa_areen_skeletid_tulevad_uk'); }
   fillArena(); updateTag(); window.fillArenaSeg=fillArena;
   $('#mapTheme').addEventListener('change',e=>{ if(!PRESETS[ED.name]){ saveMapTheme(ED.name,e.target.value); if(activeMapName()===ED.name){ ensureArena(activeMapRows()); updateTag(); } } });
 }
@@ -2155,14 +2156,14 @@ const V52=(()=>{
   const PL=()=>state.players;
   /* ---------- KOMBO + TAPUSEERIA ---------- */
   const CB={n:0,t:0,best:0,streak:0,streakT:0};
-  const TIERS=[[50,'JUMALIK MÖLL!!!','#ff4fa3'],[30,'ÜLIMÖLL!!','#ff7a1a'],[20,'MEGA!','#ffd23f'],[10,'SUPER!','#3fc9ff'],[5,'HEA!','#5ee06b']];
-  const STREAK=['','','KAKSIK!','KOLMIK!','NELIK!','VIISIK!'];
+  const TIERS=[[50,TX('tiers.1.2'),'#ff4fa3'],[30,TX('tiers.2.2'),'#ff7a1a'],[20,TX('tiers.3.2'),'#ffd23f'],[10,TX('tiers.4.2'),'#3fc9ff'],[5,TX('tiers.5.2'),'#5ee06b']];
+  const STREAK=['','',TX('streak.3'),TX('streak.4'),TX('streak.5'),TX('streak.6')];
   function comboHit(){ CB.n++; CB.t=2.4; if(CB.n>CB.best)CB.best=CB.n; state.score+=Math.min(CB.n,40);
     const el=$('#combo'); if(!el)return; el.querySelector('b').textContent=CB.n+'×'; const tier=TIERS.find(t=>CB.n>=t[0]);
-    el.querySelector('span').textContent=tier?tier[1]:'KOMBO'; el.style.setProperty('--cc',tier?tier[2]:'#fff'); el.classList.add('show'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    el.querySelector('span').textContent=tier?tier[1]:TX('txt.kombo'); el.style.setProperty('--cc',tier?tier[2]:'#fff'); el.classList.add('show'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     if(TIERS.some(t=>t[0]===CB.n)){ const t=TIERS.find(t=>t[0]===CB.n); state.score+=CB.n*10; sfx('super'); for(const p of PL())if(p.alive){ ringFx(p.pos,4,parseInt(t[2].slice(1),16)); puff(p.pos,{color:parseInt(t[2].slice(1),16),size:1.4,n:10,add:true,speed:2,rise:1.5,life:.6,y:p.pos.y+1}); }
       if(CB.n>=10)state.slowmo=Math.max(state.slowmo,.3); } }
-  function streakKill(pos){ CB.streak=CB.streakT>0?CB.streak+1:1; CB.streakT=1.3; if(CB.streak>=2){ const w=CB.streak<STREAK.length?STREAK[CB.streak]:'MÖLLMEISTER!'; floatText(V3(pos.x,3.6,pos.z),w,'big'); state.score+=CB.streak*40; if(CB.streak>=3)sfx('ready'); } }
+  function streakKill(pos){ CB.streak=CB.streakT>0?CB.streak+1:1; CB.streakT=1.3; if(CB.streak>=2){ const w=CB.streak<STREAK.length?STREAK[CB.streak]:TX('txt.mollmeister'); floatText(V3(pos.x,3.6,pos.z),w,'big'); state.score+=CB.streak*40; if(CB.streak>=3)sfx('ready'); } }
 
   /* ---------- KONDIPLAHVATUS (vastased lagunevad tükkideks) ---------- */
   const gibs=[]; const _gm={};
@@ -2189,22 +2190,22 @@ const V52=(()=>{
 
   /* ---------- VÕIMEKAARDID ("vali üks kolmest") ---------- */
   const CARDS=[
-    {k:'power',ic:'💪',nm:'JÕUD',d:'Kõik sinu löögid +30%',r:0,max:4},
-    {k:'speed',ic:'👟',nm:'TUULEJALAD',d:'Jooksed 15% kiiremini',r:0,max:3},
-    {k:'heart',ic:'❤️',nm:'SUUR SÜDA',d:'+25% elusid ja elud täis',r:0,max:4},
-    {k:'magnet',ic:'🧲',nm:'MAGNET',d:'Mündid ja asjad lendavad ise sinu juurde',r:0,max:3},
-    {k:'luck',ic:'🍀',nm:'ÕNNESÕLG',d:'Vastastest kukub rohkem münte',r:0,max:3},
-    {k:'gift',ic:'🎁',nm:'KINGITUS',d:'Kohe: aardekirst ja hunnik münte',r:0,max:9},
-    {k:'jump',ic:'🦘',nm:'TOPELTHÜPE',d:'Saad õhus veel korra hüpata',r:1,max:2},
-    {k:'vamp',ic:'🧛',nm:'VAMPIIR',d:'Iga vastane, kelle maha võtad, annab elusid',r:1,max:3},
-    {k:'thorn',ic:'🌵',nm:'OKKASOOMUS',d:'Kes sind lööb, saab ise ka pihta',r:1,max:3},
-    {k:'cool',ic:'⚡',nm:'KIIRLAADIJA',d:'Z, X ja super laevad kiiremini',r:1,max:3},
-    {k:'crit',ic:'🎯',nm:'KRIIT',d:'Mõni löök teeb TOPELTKAHJU',r:1,max:3},
-    {k:'orbs',ic:'🔥',nm:'TULEKERAD',d:'Sinu ümber tiirlevad tulekerad, mis põletavad vastaseid',r:2,max:3},
-    {k:'storm',ic:'🌩️',nm:'ÄIKESEKIVI',d:'Välk lööb ise lähimat vastast',r:2,max:3},
-    {k:'quake',ic:'💥',nm:'MAANDUMISPAUK',d:'Hüppest maandudes lööklaine',r:2,max:3},
+    {k:'power',ic:'💪',nm:TX('cards.power.nm'),d:TX('cards.power.d'),r:0,max:4},
+    {k:'speed',ic:'👟',nm:TX('cards.speed.nm'),d:TX('cards.speed.d'),r:0,max:3},
+    {k:'heart',ic:'❤️',nm:TX('cards.heart.nm'),d:TX('cards.heart.d'),r:0,max:4},
+    {k:'magnet',ic:'🧲',nm:TX('cards.magnet.nm'),d:TX('cards.magnet.d'),r:0,max:3},
+    {k:'luck',ic:'🍀',nm:TX('cards.luck.nm'),d:TX('cards.luck.d'),r:0,max:3},
+    {k:'gift',ic:'🎁',nm:TX('cards.gift.nm'),d:TX('cards.gift.d'),r:0,max:9},
+    {k:'jump',ic:'🦘',nm:TX('cards.jump.nm'),d:TX('cards.jump.d'),r:1,max:2},
+    {k:'vamp',ic:'🧛',nm:TX('cards.vamp.nm'),d:TX('cards.vamp.d'),r:1,max:3},
+    {k:'thorn',ic:'🌵',nm:TX('cards.thorn.nm'),d:TX('cards.thorn.d'),r:1,max:3},
+    {k:'cool',ic:'⚡',nm:TX('cards.cool.nm'),d:TX('cards.cool.d'),r:1,max:3},
+    {k:'crit',ic:'🎯',nm:TX('cards.crit.nm'),d:TX('cards.crit.d'),r:1,max:3},
+    {k:'orbs',ic:'🔥',nm:TX('cards.orbs.nm'),d:TX('cards.orbs.d'),r:2,max:3},
+    {k:'storm',ic:'🌩️',nm:TX('cards.storm.nm'),d:TX('cards.storm.d'),r:2,max:3},
+    {k:'quake',ic:'💥',nm:TX('cards.quake.nm'),d:TX('cards.quake.d'),r:2,max:3},
   ];
-  const RAR=[{nm:'TAVALINE',c:'#5ee06b',w:10},{nm:'HARULDANE',c:'#3fc9ff',w:5},{nm:'LEGENDAARNE',c:'#ff4fa3',w:2.2}];
+  const RAR=[{nm:TX('rar.1.nm'),c:'#5ee06b',w:10},{nm:TX('rar.2.nm'),c:'#3fc9ff',w:5},{nm:TX('rar.3.nm'),c:'#ff4fa3',w:2.2}];
   const PICK={on:false,delay:0,queue:[],opts:[],sel:0,acceptT:0,p:null};
   function lv(p,k){ return (p&&p.up&&p.up[k])||0; }
   function rollCards(p){ const pool=CARDS.filter(c=>lv(p,c.k)<c.max); const out=[];
@@ -2213,8 +2214,8 @@ const V52=(()=>{
   function openPicker(){ if(!PL().length)return; PICK.queue=PL().slice(); nextPick(); }
   function nextPick(){ const p=PICK.queue.shift(); if(!p){ closePicker(); return; } PICK.p=p; PICK.opts=rollCards(p); if(!PICK.opts.length){ nextPick(); return; } PICK.sel=1; PICK.acceptT=.7; PICK.on=true; $('#msg').classList.remove('show');
     if(document.pointerLockElement)document.exitPointerLock(); renderPicker(); $('#cards').classList.add('show'); sfx('ready'); }
-  function renderPicker(){ const el=$('#cards'); const p=PICK.p; const who=PL().length>1?`<b style="color:${p.hero.color}">${p.hero.name}</b> VALIB`:'VALI ÜKS KAART';
-    el.innerHTML=`<div class="ch">${who}<small>1 · 2 · 3 või nooled + tühik</small></div><div class="crow">`+PICK.opts.map((c,i)=>{ const R=RAR[c.r]; const l=lv(p,c.k);
+  function renderPicker(){ const el=$('#cards'); const p=PICK.p; const who=PL().length>1?`<b style="color:${p.hero.color}">${p.hero.name}</b> ${TX('cards.picks')}`:TX('txt.vali_uks_kaart');
+    el.innerHTML=`<div class="ch">${who}<small>${TX('cards.keys_hint')}</small></div><div class="crow">`+PICK.opts.map((c,i)=>{ const R=RAR[c.r]; const l=lv(p,c.k);
       const stars=c.max<9?Array.from({length:c.max},(_,j)=>`<i class="${j<l?'h':(j===l?'n':'')}"></i>`).join(''):'';
       return `<div class="cc${i===PICK.sel?' sel':''}" data-i="${i}" style="--rc:${R.c}"><div class="cn">${i+1}</div><div class="ci">${c.ic}</div><div class="ct">${c.nm}</div><div class="cd">${c.d}</div><div class="cs">${stars}</div><div class="cr">${R.nm}</div></div>`; }).join('')+'</div>';
     el.querySelectorAll('.cc').forEach(d=>d.addEventListener('click',()=>{ if(PICK.acceptT<=0)choose(+d.dataset.i); })); }
@@ -2223,7 +2224,7 @@ const V52=(()=>{
     floatText(V3(p.pos.x,(p.height||2.6)+.6,p.pos.z),c.nm+'!','big'); ringFx(p.pos,3,parseInt(RAR[c.r].c.slice(1),16)); puff(p.pos,{color:parseInt(RAR[c.r].c.slice(1),16),size:1.3,n:10,add:true,speed:1.8,rise:2,life:.7,y:p.pos.y+1});
     PICK.lock=true; setTimeout(()=>{ PICK.lock=false; if(PICK.queue.length)nextPick(); else closePicker(); },380); }
   function closePicker(){ PICK.on=false; PICK.p=null; PICK.closedAt=performance.now(); $('#cards').classList.remove('show'); if(state.mode==='play')tryLock(); }
-  function applyCard(p,k){ if(k==='heart'){ const old=p.maxHp; p.maxHp=Math.round(p.maxHp*1.25); p.hp=p.maxHp; floatText(p.pos,'+'+(p.maxHp-old)+' ELU','heal'); }
+  function applyCard(p,k){ if(k==='heart'){ const old=p.maxHp; p.maxHp=Math.round(p.maxHp*1.25); p.hp=p.maxHp; floatText(p.pos,TX('float.plus_hp',{n:(p.maxHp-old)}),'heal'); }
     if(k==='gift'){ spawnChest(); for(let i=0;i<8;i++)spawnPickup('coin',p.pos.clone().add(V3(rand(-3,3),0,rand(-3,3)))); }
     if(k==='orbs')buildOrbs(p); }
   function pickerInput(dt){ if(!PICK.on||PICK.lock)return; PICK.acceptT-=dt; const n=PICK.opts.length; const gp=(navigator.getGamepads?navigator.getGamepads():[])[0];
@@ -2238,7 +2239,7 @@ const V52=(()=>{
 
   /* ---------- võimete mõju ---------- */
   function outDmg(src,e,amt,big){ if(!src.up)return amt; amt*=1+.3*lv(src,'power');
-    const cr=lv(src,'crit'); if(cr&&!e.peaceful&&Math.random()<.12+.08*cr){ amt*=2.2; floatText(V3(e.pos.x,(e.height||2)+.8,e.pos.z),'KRIIT!','big'); state.hitStop=Math.max(state.hitStop,.04); burst(V3(e.pos.x,1.2,e.pos.z),8,0xffd23f,.15,8); }
+    const cr=lv(src,'crit'); if(cr&&!e.peaceful&&Math.random()<.12+.08*cr){ amt*=2.2; floatText(V3(e.pos.x,(e.height||2)+.8,e.pos.z),TX('float.kriit'),'big'); state.hitStop=Math.max(state.hitStop,.04); burst(V3(e.pos.x,1.2,e.pos.z),8,0xffd23f,.15,8); }
     return Math.round(amt); }
   function onHurt(p,amt,src){ const t=lv(p,'thorn'); if(t&&src&&src.alive&&src.team==='e'&&!src.peaceful){ const r=Math.round(amt*1.5*t+60*t); setTimeout(()=>{ if(src.alive){ damage(src,r,p); puff(src.pos,{color:0x7bd651,size:.9,n:4,speed:1.5,life:.4,y:1.2}); } },0); } }
   function cdMul(p){ return Math.pow(.75,lv(p,'cool')); }
@@ -2345,7 +2346,7 @@ const V52=(()=>{
       if(q.target){ goal=q.target.pos; if(Math.hypot(goal.x-q.pos.x,goal.z-q.pos.z)<.8){ const it=q.target; it.I.on(p,it); sfx('coin'); floatText(V3(q.pos.x,1.2,q.pos.z),it.I.name,''); scene.remove(it.g); pickups.splice(pickups.indexOf(it),1); q.target=null; } }
       else { const back=p.facing+Math.PI+.7; goal=V3(p.pos.x+Math.sin(back)*1.9,0,p.pos.z+Math.cos(back)*1.9); }
       let foe=null; if(q.biteT<=0){ for(const e of foes('p')){ if(e.peaceful)continue; if(Math.hypot(e.pos.x-q.pos.x,e.pos.z-q.pos.z)<1.6){ foe=e; break; } } }
-      if(foe){ q.biteT=1.6; damage(foe,90+20*state.wave,p); floatText(V3(foe.pos.x,(foe.height||2)+.3,foe.pos.z),pick(['HAMM!','NÄKS!','KRÕMPS!']),''); animOnce(q.e,'attack',.4); q.hop=.01; }
+      if(foe){ q.biteT=1.6; damage(foe,90+20*state.wave,p); floatText(V3(foe.pos.x,(foe.height||2)+.3,foe.pos.z),pick(TXL('lines.hamm')),''); animOnce(q.e,'attack',.4); q.hop=.01; }
       const dx=goal.x-q.pos.x,dz=goal.z-q.pos.z,d=Math.hypot(dx,dz); const far=d>12; if(far){ q.pos.set(p.pos.x,0,p.pos.z); }
       const moving=d>.35; if(moving){ const sp=Math.min(d,(q.target?9:Math.max(4,d*3.2))*dt); q.pos.x+=dx/d*sp; q.pos.z+=dz/d*sp; resolve(q.pos,.3); q.face=Math.atan2(dx,dz); }
       if(moving){ if(u.cur!==u.actions.run&&!u.oneShot)animLoop(q.e,'run',1.4); q.hop+=dt*9; } else { if(u.cur!==u.actions.idle&&!u.oneShot)animLoop(q.e,'idle'); q.hop=0; }
@@ -2364,26 +2365,26 @@ const V52=(()=>{
     if(owner){ const v=lv(owner,'vamp'); if(v){ const h=Math.round(owner.maxHp*.035*v); owner.hp=Math.min(owner.maxHp,owner.hp+h); floatText(owner.pos,'+'+h,'heal'); puff(owner.pos,{color:0xd6304f,size:.8,n:4,add:true,speed:.8,rise:1.5,life:.5,y:owner.pos.y+1.2}); }
       const l=lv(owner,'luck'); if(l&&Math.random()<.3*l)spawnPickup(Math.random()<.25?'coins':'coin',e.pos.clone().add(V3(rand(-.8,.8),0,rand(-.8,.8)))); }
     const boom=e.type==='kuningas'||e.lastBig||CB.n>=8||Math.random()<.35;
-    if(boom){ shatter(e,e.type==='kuningas'?1.3:1); if(e.dying>0){ e.dying=.001; e.mesh.visible=false; } if(e.type!=='kuningas'&&Math.random()<.5)floatText(V3(e.pos.x,2.8,e.pos.z),pick(['KONDIPLAHVATUS!','PUHH!','TÜKKIDEKS!','KLÕKS-KLÕKS!']),''); }
+    if(boom){ shatter(e,e.type==='kuningas'?1.3:1); if(e.dying>0){ e.dying=.001; e.mesh.visible=false; } if(e.type!=='kuningas'&&Math.random()<.5)floatText(V3(e.pos.x,2.8,e.pos.z),pick(TXL('lines.kondiplahvatus')),''); }
     else if(isSkeleton(e)&&GLTF.h_bone_A){ for(let i=0;i<2;i++)addGib(GLTF[pick(BONES)].scene.clone(),V3(e.pos.x,1.4,e.pos.z),V3(rand(-3,3),rand(5,8),rand(-3,3)),4,.5); } }
   function waveCleared(){ if(SET.cards===false||!PL().length)return; PICK.delay=1.7; }
   function duelWon(){ if(SET.cards===false)return; if(state.wave%2===0)PICK.delay=1.5; }
   function paused(){ return PICK.on||PICK.delay>0&&false; }
-  function bossIntro(){ for(const e of ents){ if(e.type!=='kuningas'||!e.alive||e._v52in)continue; e._v52in=true; const nm=(e.label||e.bot&&e.bot.name||'BOSS').toUpperCase();
-      setTimeout(()=>{ if(!e.alive||state.mode!=='play')return; showMsg(nm,'BOSS SAABUS – hoia kinni!',2.6); shake(.9); screenFlash(.25); thunder(.6); ringFx(V3(e.pos.x,.1,e.pos.z),7,0xff3b3b); ringFx(V3(e.pos.x,.1,e.pos.z),4,0xffd23f);
+  function bossIntro(){ for(const e of ents){ if(e.type!=='kuningas'||!e.alive||e._v52in)continue; e._v52in=true; const nm=(e.label||e.bot&&e.bot.name||TX('txt.boss')).toUpperCase();
+      setTimeout(()=>{ if(!e.alive||state.mode!=='play')return; showMsg(nm,TX('msg.boss_saabus_hoia_kinni'),2.6); shake(.9); screenFlash(.25); thunder(.6); ringFx(V3(e.pos.x,.1,e.pos.z),7,0xff3b3b); ringFx(V3(e.pos.x,.1,e.pos.z),4,0xffd23f);
         puff(e.pos,{color:0x8a2be2,size:3,n:14,add:true,speed:3,rise:1.5,life:.9,y:1}); state.slowmo=Math.max(state.slowmo,.6); for(let i=0;i<3;i++)setTimeout(()=>bolt(V3(e.pos.x+rand(-5,5),0,e.pos.z+rand(-5,5)),0xff6b6b),200+i*260); },700); } }
   function update(dt,rdt){ updateMusic(); updateWeather(rdt); updateGibs(dt); updateBolts(rdt); if(state.mode==='play')bossIntro();
     if(state.mode==='play'){ if(PICK.delay>0){ PICK.delay-=rdt; if(PICK.delay<=0)openPicker(); } pickerInput(rdt);
-      if(!PICK.on){ if(CB.t>0){ CB.t-=dt; if(CB.t<=0){ if(CB.n>=5)floatText(PL()[0]?V3(PL()[0].pos.x,3.4,PL()[0].pos.z):V3(),'KOMBO '+CB.n,''); CB.n=0; $('#combo').classList.remove('show'); } } if(CB.streakT>0)CB.streakT-=dt;
+      if(!PICK.on){ if(CB.t>0){ CB.t-=dt; if(CB.t<=0){ if(CB.n>=5)floatText(PL()[0]?V3(PL()[0].pos.x,3.4,PL()[0].pos.z):V3(),TX('float.combo_n',{n:CB.n}),''); CB.n=0; $('#combo').classList.remove('show'); } } if(CB.streakT>0)CB.streakT-=dt;
         for(const p of PL())updateUpgrades(p,dt); updatePets(dt); }
       const el=$('#combo'); if(el&&CB.n>0){ el.querySelector('i').style.width=(CB.t/2.4*100)+'%'; } } }
   function initUI(){
     const g=document.querySelector('.setgrid'); if(!g)return;
-    g.insertAdjacentHTML('beforeend',`<label>Muusika</label><input type="checkbox" id="sMusic"><span></span>
-      <label>Muusika valjus</label><input type="range" id="sMusicVol" min="0" max="1" step="0.05"><output id="oMusicVol">0.55</output>
-      <label>Ilm</label><div class="seg" id="sWeather"><button data-v="auto">AREENI JÄRGI</button><button data-v="none">SELGE</button><button data-v="rain">VIHM</button><button data-v="storm">ÄIKE</button><button data-v="snow">LUMI</button></div><span></span>
-      <label>Lemmikloom (pisike sõber, kes korjab münte)</label><input type="checkbox" id="sPet"><span></span>
-      <label>Võimekaardid lainete vahel</label><input type="checkbox" id="sCards"><span></span>`);
+    g.insertAdjacentHTML('beforeend',TXH(`<label>{{set.music}}</label><input type="checkbox" id="sMusic"><span></span>
+      <label>{{set.music_vol}}</label><input type="range" id="sMusicVol" min="0" max="1" step="0.05"><output id="oMusicVol">0.55</output>
+      <label>{{set.weather}}</label><div class="seg" id="sWeather"><button data-v="auto">{{set.weather.auto}}</button><button data-v="none">{{set.weather.none}}</button><button data-v="rain">{{set.weather.rain}}</button><button data-v="storm">{{set.weather.storm}}</button><button data-v="snow">{{set.weather.snow}}</button></div><span></span>
+      <label>{{set.pet}}</label><input type="checkbox" id="sPet"><span></span>
+      <label>{{set.cards}}</label><input type="checkbox" id="sCards"><span></span>`));
     $('#sMusic').checked=SET.music!==false; $('#sMusic').addEventListener('change',e=>{ SET.music=e.target.checked; saveSettings(); });
     const mv=$('#sMusicVol'); mv.value=SET.musicVol==null?.55:SET.musicVol; $('#oMusicVol').textContent=(+mv.value).toFixed(2); mv.addEventListener('input',()=>{ SET.musicVol=+mv.value; $('#oMusicVol').textContent=SET.musicVol.toFixed(2); saveSettings(); });
     $('#sWeather').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===(SET.weather||'auto')); b.addEventListener('click',()=>{ SET.weather=b.dataset.v; $('#sWeather').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); }); });
