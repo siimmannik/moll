@@ -1334,6 +1334,7 @@ class Entity{
     this.pos=V3(); this.vel=V3(); this.kb=V3(); this.facing=0; this.alive=true; this.stun=0; this.invuln=0; this.lastHurt=-9; this.hurtT=0; this.burnT=0;
     this.mesh=(cfg.model&&buildModel(cfg.model))||build(); scene.add(this.mesh); this.anim={swing:0,walk:0,moving:false}; this.dying=0;
     if(this.mesh.userData.model){ this.height=MODELS[cfg.model].height; }
+    if(team==='e'&&!this.mesh.userData.model&&typeof compactRigObj==='function')compactRigObj(this.mesh,{any:true,own:true});   // kastidest vastane: tükid liigendite kaupa kokku (sujuvus)
     this.mats=[]; this.mesh.traverse(o=>{ if(o.isMesh){ o.material=o.material.clone(); this.mats.push(o.material);} });
     
     if(!this.mesh.userData.model) this.height=cfg.height||3.2;
@@ -1372,7 +1373,7 @@ function makeBot(type,x,z){
   e.mesh.position.copy(e.pos); if(e.mesh.userData.model){ e.spawnAnim=Math.min(1.4,animClipDur(e,'spawn')||.4); if(!animOnce(e,'spawn',e.spawnAnim)) animLoop(e,'idle'); e.mesh.rotation.y=e.facing; } else { e.mesh.scale.setScalar(.01); e.spawnAnim=.4; }
   return e;
 }
-function removeEntity(e){ scene.remove(e.mesh); if(e.fl){ scene.remove(e.fl.sp); const i=FLAMES.indexOf(e.fl); if(i>=0)FLAMES.splice(i,1); e.fl=null; } if(e.shieldSp)scene.remove(e.shieldSp); if(e.waterMesh)scene.remove(e.waterMesh); if(e.shards)scene.remove(e.shards.g); if(e.lockSp)scene.remove(e.lockSp); if(e.bubble){ scene.remove(e.bubble.sp); e.bubble=null; } if(e.mark){ scene.remove(e.mark); e.mark=null; } if(e.bar){ scene.remove(e.bar.sp); e.bar.sp.material.map.dispose(); e.bar.sp.material.dispose(); } const i=ents.indexOf(e); if(i>=0)ents.splice(i,1); }
+function removeEntity(e){ scene.remove(e.mesh); e.mesh.traverse(o=>{ if(o.geometry&&o.geometry.userData.own)o.geometry.dispose(); }); if(e.fl){ scene.remove(e.fl.sp); const i=FLAMES.indexOf(e.fl); if(i>=0)FLAMES.splice(i,1); e.fl=null; } if(e.shieldSp)scene.remove(e.shieldSp); if(e.waterMesh)scene.remove(e.waterMesh); if(e.shards)scene.remove(e.shards.g); if(e.lockSp)scene.remove(e.lockSp); if(e.bubble){ scene.remove(e.bubble.sp); e.bubble=null; } if(e.mark){ scene.remove(e.mark); e.mark=null; } if(e.bar){ scene.remove(e.bar.sp); e.bar.sp.material.map.dispose(); e.bar.sp.material.dispose(); } const i=ents.indexOf(e); if(i>=0)ents.splice(i,1); }
 
 /* ---------------- EFEKTID ---------------- */
 function burst(pos,n,color,size=.25,speed=7){

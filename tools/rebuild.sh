@@ -8,6 +8,7 @@ python3 tools/patch_v56.py /tmp/i.html src/v56.js src/v56.css
 python3 tools/patch_v58.py /tmp/i.html src/v58.js src/vm.js src/v61.js src/v65.js src/perf.js
 python3 tools/patch_v64.py /tmp/i.html
 python3 tools/patch_v66.py /tmp/i.html
+python3 tools/patch_v67.py /tmp/i.html
 python3 tools/patch_i18n.py /tmp/i.html
 cp /tmp/i.html src/index.html
 node tools/check_i18n.js

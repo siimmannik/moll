@@ -165,25 +165,33 @@ function giveProp(e,mesh,y=.25){ const head=e.mesh.getObjectByName('head'); cons
 /* Sujuvus: mitmest kastist kokku pandud jäik mudel (turist = 114 tükki) joonistati tükkhaaval, iga tükk kuni 3 korda kaadris (vari, SSAO, põhipilt).
    compactRig ühendab iga liikuva osa (keha, jalg, käsi, pea) lehttükid: ühtlase värviga materjalid (m_rrggbb) üheks tipuvärvidega tükiks,
    muud (nahk, särk, püksid – värvitakse turisti kaupa) materjali kaupa. Liigendid, nimega osad ja hierarhia jäävad alles. Tehakse üks kord mudeli kohta. */
-function compactRig(src){ if(!src||src._compact)return src; src._compact=true; const root=src.scene; const AUTO=/^(box|cyl|sph|cone|lathe|tor|torus|cube|plane|ico|mesh)[\d_.]*$/i; const vcs=new Map();
-  const plain=m=>m&&!Array.isArray(m)&&m.isMeshStandardMaterial&&!m.map&&!m.normalMap&&!m.emissiveMap&&!m.alphaMap&&!m.roughnessMap&&!m.metalnessMap&&!m.transparent&&!m.alphaTest&&!m.vertexColors&&/^m_[0-9a-f]{6}/i.test(m.name||'');
+function compactRig(src){ if(!src||src._compact)return src; src._compact=true; compactRigObj(src.scene,{}); return src; }
+/* opts.any: ühtlaseks loetakse iga tekstuurita läbipaistmatu materjal (kastidest ehitatud vastased; värv on selleks ajaks paigas), muidu ainult m_rrggbb.
+   opts.own: geomeetria kuulub sellele olemile (removeEntity vabastab). Alles jäävad: nimega osad, userData-s viidatud osad (jalad, käsi), lastega osad. */
+function compactRigObj(root,opts){ const AUTO=/^(box|cyl|sph|cone|lathe|tor|torus|cube|plane|ico|mesh)[\d_.]*$/i; const vcs=new Map(); const any=!!opts.any;
+  const keep=new Set(); const ref=(v,d)=>{ if(!v||d>2)return; if(v.isObject3D){ keep.add(v); return; } if(Array.isArray(v)){ for(const x of v)ref(x,d+1); return; } if(typeof v==='object'&&!v.isMaterial&&!v.isBufferGeometry)for(const k in v)ref(v[k],d+1); }; ref(root.userData,0);
+  const plain=(m,g)=>m&&!Array.isArray(m)&&m.isMeshStandardMaterial&&!m.map&&!m.normalMap&&!m.emissiveMap&&!m.alphaMap&&!m.roughnessMap&&!m.metalnessMap&&!m.transparent&&!m.alphaTest&&m.opacity>=1&&(m.vertexColors?!!g.attributes.color:true)&&(any||m.vertexColors||/^m_[0-9a-f]{6}/i.test(m.name||''));
+  let top=root; while(top.children.length===1&&top.children[0].children.length)top=top.children[0];   /* sama tase, mille tükkideks vastane laiali lendab (v61 genParts) */
   const pars=[]; root.traverse(o=>{ if(o.children.some(c=>c.isMesh))pars.push(o); });
-  for(const par of pars){ const B=new Map();
-    for(const c of par.children){ const m=c.material; if(!c.isMesh||c.isSkinnedMesh||c.isInstancedMesh||c.children.length||!c.geometry||!m||Array.isArray(m)||!(c.name===''||AUTO.test(c.name))||c.geometry.morphAttributes.position)continue;
-      const bake=plain(m), key=bake?['vc',m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.side,m.flatShading,m.envMapIntensity].join('|'):'m|'+m.uuid; if(!B.has(key))B.set(key,{bake,list:[]}); B.get(key).list.push(c); }
+  for(const par of pars){ const B=new Map(); let free=0;
+    for(const c of par.children){ const m=c.material; if(!c.isMesh||c.isSkinnedMesh||c.isInstancedMesh||c.children.length||!c.geometry||!m||Array.isArray(m)||keep.has(c)||c.visible===false||!(c.name===''||AUTO.test(c.name))||c.geometry.morphAttributes.position)continue;
+      const bake=plain(m,c.geometry), key=bake?['vc',m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.side,m.flatShading,m.envMapIntensity].join('|'):'m|'+m.uuid; if(!B.has(key))B.set(key,{bake,list:[]}); B.get(key).list.push(c); }
+    if(par===top){ let n=par.children.length; for(const {list} of B.values())if(list.length>1)n-=list.length-1; if(n<3)continue; }   /* laialilendamiseks peab jääma vähemalt 3 tükki */
     for(const [key,{bake,list}] of B){ if(list.length<2)continue; const geos=[], tris=new Map(); let uv=!bake;
       for(const c of list)if(!c.geometry.attributes.uv)uv=false;
       for(const c of list){ let g=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone(); c.updateMatrix(); g.applyMatrix4(c.matrix); if(!g.attributes.normal)g.computeVertexNormals();
+        const own=c.material.vertexColors&&g.attributes.color?g.attributes.color:null;
         for(const n of Object.keys(g.attributes))if(n!=='position'&&n!=='normal'&&!(n==='uv'&&uv))g.deleteAttribute(n);
         const n=g.attributes.position.count;
         if(c.matrix.determinant()<0){ for(const k of Object.keys(g.attributes)){ const at=g.attributes[k], A=at.array, w=at.itemSize; for(let i=0;i+2<n;i+=3)for(let j=0;j<w;j++){ const t=A[(i+1)*w+j]; A[(i+1)*w+j]=A[(i+2)*w+j]; A[(i+2)*w+j]=t; } } }   /* peegeldatud tükk: pööra kolmnurgad tagasi */
-        if(bake){ const col=new Float32Array(n*3), k=c.material.color; for(let i=0;i<n;i++){ col[i*3]=k.r; col[i*3+1]=k.g; col[i*3+2]=k.b; } g.setAttribute('color',new THREE.BufferAttribute(col,3)); const hx=k.getHex(); tris.set(hx,(tris.get(hx)||0)+n); }
-        geos.push(g); }
-      const mg=THREE.BufferGeometryUtils.mergeBufferGeometries(geos,false); if(!mg)continue; mg.computeBoundingSphere(); mg.computeBoundingBox();
+        if(bake){ const col=new Float32Array(n*3), k=c.material.color; for(let i=0;i<n;i++){ col[i*3]=k.r*(own?own.getX(i):1); col[i*3+1]=k.g*(own?own.getY(i):1); col[i*3+2]=k.b*(own?own.getZ(i):1); } g.setAttribute('color',new THREE.BufferAttribute(col,3));
+          for(const hx of (own&&c.material.userData.cols)||[k.getHex()])tris.set(hx,(tris.get(hx)||0)+n); }
+        if(opts.own&&c.geometry.userData.own)c.geometry.dispose(); geos.push(g); }
+      const mg=THREE.BufferGeometryUtils.mergeBufferGeometries(geos,false); if(!mg)continue; mg.computeBoundingSphere(); mg.computeBoundingBox(); if(opts.own)mg.userData.own=true;
       let mat=list[0].material; if(bake){ mat=vcs.get(key); if(!mat){ mat=list[0].material.clone(); mat.name='vc'; mat.color.setRGB(1,1,1); mat.vertexColors=true; mat.userData.cols=[]; vcs.set(key,mat); }
         for(const [hx] of [...tris].sort((a,b)=>b[1]-a[1]))if(!mat.userData.cols.includes(hx)&&mat.userData.cols.length<6)mat.userData.cols.push(hx); }   /* algsed värvid – tükkide ja pritsmete värviks (entCols) */
       const me=new THREE.Mesh(mg,mat); me.castShadow=list.some(c=>c.castShadow); me.receiveShadow=list[0].receiveShadow; me.renderOrder=list[0].renderOrder; for(const c of list)par.remove(c); par.add(me); } }
-  return src; }
+  return root; }
 /* ---- TURISTID (Raekoja plats) ---- */
 const TSHIRTS=[0xff5f3a,0x3fa0ff,0xffd23f,0xff4fa3,0x40e0a0,0xffffff,0x8a40ff];
 function touristModel(kind,scale){ const src=compactRig(GLTF['tr_'+kind]); if(!src)return null; const g=src.scene.clone(); const mats={}; const skin=pick([0xf2c9a0,0xe8b48a,0xd9a070,0xf5d6b8,0xc98a5a,0x8a5a3a]); const shirt=pick(TSHIRTS); const shorts=pick([0xd8d0b8,0x2a3a6a,0x6a4a2a,0x8a8f9c]);
@@ -518,6 +526,6 @@ function buildThemedArena(T){
     const h=T.props[ch]; if(h)h(add,x,z,g,ch); else if(ch==='='||ch==='?'||ch==='%')specialTile(ch,add,g,x,z,r,c,at);
   }));
   T.outside(add,g);
-  mergeStatic(g,stat,{tint:false});
+  mergeStatic(g,stat,{tint:false,chunk:36,small:9000});   // stiiliareen on kolmnurkade poolest kerge (~170k): suured ruudud, väikesed materjalid üheks tükiks
 }
 function applyThemeSky(T){ const night=effNight(); const s=T.sky[night?'night':'day']; const u=sky.material.uniforms; scene.fog.near=T.fogNear||55; scene.fog.far=T.fogFar||125; const far=T.far||200; sky.scale.setScalar(Math.max(1,far/190)); camera.far=far; camera.updateProjectionMatrix(); for(const p of (state.players||[]))if(p.cam){ p.cam.far=far; p.cam.updateProjectionMatrix(); } u.top.value.setHex(s.top); u.mid.value.setHex(s.mid); u.bot.value.setHex(s.bot); scene.fog.color.setHex(s.fog); sun.color.setHex(s.sun); sun.intensity=s.sunI; hemi.color.setHex(s.hemi); hemi.groundColor.setHex(s.ground); hemi.intensity=s.hemiI; stars.visible=night||T.key==='kosmos'; if(T.key==='kosmos'){ while(moon.children.length)moon.remove(moon.children[0]); } }
