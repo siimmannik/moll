@@ -1343,6 +1343,7 @@ class Entity{
   flash(on){ for(const m of this.mats){ m.emissive.setHex(on?0xff2020:(m.userData.em||0)); if(on&&m.emissiveIntensity<.5)m.emissiveIntensity=1; } }
 }
 // salvesta algne emissive
+function entCols(e){ const out=[]; for(const m of e.mats){ if(m.userData.cols)out.push(...m.userData.cols); else out.push(m.color.getHex()); } return out; }   // olemi värvid (tipuvärvidega ühendatud tükil on need userData.cols-is)
 function rememberEmissive(e){ for(const m of e.mats){ m.userData.em=m.emissive.getHex(); m.userData.ei=m.emissiveIntensity; } }
 
 function makePlayer(i,heroKey){
@@ -1513,7 +1514,7 @@ function kill(e,src){
   if(e.persona)say(e,'death',true);
   if(e.team==='e'){ if(e.type==='kuningas'){ state.slowmo=Math.max(state.slowmo,2.2); shake(.6); for(const p of state.players)p.fovKick=-.9; }   // boss: pikk aegluup
     else if(!e.peaceful&&state.mode==='play'&&!state.queue.length&&ents.filter(x=>x.team==='e'&&x.alive&&!x.peaceful&&x!==e).length===0){ state.slowmo=1.3; for(const p of state.players)p.fovKick=-.6; }
-    if(e.peaceful){ if(src&&src.team==='p'){ state.score-=100; floatText(e.pos,e.label+' :(','big'); showMsg('',e.label.toUpperCase()+' :( −100',1.5); } else floatText(e.pos,e.label+' :(','hurt'); } else { state.score+=e.bot.score; state.kills++; dropLoot(e); if(Math.random()<.3)floatText(e.pos.clone().add(V3(0,.8,0)),pick(FUN.killWords),''); } burst(e.pos,e.type==='kuningas'?60:16,e.mats[0].color.getHex(),e.type==='kuningas'?.45:.25,e.type==='kuningas'?12:7); if(e.type==='kuningas')shake(.8); puff(e.pos,{color:0xcfc6b4,size:1.6,n:e.type==='kuningas'?18:6,speed:1.2,y:e.pos.y+.6,life:.9});
+    if(e.peaceful){ if(src&&src.team==='p'){ state.score-=100; floatText(e.pos,e.label+' :(','big'); showMsg('',e.label.toUpperCase()+' :( −100',1.5); } else floatText(e.pos,e.label+' :(','hurt'); } else { state.score+=e.bot.score; state.kills++; dropLoot(e); if(Math.random()<.3)floatText(e.pos.clone().add(V3(0,.8,0)),pick(FUN.killWords),''); } burst(e.pos,e.type==='kuningas'?60:16,entCols(e)[0],e.type==='kuningas'?.45:.25,e.type==='kuningas'?12:7); if(e.type==='kuningas')shake(.8); puff(e.pos,{color:0xcfc6b4,size:1.6,n:e.type==='kuningas'?18:6,speed:1.2,y:e.pos.y+.6,life:.9});
     if(e.mesh.userData.model&&animOnce(e,'death',Math.min(1.2,animClipDur(e,'death')),true)){ e.dying=1.6; e.bar.sp.visible=false; e.flash(false); } else removeEntity(e); V52.onKill(e,src); }
   else { burst(e.pos,24,0xff5c5c,.3); e.hurtT=0; e.flash(false); speak(e,'','death'); if(e.mesh.userData.model){ animOnce(e,'death',Math.min(1.2,animClipDur(e,'death')),true); e.mesh.visible=true; } else e.mesh.visible=false; e.bar.sp.visible=false; e.respawn=SET.diff<.5?3:6;
     const alive=state.players.some(p=>p.alive); if(!alive){ gameOver(); } else showMsg(TX('msg.hero_fell',{name:e.hero.name}),TX('msg.tuleb_tagasi_6_s_parast'),1.8); }
@@ -2190,7 +2191,7 @@ const V52=(()=>{
     if(sk){ if(GLTF.h_skull)addGib(GLTF.h_skull.scene.clone(),c.clone().add(V3(0,.6,0)),out(rand(0,6.3),rand(2,5)*power),5,.42*s0);
       if(GLTF.h_ribcage&&Math.random()<.8)addGib(GLTF.h_ribcage.scene.clone(),c.clone(),out(rand(0,6.3),rand(1,3)*power),5,.55*s0);
       for(let i=0;i<n;i++){ const k=pick(BONES); if(GLTF[k])addGib(GLTF[k].scene.clone(),c.clone().add(V3(rand(-.3,.3),rand(-.5,.5),rand(-.3,.3))),out(rand(0,6.3),rand(2,7)*power),rand(3.5,5.5),rand(.42,.6)*s0); } }
-    else { const cols=[...new Set(e.mats.map(m=>m.color.getHex()))].slice(0,4); if(!cols.length)cols.push(0xcccccc);
+    else { const cols=[...new Set(entCols(e))].slice(0,4); if(!cols.length)cols.push(0xcccccc);
       for(let i=0;i<n;i++){ const s=rand(.18,.42)*s0; const m=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),gibMat(pick(cols))); addGib(m,c.clone().add(V3(rand(-.4,.4),rand(-.6,.6),rand(-.4,.4))),out(rand(0,6.3),rand(2,7)*power),rand(3,4.5),1); } }
     burst(c,8,0xfff1c8,.09,7); puff(c,{color:0xd8cfb8,size:1.3,n:5,speed:1.6,life:.8,y:c.y}); }
   function updateGibs(dt){ for(let i=gibs.length-1;i>=0;i--){ const g=gibs[i]; g.life-=dt;
