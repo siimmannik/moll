@@ -22,6 +22,7 @@ function walk(n,skip){ if(Array.isArray(n)){ for(const c of n)walk(c,skip); retu
     if(c.type==='Identifier'&&(c.name==='TX'||c.name==='TXL')){ const a=n.arguments[0]; if(!a||a.type!=='Literal'||typeof a.value!=='string'){ errs.push(c.name+'(): võti peab olema tekstina kirjas'); }
       else { use(a.value,c.name==='TXL'?'l':'s'); if(n.arguments[1]&&n.arguments[1].type==='ObjectExpression'&&typeof et[a.value]==='string'){ const want=new Set(ph(et[a.value]).split(',')); for(const p of n.arguments[1].properties){ const nm=p.key.name||p.key.value; if(!want.has(nm))errs.push('võti '+a.value+': koodis on muutuja {'+nm+'}, mida tekstis pole'); } } }
       walk(n.arguments.slice(1),skip); return; }
+    if(c.type==='Identifier'&&c.name==='TXD'){ const a=n.arguments[0]; if(!a||a.type!=='Literal'||typeof a.value!=='string')errs.push('TXD(): eesliide peab olema tekstina kirjas'); else for(const k of Object.keys(et))if(k.startsWith(a.value))use(k,'s'); walk(n.arguments.slice(1),skip); return; }
     if(c.type==='MemberExpression'&&c.object.type==='Identifier'&&c.object.name==='console'){ walk(n.arguments,true); return; } }
   if(n.type==='NewExpression'&&n.callee.type==='Identifier'&&/Error$/.test(n.callee.name)){ walk(n.arguments,true); return; }
   if(n.type==='Property'&&!n.computed&&n.key.type==='Literal'){ walk(n.value,skip); return; }
