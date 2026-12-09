@@ -412,6 +412,7 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
           <label>{{ui.poordumise_kiirus}}</label><input type="range" id="sTurn" min="2.5" max="14" step="0.5"><output id="oTurn">5</output>
           <label>{{ui.pealehupe_huppa_vastasele_pahe}}</label><input type="checkbox" id="sStomp"><span></span>
           <label>{{ui.raskus}}</label><div class="seg" id="sDiff"><button data-v="0.35">{{ui.monus}}</button><button data-v="0.7">{{ui.kerge}}</button><button data-v="1" class="on">{{ui.tavaline}}</button><button data-v="1.4">{{ui.raske}}</button></div><span></span>
+          <label>{{ui.graafika}}</label><div class="seg" id="sGfx"><button data-v="auto">{{gfx.auto}}</button><button data-v="high">{{gfx.high}}</button><button data-v="mid">{{gfx.mid}}</button><button data-v="low">{{gfx.low}}</button></div><span></span>
           <label>{{ui.efektid_bloom}}</label><input type="checkbox" id="sBloom"><span></span>
           <label>{{ui.heli}}</label><input type="checkbox" id="sSound"><span></span>
           <label>{{ui.kontaktvarjud_ssao}}</label><input type="checkbox" id="sSsao"><span></span>
@@ -1350,6 +1351,7 @@ class Entity{
   flash(on){ for(const m of this.mats){ m.emissive.setHex(on?0xff2020:(m.userData.em||0)); if(on&&m.emissiveIntensity<.5)m.emissiveIntensity=1; } }
 }
 // salvesta algne emissive
+function entCols(e){ const out=[]; for(const m of e.mats){ if(m.userData.cols)out.push(...m.userData.cols); else out.push(m.color.getHex()); } return out; }   // olemi värvid (tipuvärvidega ühendatud tükil on need userData.cols-is)
 function rememberEmissive(e){ for(const m of e.mats){ m.userData.em=m.emissive.getHex(); m.userData.ei=m.emissiveIntensity; } }
 
 function makePlayer(i,heroKey){
@@ -1520,7 +1522,7 @@ function kill(e,src){
   if(e.persona)say(e,'death',true);
   if(e.team==='e'){ if(e.type==='kuningas'){ state.slowmo=Math.max(state.slowmo,2.2); shake(.6); for(const p of state.players)p.fovKick=-.9; }   // boss: pikk aegluup
     else if(!e.peaceful&&state.mode==='play'&&!state.queue.length&&ents.filter(x=>x.team==='e'&&x.alive&&!x.peaceful&&x!==e).length===0){ state.slowmo=1.3; for(const p of state.players)p.fovKick=-.6; }
-    if(e.peaceful){ if(src&&src.team==='p'){ state.score-=100; floatText(e.pos,e.label+' :(','big'); showMsg('',e.label.toUpperCase()+' :( −100',1.5); } else floatText(e.pos,e.label+' :(','hurt'); } else { state.score+=e.bot.score; state.kills++; dropLoot(e); if(Math.random()<.3)floatText(e.pos.clone().add(V3(0,.8,0)),pick(FUN.killWords),''); } burst(e.pos,e.type==='kuningas'?60:16,e.mats[0].color.getHex(),e.type==='kuningas'?.45:.25,e.type==='kuningas'?12:7); if(e.type==='kuningas')shake(.8); puff(e.pos,{color:0xcfc6b4,size:1.6,n:e.type==='kuningas'?18:6,speed:1.2,y:e.pos.y+.6,life:.9});
+    if(e.peaceful){ if(src&&src.team==='p'){ state.score-=100; floatText(e.pos,e.label+' :(','big'); showMsg('',e.label.toUpperCase()+' :( −100',1.5); } else floatText(e.pos,e.label+' :(','hurt'); } else { state.score+=e.bot.score; state.kills++; dropLoot(e); if(Math.random()<.3)floatText(e.pos.clone().add(V3(0,.8,0)),pick(FUN.killWords),''); } burst(e.pos,e.type==='kuningas'?60:16,entCols(e)[0],e.type==='kuningas'?.45:.25,e.type==='kuningas'?12:7); if(e.type==='kuningas')shake(.8); puff(e.pos,{color:0xcfc6b4,size:1.6,n:e.type==='kuningas'?18:6,speed:1.2,y:e.pos.y+.6,life:.9});
     if(e.mesh.userData.model&&animOnce(e,'death',Math.min(1.2,animClipDur(e,'death')),true)){ e.dying=1.6; e.bar.sp.visible=false; e.flash(false); } else removeEntity(e); V52.onKill(e,src); }
   else { burst(e.pos,24,0xff5c5c,.3); e.hurtT=0; e.flash(false); speak(e,'','death'); if(e.mesh.userData.model){ animOnce(e,'death',Math.min(1.2,animClipDur(e,'death')),true); e.mesh.visible=true; } else e.mesh.visible=false; e.bar.sp.visible=false; e.respawn=SET.diff<.5?3:6;
     const alive=state.players.some(p=>p.alive); if(!alive){ gameOver(); } else showMsg(TX('msg.hero_fell',{name:e.hero.name}),TX('msg.tuleb_tagasi_6_s_parast'),1.8); }
@@ -2047,7 +2049,7 @@ function getComposer(key,w,h){ let c=composers[key]; if(c&&(c.w!==w||c.h!==h)){ 
     c={composer,rp,bloom,grade,ssao,aoRT,w,h}; composers[key]=c; grade.uniforms.exposure.value=SET.night?1.18:1.12; }
   c.bloom.enabled=bloomOn; return c; }
 function renderWith(cam,key,x,y,w,h){ renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); if(POST){ const c=getComposer(key,w,h); c.rp.camera=cam;
-    const useAO=SET.ssao&&c.ssao&&state.mode!=='menu'; c.grade.uniforms.aoOn.value=useAO?1:0;
+    const useAO=SET.ssao&&c.ssao&&state.mode!=='menu'&&V56.PF.lvl<1; c.grade.uniforms.aoOn.value=useAO?1:0;
     const sm=state.slowmo>0?Math.min(1,state.slowmo/.6):0; c.grade.uniforms.vig.value=.42+sm*.3; c.grade.uniforms.sat.value=1.1+sm*.35;
     if(useAO){ c.ssao.camera=cam; renderer.setScissorTest(false); const hid=[]; scene.traverse(o=>{ if((o.isSprite||o.isPoints||o.isSkinnedMesh)&&o.visible){ o.visible=false; hid.push(o); } }); c.ssao.render(renderer,c.aoRT,null,0,false); for(const o of hid)o.visible=true; renderer.setScissorTest(true); renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); }
     c.composer.render(); } else renderer.render(scene,cam); }
@@ -2161,6 +2163,7 @@ function initSettingsUI(){
   $('#sVoice').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===SET.voice); b.addEventListener('click',()=>{ SET.voice=b.dataset.v; $('#sVoice').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); speakTest(); }); });
   $('#sVoiceVol').value=SET.voiceVol; $('#oVoiceVol').textContent=SET.voiceVol.toFixed(2); $('#sVoiceVol').addEventListener('input',e=>{ SET.voiceVol=+e.target.value; $('#oVoiceVol').textContent=SET.voiceVol.toFixed(2); saveSettings(); });
   $('#sTime').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',(+b.dataset.v===1)===SET.night); b.addEventListener('click',()=>{ SET.night=b.dataset.v==='1'; $('#sTime').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); applyDaytime(); }); });
+  $('#sGfx').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===(SET.gfx||'auto')); b.addEventListener('click',()=>{ SET.gfx=b.dataset.v; $('#sGfx').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); }); });   // graafika tase: V56.PF (v56.js)
   $('#sDiff').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',+b.dataset.v===SET.diff); b.addEventListener('click',()=>{ SET.diff=+b.dataset.v; $('#sDiff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); }); });
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('#tab-set').style.display=b.dataset.tab==='set'?'':'none'; $('#tab-map').style.display=b.dataset.tab==='map'?'':'none'; }));
   $('#openSettings').addEventListener('click',()=>{ $('#front').style.display='none'; $('#settings').style.display=''; edLoad(activeMapName()); edFillSelect(); });
@@ -2200,7 +2203,7 @@ const V52=(()=>{
     if(sk){ if(GLTF.h_skull)addGib(GLTF.h_skull.scene.clone(),c.clone().add(V3(0,.6,0)),out(rand(0,6.3),rand(2,5)*power),5,.42*s0);
       if(GLTF.h_ribcage&&Math.random()<.8)addGib(GLTF.h_ribcage.scene.clone(),c.clone(),out(rand(0,6.3),rand(1,3)*power),5,.55*s0);
       for(let i=0;i<n;i++){ const k=pick(BONES); if(GLTF[k])addGib(GLTF[k].scene.clone(),c.clone().add(V3(rand(-.3,.3),rand(-.5,.5),rand(-.3,.3))),out(rand(0,6.3),rand(2,7)*power),rand(3.5,5.5),rand(.42,.6)*s0); } }
-    else { const cols=[...new Set(e.mats.map(m=>m.color.getHex()))].slice(0,4); if(!cols.length)cols.push(0xcccccc);
+    else { const cols=[...new Set(entCols(e))].slice(0,4); if(!cols.length)cols.push(0xcccccc);
       for(let i=0;i<n;i++){ const s=rand(.18,.42)*s0; const m=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),gibMat(pick(cols))); addGib(m,c.clone().add(V3(rand(-.4,.4),rand(-.6,.6),rand(-.4,.4))),out(rand(0,6.3),rand(2,7)*power),rand(3,4.5),1); } }
     burst(c,8,0xfff1c8,.09,7); puff(c,{color:0xd8cfb8,size:1.3,n:5,speed:1.6,life:.8,y:c.y}); }
   function updateGibs(dt){ for(let i=gibs.length-1;i>=0;i--){ const g=gibs[i]; g.life-=dt;

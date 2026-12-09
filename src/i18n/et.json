@@ -380,6 +380,10 @@
   "MATI",
   "RAIVO"
  ],
+ "gfx.auto": "Automaatne",
+ "gfx.high": "Kõrge",
+ "gfx.low": "Madal",
+ "gfx.mid": "Keskmine",
  "hats.bandana.nm": "Punane rätik",
  "hats.crown.nm": "Kuldkroon",
  "hats.halo.nm": "Täherõngas",
@@ -1114,6 +1118,7 @@
  "ui.duell": "DUELL",
  "ui.duell_vastased_tulevad_ukshaaval_iga": "Duell: vastased tulevad ükshaaval, igaühel nimi, iseloom ja suu. Möll: kamp korraga.",
  "ui.efektid_bloom": "Efektid (bloom)",
+ "ui.graafika": "Graafika",
  "ui.haale_valjus": "Hääle valjus",
  "ui.heli": "Heli",
  "ui.hiire_tundlikkus": "Hiire tundlikkus",
