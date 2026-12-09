@@ -34,3 +34,9 @@ Keeled: eesti (`et.json`, mängu nimi MÖLL) ja inglise (`en.json`, mängu nimi 
 Ehitus (`tools/rebuild.sh`) käivitab `node tools/check_i18n.js` ja katkeb, kui võti on puudu, kui keeltes on eri võtmed või kohatäited, või kui koodis on nähtav tekst väljaspool tabelit. Nimed, mida mängija ei näe (animatsioonid, klahvid, salvestuste võtmed), on erandite failis `tools/i18n_allow.json`.
 
 Reegel: iga uus tekst lisatakse samas muudatuses kõigisse keelefailidesse.
+
+## Sujuvuse mõõtmine
+
+Aadressi lõppu `?perf` (nt https://moll.cofoundergame.com/?perf) toob ekraaninurka mõõtja: kaadrisagedus (keskmine, halvim 1%, jõnksud), mängu loogika ja joonistamise aeg, joonistuskäsud, kolmnurgad, tuled, mälu. Nupud `bloom`, `ssao`, `varjud`, `teravus` lülitavad efekte ajutiselt (ei salvestu), et näha, mis selles seadmes kui palju maksab; `raport` kopeerib mõõdetu tekstina. Ilma `?perf`-ita mõõtja ei käivitu. Kood: `src/perf.js`.
+
+`node tools/perf/measure.js` mõõdab ehitatud mängu kindlates stsenaariumides (areenid, boss, kahekesi, ilm, mobiil) ja trükib tabeli; `--json fail.json` salvestab kõik arvud. Pilves on graafika tarkvaraline, seega FPS-i sealt ei saa: võrreldavad on loendused (joonistuskäsud, kolmnurgad) ja JS-ajad. Enne ja pärast optimeerimist käivita sama skript ja võrdle.
