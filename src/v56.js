@@ -92,13 +92,22 @@ const V56=(()=>{
       const y0=G.yaw; const inp=readInput(G,.033); let dy=G.yaw-y0; G.yaw=0; V58.look(dy,G.pitch); const idle=!inp.mx&&!inp.mz&&!inp.atk&&!inp.sup&&!inp.z&&!inp.jump&&!inp.turn&&!inp.dance&&!dy; if(idle&&last>2)return; last=idle?last+1:0;
       send({t:'i',mx:+inp.mx.toFixed(2),mz:+inp.mz.toFixed(2),a:inp.atk?1:0,s:inp.sup?1:0,z:inp.z?1:0,j:inp.jump?1:0,u:inp.turn?1:0,d:inp.dance?1:0,y:+dy.toFixed(4),p:+G.pitch.toFixed(3)}); },33); }
 
-  const PF={lvl:0,t:0,n:0,warm:3,was:''}; try{ if(Q.has('full'))localStorage.removeItem('moll_perf'); PF.lvl=Math.min(2,+localStorage.getItem('moll_perf')||0); }catch(e){}
-  function perfApply(){ if(PF.lvl<1)return; const L=V54.LOOK&&V54.LOOK.scat; if(L)for(const m of L)if(m.visible)m.visible=false;
-    if(LITE){ const want=PF.lvl>=2?.8:1; if(Math.abs(renderer.getPixelRatio()-want)>.01)renderer.setPixelRatio(want); }
-    if(PF.lvl>=2&&V52.WX.kind&&V52.WX.kind!=='none')V52.setWeather('none'); }
-  function perf(){ const t1=performance.now(), rdt=Math.min(1,(t1-(PF.last||t1))/1000); PF.last=t1; const play=state.mode==='play'||state.mode==='sync'; if(state.mode!==PF.was){ PF.was=state.mode; PF.warm=3; PF.t=PF.n=0; } if(!play||Q.has('full'))return; perfApply();
-    if(PF.warm>0){ PF.warm-=rdt; return; } PF.t+=rdt; PF.n++; if(PF.t<4)return; const fps=PF.n/PF.t; PF.t=PF.n=0;
-    if(fps<27&&PF.lvl<2){ PF.lvl++; PF.warm=2; try{ localStorage.setItem('moll_perf',PF.lvl); }catch(e){} perfApply(); } }
+  /* Graafika tase PF.lvl: 0 = kõik sees, 1 = ilma pisidetailide ja SSAO-ta, 2 = lisaks ilma ilma ja varjudeta (puuteseadmes väiksem teravus).
+     Seadetes „Graafika“: kõrge/keskmine/madal panevad taseme paika. „Automaatne“ mõõdab kaadrisagedust: alla 27 kaadri 4 s jooksul → tase alla;
+     20 s järjest vähemalt 50 kaadrit → proovib taset tagasi tõsta. Kui tõstmine kohe hakkima paneb, jääb selleks korraks alumisele tasemele. */
+  const PF={lvl:0,t:0,n:0,warm:3,was:'',good:0,tried:false,noUp:false,wx:null}; try{ if(Q.has('full'))localStorage.removeItem('moll_perf'); PF.lvl=Math.min(2,+localStorage.getItem('moll_perf')||0); }catch(e){}
+  const GFX={high:0,mid:1,low:2};
+  function perfSave(){ try{ localStorage.setItem('moll_perf',PF.lvl); }catch(e){} }
+  function perfApply(){ const L=V54.LOOK&&V54.LOOK.scat; if(L)for(const m of L){ const v=PF.lvl<1; if(m.visible!==v)m.visible=v; }
+    if(LITE){ const want=PF.lvl>=2?.8:PF.lvl>=1?1:Math.min(devicePixelRatio,1.5); if(Math.abs(renderer.getPixelRatio()-want)>.01)renderer.setPixelRatio(want); }
+    else { const sh=PF.lvl<2; if(renderer.shadowMap.enabled!==sh){ renderer.shadowMap.enabled=sh; scene.traverse(o=>{ const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; for(const x of ms)x.needsUpdate=true; }); } }
+    if(PF.lvl>=2){ if(V52.WX.kind&&V52.WX.kind!=='none'){ PF.wx=V52.WX.kind; V52.setWeather('none'); } } else if(PF.wx){ if(V52.WX.kind==='none')V52.setWeather(PF.wx); PF.wx=null; } }
+  function perf(){ const t1=performance.now(), rdt=Math.min(1,(t1-(PF.last||t1))/1000); PF.last=t1; const play=state.mode==='play'||state.mode==='sync'; if(state.mode!==PF.was){ PF.was=state.mode; PF.warm=3; PF.t=PF.n=0; PF.good=0; if(state.mode!=='play'&&state.mode!=='pause')PF.wx=null; } if(!play)return;
+    const fix=Q.has('full')?0:GFX[SET.gfx]; if(fix!==undefined){ PF.lvl=fix; perfApply(); return; }
+    perfApply(); if(PF.warm>0){ PF.warm-=rdt; return; } PF.t+=rdt; PF.n++; if(PF.t<4)return; const fps=PF.n/PF.t; PF.t=PF.n=0;
+    if(fps<27){ PF.good=0; if(PF.lvl<2){ if(PF.tried)PF.noUp=true; PF.tried=false; PF.lvl++; PF.warm=2; perfSave(); perfApply(); } }
+    else if(fps>=50&&PF.lvl>0&&!PF.noUp){ PF.tried=false; if(++PF.good>=5){ PF.good=0; PF.lvl--; PF.tried=true; PF.warm=3; perfSave(); perfApply(); } }
+    else { PF.good=0; PF.tried=false; } }
   function update(rdt){ const play=state.mode==='play'||state.mode==='pause'; document.body.classList.toggle('ingame',play); perf();
     /* telefon püsti: „keera külili“ kate on ees, mäng jääb seniks pausile (külaline pausi panna ei saa) */
     if(TOUCH&&state.mode==='play'&&NET.role!=='guest'&&PORTRAIT.matches)setPause(true);

@@ -404,6 +404,7 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
           <label>{{ui.poordumise_kiirus}}</label><input type="range" id="sTurn" min="2.5" max="14" step="0.5"><output id="oTurn">5</output>
           <label>{{ui.pealehupe_huppa_vastasele_pahe}}</label><input type="checkbox" id="sStomp"><span></span>
           <label>{{ui.raskus}}</label><div class="seg" id="sDiff"><button data-v="0.35">{{ui.monus}}</button><button data-v="0.7">{{ui.kerge}}</button><button data-v="1" class="on">{{ui.tavaline}}</button><button data-v="1.4">{{ui.raske}}</button></div><span></span>
+          <label>{{ui.graafika}}</label><div class="seg" id="sGfx"><button data-v="auto">{{gfx.auto}}</button><button data-v="high">{{gfx.high}}</button><button data-v="mid">{{gfx.mid}}</button><button data-v="low">{{gfx.low}}</button></div><span></span>
           <label>{{ui.efektid_bloom}}</label><input type="checkbox" id="sBloom"><span></span>
           <label>{{ui.heli}}</label><input type="checkbox" id="sSound"><span></span>
           <label>{{ui.kontaktvarjud_ssao}}</label><input type="checkbox" id="sSsao"><span></span>
@@ -2040,7 +2041,7 @@ function getComposer(key,w,h){ let c=composers[key]; if(c&&(c.w!==w||c.h!==h)){ 
     c={composer,rp,bloom,grade,ssao,aoRT,w,h}; composers[key]=c; grade.uniforms.exposure.value=SET.night?1.18:1.12; }
   c.bloom.enabled=bloomOn; return c; }
 function renderWith(cam,key,x,y,w,h){ renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); if(POST){ const c=getComposer(key,w,h); c.rp.camera=cam;
-    const useAO=SET.ssao&&c.ssao&&state.mode!=='menu'; c.grade.uniforms.aoOn.value=useAO?1:0;
+    const useAO=SET.ssao&&c.ssao&&state.mode!=='menu'&&V56.PF.lvl<1; c.grade.uniforms.aoOn.value=useAO?1:0;
     const sm=state.slowmo>0?Math.min(1,state.slowmo/.6):0; c.grade.uniforms.vig.value=.42+sm*.3; c.grade.uniforms.sat.value=1.1+sm*.35;
     if(useAO){ c.ssao.camera=cam; renderer.setScissorTest(false); const hid=[]; scene.traverse(o=>{ if((o.isSprite||o.isPoints||o.isSkinnedMesh)&&o.visible){ o.visible=false; hid.push(o); } }); c.ssao.render(renderer,c.aoRT,null,0,false); for(const o of hid)o.visible=true; renderer.setScissorTest(true); renderer.setViewport(x,y,w,h); renderer.setScissor(x,y,w,h); }
     c.composer.render(); } else renderer.render(scene,cam); }
@@ -2150,6 +2151,7 @@ function initSettingsUI(){
   $('#sVoice').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===SET.voice); b.addEventListener('click',()=>{ SET.voice=b.dataset.v; $('#sVoice').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); speakTest(); }); });
   $('#sVoiceVol').value=SET.voiceVol; $('#oVoiceVol').textContent=SET.voiceVol.toFixed(2); $('#sVoiceVol').addEventListener('input',e=>{ SET.voiceVol=+e.target.value; $('#oVoiceVol').textContent=SET.voiceVol.toFixed(2); saveSettings(); });
   $('#sTime').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',(+b.dataset.v===1)===SET.night); b.addEventListener('click',()=>{ SET.night=b.dataset.v==='1'; $('#sTime').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); applyDaytime(); }); });
+  $('#sGfx').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===(SET.gfx||'auto')); b.addEventListener('click',()=>{ SET.gfx=b.dataset.v; $('#sGfx').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); }); });   // graafika tase: V56.PF (v56.js)
   $('#sDiff').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',+b.dataset.v===SET.diff); b.addEventListener('click',()=>{ SET.diff=+b.dataset.v; $('#sDiff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); saveSettings(); }); });
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('#tab-set').style.display=b.dataset.tab==='set'?'':'none'; $('#tab-map').style.display=b.dataset.tab==='map'?'':'none'; }));
   $('#openSettings').addEventListener('click',()=>{ $('#front').style.display='none'; $('#settings').style.display=''; edLoad(activeMapName()); edFillSelect(); });
