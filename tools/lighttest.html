@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
+<script src="/build/vendor/three.min.js"></script><script src="/build/vendor/GLTFLoader.js"></script>
+<script>
+const q=new URLSearchParams(location.search); const glbs=(q.get('glb')||'').split(',');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); renderer.setSize(900,360); renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x12151c);
+scene.add(new THREE.HemisphereLight(0x7d93c4,0x3a2e26,0.42)); const sun=new THREE.DirectionalLight(0xffb878,0.8); sun.position.set(18,16,10); scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x8a8070})); floor.rotation.x=-Math.PI/2; scene.add(floor);
+const cam=new THREE.PerspectiveCamera(40,900/360,0.1,100); cam.position.set(0,4,9); cam.lookAt(0,1.2,0);
+window.DONE=false; const loader=new THREE.GLTFLoader(); let n=0;
+glbs.forEach((g,i)=>loader.load(g,r=>{ r.scene.position.x=(i-(glbs.length-1)/2)*3.2; r.scene.traverse(o=>{ if(o.isMesh&&o.material.map)o.material.map.encoding=THREE.sRGBEncoding; }); scene.add(r.scene); if(++n===glbs.length){ renderer.render(scene,cam); window.DONE=true; } }));
+</script>

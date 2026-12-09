@@ -1,0 +1,181 @@
+{
+  "_": "Iga kirje: src = toorfail models/raw/ all, anims = alles jäetavad animatsioonid (ülejäänud visatakse välja, et fail oleks väike). Lisa uus tegelane siia + registrisse src/index.html failis (MODELS objekt).",
+  "characters": {
+    "barbarian": {
+      "src": "raw/Barbarian.glb",
+      "anims": [
+        "Idle",
+        "Running_A",
+        "2H_Melee_Attack_Chop",
+        "2H_Melee_Attack_Spin",
+        "Hit_A",
+        "Death_A",
+        "Cheer"
+      ]
+    },
+    "rogue": {
+      "src": "raw/Rogue_Hooded.glb",
+      "anims": [
+        "Idle",
+        "Running_A",
+        "1H_Ranged_Shoot",
+        "Dodge_Forward",
+        "Hit_A",
+        "Death_A",
+        "Cheer"
+      ]
+    },
+    "mage": {
+      "src": "raw/Mage.glb",
+      "anims": [
+        "Idle",
+        "Running_A",
+        "Spellcast_Shoot",
+        "Spellcast_Raise",
+        "Hit_A",
+        "Death_A",
+        "Cheer"
+      ]
+    },
+    "knight": {
+      "src": "raw/Knight.glb",
+      "anims": [
+        "Idle",
+        "Running_A",
+        "1H_Melee_Attack_Slice_Horizontal",
+        "2H_Melee_Attack_Spin",
+        "Block",
+        "Hit_A",
+        "Death_A",
+        "Cheer"
+      ]
+    },
+    "skeleton_minion": {
+      "src": "raw/Skeleton_Minion.glb",
+      "anims": [
+        "Idle",
+        "Running_A",
+        "Unarmed_Melee_Attack_Punch_A",
+        "Hit_A",
+        "Death_C_Skeletons",
+        "Spawn_Ground_Skeletons",
+        "Taunt"
+      ]
+    },
+    "skeleton_rogue": {
+      "src": "raw/Skeleton_Rogue.glb",
+      "anims": [
+        "Idle",
+        "Running_A",
+        "2H_Ranged_Shoot",
+        "Hit_A",
+        "Death_C_Skeletons",
+        "Spawn_Ground_Skeletons",
+        "Taunt"
+      ]
+    },
+    "skeleton_warrior": {
+      "src": "raw/Skeleton_Warrior.glb",
+      "anims": [
+        "Idle",
+        "Walking_D_Skeletons",
+        "1H_Melee_Attack_Chop",
+        "Hit_A",
+        "Death_C_Skeletons",
+        "Spawn_Ground_Skeletons",
+        "Taunt"
+      ]
+    },
+    "skeleton_mage": {
+      "src": "raw/Skeleton_Mage.glb",
+      "anims": [
+        "Idle",
+        "Running_A",
+        "Spellcast_Shoot",
+        "Spellcast_Summon",
+        "Taunt",
+        "Hit_A",
+        "Death_C_Skeletons",
+        "Spawn_Ground_Skeletons"
+      ]
+    }
+  },
+  "weapons": {
+    "skeleton_blade": "raw/weapons/Skeleton_Blade.gltf",
+    "skeleton_crossbow": "raw/weapons/Skeleton_Crossbow.gltf",
+    "skeleton_staff": "raw/weapons/Skeleton_Staff.gltf",
+    "skeleton_axe": "raw/weapons/Skeleton_Axe.gltf",
+    "skeleton_shield": "raw/weapons/Skeleton_Shield_Large_A.gltf"
+  },
+  "props": {
+    "d_barrel_large": "raw/dungeon/barrel_large.glb",
+    "d_barrel_small_stack": "raw/dungeon/barrel_small_stack.glb",
+    "d_barrier": "raw/dungeon/barrier.glb",
+    "d_bottle_A_brown": "raw/dungeon/bottle_A_brown.glb",
+    "d_bottle_A_labeled_green": "raw/dungeon/bottle_A_labeled_green.glb",
+    "d_bottle_B_green": "raw/dungeon/bottle_B_green.glb",
+    "d_box_large": "raw/dungeon/box_large.glb",
+    "d_chest": "raw/dungeon/chest.glb",
+    "d_coin": "raw/dungeon/coin.glb",
+    "d_coin_stack_small": "raw/dungeon/coin_stack_small.glb",
+    "d_crates_stacked": "raw/dungeon/crates_stacked.glb",
+    "d_floor_dirt_large": "raw/dungeon/floor_dirt_large.glb",
+    "d_floor_dirt_small_weeds": "raw/dungeon/floor_dirt_small_weeds.glb",
+    "d_floor_tile_big_spikes": "raw/dungeon/floor_tile_big_spikes.glb",
+    "d_floor_tile_grate": "raw/dungeon/floor_tile_grate.glb",
+    "d_floor_tile_large": "raw/dungeon/floor_tile_large.glb",
+    "d_floor_tile_large_rocks": "raw/dungeon/floor_tile_large_rocks.glb",
+    "d_floor_tile_small": "raw/dungeon/floor_tile_small.glb",
+    "d_floor_tile_small_broken_A": "raw/dungeon/floor_tile_small_broken_A.glb",
+    "d_floor_tile_small_broken_B": "raw/dungeon/floor_tile_small_broken_B.glb",
+    "d_floor_tile_small_weeds_A": "raw/dungeon/floor_tile_small_weeds_A.glb",
+    "d_keg": "raw/dungeon/keg.glb",
+    "d_key": "raw/dungeon/key.glb",
+    "d_pillar": "raw/dungeon/pillar.glb",
+    "d_pillar_decorated": "raw/dungeon/pillar_decorated.glb",
+    "d_rubble_half": "raw/dungeon/rubble_half.glb",
+    "d_rubble_large": "raw/dungeon/rubble_large.glb",
+    "d_torch_mounted": "raw/dungeon/torch_mounted.glb",
+    "d_wall": "raw/dungeon/wall.glb",
+    "d_wall_archedwindow_open": "raw/dungeon/wall_archedwindow_open.glb",
+    "d_wall_broken": "raw/dungeon/wall_broken.glb",
+    "d_wall_cracked": "raw/dungeon/wall_cracked.glb",
+    "d_wall_pillar": "raw/dungeon/wall_pillar.glb",
+    "d_wall_window_open": "raw/dungeon/wall_window_open.glb",
+    "h_bench": "raw/halloween/bench.gltf",
+    "h_bone_A": "raw/halloween/bone_A.gltf",
+    "h_bone_B": "raw/halloween/bone_B.gltf",
+    "h_bone_C": "raw/halloween/bone_C.gltf",
+    "h_candle_triple": "raw/halloween/candle_triple.gltf",
+    "h_coffin": "raw/halloween/coffin.gltf",
+    "h_coffin_decorated": "raw/halloween/coffin_decorated.gltf",
+    "h_crypt": "raw/halloween/crypt.gltf",
+    "h_fence": "raw/halloween/fence.gltf",
+    "h_fence_broken": "raw/halloween/fence_broken.gltf",
+    "h_fence_pillar": "raw/halloween/fence_pillar.gltf",
+    "h_grave_A": "raw/halloween/grave_A.gltf",
+    "h_grave_A_destroyed": "raw/halloween/grave_A_destroyed.gltf",
+    "h_grave_B": "raw/halloween/grave_B.gltf",
+    "h_gravemarker_A": "raw/halloween/gravemarker_A.gltf",
+    "h_gravemarker_B": "raw/halloween/gravemarker_B.gltf",
+    "h_gravestone": "raw/halloween/gravestone.gltf",
+    "h_lantern_hanging": "raw/halloween/lantern_hanging.gltf",
+    "h_lantern_standing": "raw/halloween/lantern_standing.gltf",
+    "h_plaque_candles": "raw/halloween/plaque_candles.gltf",
+    "h_post_lantern": "raw/halloween/post_lantern.gltf",
+    "h_post_skull": "raw/halloween/post_skull.gltf",
+    "h_pumpkin_orange": "raw/halloween/pumpkin_orange.gltf",
+    "h_pumpkin_orange_jackolantern": "raw/halloween/pumpkin_orange_jackolantern.gltf",
+    "h_pumpkin_orange_small": "raw/halloween/pumpkin_orange_small.gltf",
+    "h_ribcage": "raw/halloween/ribcage.gltf",
+    "h_shrine_candles": "raw/halloween/shrine_candles.gltf",
+    "h_skull": "raw/halloween/skull.gltf",
+    "h_skull_candle": "raw/halloween/skull_candle.gltf",
+    "h_tree_dead_large": "raw/halloween/tree_dead_large.gltf",
+    "h_tree_dead_medium": "raw/halloween/tree_dead_medium.gltf",
+    "h_tree_dead_small": "raw/halloween/tree_dead_small.gltf",
+    "w_mug_full": "raw/weapons/mug_full.gltf",
+    "w_shield_round": "raw/weapons/shield_round.gltf"
+  },
+  "_props": "Koopa/areeni esemed (KayKit Dungeon Remastered). Võti d_<fail>. Areeni kaart on src/index.html MAP massiivis."
+}

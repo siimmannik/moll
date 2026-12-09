@@ -1,0 +1,15 @@
+{
+  "name": "moll-build",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "optimize": "node optimize.mjs",
+    "build": "node build.mjs",
+    "all": "node optimize.mjs && node build.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^3.10.0",
+    "@gltf-transform/extensions": "^3.10.0",
+    "@gltf-transform/functions": "^3.10.0"
+  }
+}

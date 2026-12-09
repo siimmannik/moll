@@ -1,0 +1,1 @@
+  return {frozen:()=>CM.on,CM,SR,comicShow,comicNext,awardStars,UNLOCKS,SNOW,dress,drawSkin,face,onKill,spdMul,bossWave,preStart,reset,update,leave,petSel,initUI,LOOK,BANK,ST,TR,RD,HILL,bossTrick,spawnRide,advance,get DRAWS(){return DRAWS;},set DRAWS(v){DRAWS=v;},saveDraws,saveBank,addRing,addStrike};
