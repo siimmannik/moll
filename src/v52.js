@@ -13,7 +13,7 @@ const V52=(()=>{
   function streakKill(pos){ CB.streak=CB.streakT>0?CB.streak+1:1; CB.streakT=1.3; if(CB.streak>=2){ const w=CB.streak<STREAK.length?STREAK[CB.streak]:'MÖLLMEISTER!'; floatText(V3(pos.x,3.6,pos.z),w,'big'); state.score+=CB.streak*40; if(CB.streak>=3)sfx('ready'); } }
 
   /* ---------- KONDIPLAHVATUS (vastased lagunevad tükkideks) ---------- */
-  const gibs=[]; const _gm={};
+  const gibs=[]; const _gm={}; let _gg=null; /* üks jagatud kast kõigile tükkidele, suurus tuleb mõõtkavast */
   function gibMat(c){ return _gm[c]||(_gm[c]=new THREE.MeshStandardMaterial({color:c,roughness:.7})); }
   const BONES=['h_bone_A','h_bone_B','h_bone_C'];
   function addGib(obj,pos,vel,life,sc){ obj.position.copy(pos); obj.scale.setScalar(sc||1); obj.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } }); scene.add(obj);
@@ -25,7 +25,7 @@ const V52=(()=>{
       if(GLTF.h_ribcage&&Math.random()<.8)addGib(GLTF.h_ribcage.scene.clone(),c.clone(),out(rand(0,6.3),rand(1,3)*power),5,.55*s0);
       for(let i=0;i<n;i++){ const k=pick(BONES); if(GLTF[k])addGib(GLTF[k].scene.clone(),c.clone().add(V3(rand(-.3,.3),rand(-.5,.5),rand(-.3,.3))),out(rand(0,6.3),rand(2,7)*power),rand(3.5,5.5),rand(.42,.6)*s0); } }
     else { const cols=[...new Set(entCols(e))].slice(0,4); if(!cols.length)cols.push(0xcccccc);
-      for(let i=0;i<n;i++){ const s=rand(.18,.42)*s0; const m=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),gibMat(pick(cols))); addGib(m,c.clone().add(V3(rand(-.4,.4),rand(-.6,.6),rand(-.4,.4))),out(rand(0,6.3),rand(2,7)*power),rand(3,4.5),1); } }
+      for(let i=0;i<n;i++){ const s=rand(.18,.42)*s0; if(!_gg){ _gg=new THREE.BoxGeometry(1,1,1); _gg.userData.shared=true; } const m=new THREE.Mesh(_gg,gibMat(pick(cols))); addGib(m,c.clone().add(V3(rand(-.4,.4),rand(-.6,.6),rand(-.4,.4))),out(rand(0,6.3),rand(2,7)*power),rand(3,4.5),s); } }
     burst(c,8,0xfff1c8,.09,7); puff(c,{color:0xd8cfb8,size:1.3,n:5,speed:1.6,life:.8,y:c.y}); }
   function updateGibs(dt){ for(let i=gibs.length-1;i>=0;i--){ const g=gibs[i]; g.life-=dt;
       if(!g.rest){ g.v.y-=24*dt; g.m.position.addScaledVector(g.v,dt); g.m.rotation.x+=g.av.x*dt; g.m.rotation.y+=g.av.y*dt; g.m.rotation.z+=g.av.z*dt;

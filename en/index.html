@@ -9226,11 +9226,21 @@ function makeBot(type,x,z){
   e.mesh.position.copy(e.pos); if(e.mesh.userData.model){ e.spawnAnim=Math.min(1.4,animClipDur(e,'spawn')||.4); if(!animOnce(e,'spawn',e.spawnAnim)) animLoop(e,'idle'); e.mesh.rotation.y=e.facing; } else { e.mesh.scale.setScalar(.01); e.spawnAnim=.4; }
   return e;
 }
-function removeEntity(e){ scene.remove(e.mesh); e.mesh.traverse(o=>{ if(o.geometry&&o.geometry.userData.own)o.geometry.dispose(); }); if(e.fl){ scene.remove(e.fl.sp); const i=FLAMES.indexOf(e.fl); if(i>=0)FLAMES.splice(i,1); e.fl=null; } if(e.shieldSp)scene.remove(e.shieldSp); if(e.waterMesh)scene.remove(e.waterMesh); if(e.shards)scene.remove(e.shards.g); if(e.lockSp)scene.remove(e.lockSp); if(e.bubble){ scene.remove(e.bubble.sp); e.bubble=null; } if(e.mark){ scene.remove(e.mark); e.mark=null; } if(e.bar){ scene.remove(e.bar.sp); e.bar.sp.material.map.dispose(); e.bar.sp.material.dispose(); } const i=ents.indexOf(e); if(i>=0)ents.splice(i,1); }
+/* Eemaldatud olemi geomeetria vabastatakse hilinemisega: lagunemise animatsioon (v61 deadGen) paneb keha pärast removeEntity-t veel mõneks sekundiks stseeni tagasi.
+   Vabaks lähevad oma (ühendatud) ja kohapeal ehitatud tükid (kastid, kerad); mudelifailide geomeetria on jagatud ja jääb. */
+const GEO_TRASH=[];
+function sweepGeo(){ for(let i=GEO_TRASH.length-1;i>=0;i--){ const t=GEO_TRASH[i]; if(t.m.parent){ t.n=2; continue; } if(--t.n>0)continue;
+    t.m.traverse(o=>{ const g=o.geometry; if(g&&!g.userData.shared&&(g.userData.own||g.type!=='BufferGeometry'))g.dispose(); if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose(); /* luustiku tekstuur on igal olemil oma */ }); GEO_TRASH.splice(i,1); } }
+function removeEntity(e){ scene.remove(e.mesh); GEO_TRASH.push({m:e.mesh,n:2}); if(e.fl){ scene.remove(e.fl.sp); const i=FLAMES.indexOf(e.fl); if(i>=0)FLAMES.splice(i,1); e.fl=null; } if(e.shieldSp)scene.remove(e.shieldSp); if(e.waterMesh)scene.remove(e.waterMesh); if(e.shards)scene.remove(e.shards.g); if(e.lockSp)scene.remove(e.lockSp); if(e.bubble){ scene.remove(e.bubble.sp); e.bubble.sp.material.map.dispose(); e.bubble.sp.material.dispose(); e.bubble=null; } if(e.mark){ scene.remove(e.mark); e.mark=null; } if(e.bar){ scene.remove(e.bar.sp); e.bar.sp.material.map.dispose(); e.bar.sp.material.dispose(); } const i=ents.indexOf(e); if(i>=0)ents.splice(i,1); }
 
 /* ---------------- EFEKTID ---------------- */
+/* osakeste kastid on jagatud (üks geomeetria suuruse kohta): varem tehti igale osakesele oma ja need jäid graafikamällu */
+const PART_GEO={};
+function partGeo(size){ let g=PART_GEO[size]; if(!g){ g=PART_GEO[size]=new THREE.BoxGeometry(size,size,size); g.userData.shared=true; } return g; }
+/* ühekordse efekti geomeetria vabastamine; jagatud ja mudelite geomeetriat ei puututa */
+function freeGeo(m){ if(m&&m.geometry&&!m.geometry.userData.shared)m.geometry.dispose(); }
 function burst(pos,n,color,size=.25,speed=7){
-  for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(size,size,size),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.4}));
+  for(let i=0;i<n;i++){ const m=new THREE.Mesh(partGeo(size),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.4}));
     m.position.copy(pos); m.position.y+=.8; scene.add(m);
     parts.push({m,v:V3(rand(-1,1),rand(.3,1.4),rand(-1,1)).normalize().multiplyScalar(rand(speed*.4,speed)),life:rand(.4,.9),rot:V3(rand(-6,6),rand(-6,6),0)}); }
 }
@@ -9394,7 +9404,7 @@ function updateProjs(dt){
     else if(hbr){ dead=true; hitBreakable(hbr,pr.owner); if(pr.splash)explode(pr); else burst(pr.pos,4,pr.color,.14,4); }
     else if(blocked(pr.pos.x,pr.pos.z,pr.radius*.5)||pr.trav>=pr.range){ dead=true; explode(pr); }
     else for(const e of foes(pr.team)){ if(Math.hypot(e.pos.x-pr.pos.x,e.pos.z-pr.pos.z)<e.radius+pr.radius){ if(pr.splash)explode(pr); else { damage(e,pr.dmg,pr.owner); burst(pr.pos,4,pr.color,.14,4); e.kb.addScaledVector(pr.dir,1.5);} dead=true; break; } }
-    if(dead){ scene.remove(pr.m); projs.splice(i,1); }
+    if(dead){ scene.remove(pr.m); freeGeo(pr.m); projs.splice(i,1); }
   }
 }
 
@@ -9835,7 +9845,7 @@ function animateEntity(e,dt){
   if(e.hurtT>0){ e.hurtT-=dt; e.flash(true); if(e.hurtT<=0){ e.flash(false); for(const mm of e.mats){ mm.emissiveIntensity=mm.userData.ei; } } }
   if(e.invuln>0&&e.team==='p'){ e.mesh.visible=Math.floor(state.time*12)%2===0; } else if(e.alive) e.mesh.visible=true;
 }
-function updateFx(dt){
+function updateFx(dt){ sweepGeo();
   for(let i=fx.length-1;i>=0;i--){ const f=fx[i]; f.t+=dt; const k=f.t/f.life;
     if(f.kind==='ring'){ f.m.scale.setScalar(1+k*f.r*1.2); f.m.material.opacity=.9*(1-k); }
     else if(f.kind==='fade'){ f.m.material.opacity=.8*(1-k); }
@@ -9845,10 +9855,10 @@ function updateFx(dt){
     else if(f.kind==='meteor'){ const s=k*k; f.m.position.set(f.at.x+4*(1-s),22*(1-s),f.at.z-3*(1-s)); f.m.rotation.x+=dt*6; f.m.rotation.y+=dt*4; puff(f.m.position,{color:0xff7a1a,size:1.4,add:true,speed:0,rise:0,life:.35,y:f.m.position.y,spread:.1});
       if(k>=1){ sfx('boom'); shake(1.0); burst(f.at,40,0xff5a00,.35,11); ringFx(f.at,5,0xff7a1a); burnFx(f.at,3.2,3,f.owner); puff(f.at,{color:0xff8a30,size:3,n:12,add:true,speed:3,life:.6,y:.5}); puff(f.at,{color:0x3a2f2a,size:3.5,n:10,speed:1.5,life:1.4,y:.8,opacity:.55});
         for(const e of foes('p')){ const d=Math.hypot(e.pos.x-f.at.x,e.pos.z-f.at.z); if(d<3.6+e.radius){ damage(e,2600,f.owner,true); state.hitStop=Math.max(state.hitStop,.06); e.kb.set((e.pos.x-f.at.x)/(d||1)*10,0,(e.pos.z-f.at.z)/(d||1)*10);} } } }
-    if(k>=1){ scene.remove(f.m); fx.splice(i,1); } }
+    if(k>=1){ scene.remove(f.m); freeGeo(f.m); fx.splice(i,1); } }
   for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; p.life-=dt; p.v.y-=20*dt; p.m.position.addScaledVector(p.v,dt); p.m.rotation.x+=p.rot.x*dt; p.m.rotation.y+=p.rot.y*dt;
     if(p.m.position.y<0){p.m.position.y=0;p.v.y*=-.4;p.v.x*=.7;p.v.z*=.7;} p.m.scale.setScalar(Math.max(.01,Math.min(1,p.life*2)));
-    if(p.life<=0){ scene.remove(p.m); parts.splice(i,1); } }
+    if(p.life<=0){ scene.remove(p.m); freeGeo(p.m); parts.splice(i,1); } }
 }
 
 /* ---------------- KAAMERA ---------------- */
@@ -9935,7 +9945,7 @@ function startGame(){
 }
 function startGame2(){ V54.preStart();
   ensureArena(activeMapRows());
-  for(const e of [...ents])removeEntity(e); for(const p of projs)scene.remove(p.m); projs.length=0; for(const f of fx)scene.remove(f.m); fx.length=0; for(const p of parts)scene.remove(p.m); parts.length=0;
+  for(const e of [...ents])removeEntity(e); for(const p of projs){ scene.remove(p.m); freeGeo(p.m); } projs.length=0; for(const f of fx){ scene.remove(f.m); freeGeo(f.m); } fx.length=0; for(const p of parts){ scene.remove(p.m); freeGeo(p.m); } parts.length=0;
   for(const t of texts)scene.remove(t.sp); texts.length=0; for(const it of pickups)scene.remove(it.g); pickups.length=0; removeChest(); state.coins=0; state.slowmo=0; state.pumpkinWave=false;
   state.players=[]; for(let i=0;i<state.nPlayers;i++){ const p=makePlayer(i,state.picks[i]); state.players.push(p); ents.push(p); }
   state.wave=0; state.score=0; state.kills=0; state.waveState='break'; state.timer=SET.gameMode==='duel'?1.5:2; state.lastName=null; $('#subs').classList.remove('show'); $('#vs').classList.remove('show'); state.queue=[]; state.mode='play'; state.time=0;
@@ -9943,7 +9953,7 @@ function startGame2(){ V54.preStart();
   V52.reset(); V54.reset(); ac(); window.focus(); canvas.focus(); tryLock();
 }
 function exitToMenu(){ V52.leave(); V54.leave(); if(document.pointerLockElement===canvas)document.exitPointerLock(); $('#pause').classList.remove('show'); state.mode='menu';
-  for(const e of [...ents])removeEntity(e); for(const p of projs)scene.remove(p.m); projs.length=0; for(const f of fx)scene.remove(f.m); fx.length=0; for(const p of parts)scene.remove(p.m); parts.length=0; for(const t of texts)scene.remove(t.sp); texts.length=0; for(const it of pickups)scene.remove(it.g); pickups.length=0; removeChest();
+  for(const e of [...ents])removeEntity(e); for(const p of projs){ scene.remove(p.m); freeGeo(p.m); } projs.length=0; for(const f of fx){ scene.remove(f.m); freeGeo(f.m); } fx.length=0; for(const p of parts){ scene.remove(p.m); freeGeo(p.m); } parts.length=0; for(const t of texts)scene.remove(t.sp); texts.length=0; for(const it of pickups)scene.remove(it.g); pickups.length=0; removeChest();
   state.players=[]; $('#hud').classList.add('hidden'); $('#subs').classList.remove('show'); $('#vs').classList.remove('show'); $('#over').classList.remove('show'); $('#settings').style.display='none'; $('#front').style.display=''; $('#menu').classList.remove('hidden'); }
 $('#pResume').addEventListener('click',()=>{ setPause(false); tryLock(); });
 $('#pMenu').addEventListener('click',exitToMenu);
@@ -10052,7 +10062,7 @@ const V52=(()=>{
   function streakKill(pos){ CB.streak=CB.streakT>0?CB.streak+1:1; CB.streakT=1.3; if(CB.streak>=2){ const w=CB.streak<STREAK.length?STREAK[CB.streak]:TX('txt.mollmeister'); floatText(V3(pos.x,3.6,pos.z),w,'big'); state.score+=CB.streak*40; if(CB.streak>=3)sfx('ready'); } }
 
   /* ---------- KONDIPLAHVATUS (vastased lagunevad tükkideks) ---------- */
-  const gibs=[]; const _gm={};
+  const gibs=[]; const _gm={}; let _gg=null; /* üks jagatud kast kõigile tükkidele, suurus tuleb mõõtkavast */
   function gibMat(c){ return _gm[c]||(_gm[c]=new THREE.MeshStandardMaterial({color:c,roughness:.7})); }
   const BONES=['h_bone_A','h_bone_B','h_bone_C'];
   function addGib(obj,pos,vel,life,sc){ obj.position.copy(pos); obj.scale.setScalar(sc||1); obj.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } }); scene.add(obj);
@@ -10064,7 +10074,7 @@ const V52=(()=>{
       if(GLTF.h_ribcage&&Math.random()<.8)addGib(GLTF.h_ribcage.scene.clone(),c.clone(),out(rand(0,6.3),rand(1,3)*power),5,.55*s0);
       for(let i=0;i<n;i++){ const k=pick(BONES); if(GLTF[k])addGib(GLTF[k].scene.clone(),c.clone().add(V3(rand(-.3,.3),rand(-.5,.5),rand(-.3,.3))),out(rand(0,6.3),rand(2,7)*power),rand(3.5,5.5),rand(.42,.6)*s0); } }
     else { const cols=[...new Set(entCols(e))].slice(0,4); if(!cols.length)cols.push(0xcccccc);
-      for(let i=0;i<n;i++){ const s=rand(.18,.42)*s0; const m=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),gibMat(pick(cols))); addGib(m,c.clone().add(V3(rand(-.4,.4),rand(-.6,.6),rand(-.4,.4))),out(rand(0,6.3),rand(2,7)*power),rand(3,4.5),1); } }
+      for(let i=0;i<n;i++){ const s=rand(.18,.42)*s0; if(!_gg){ _gg=new THREE.BoxGeometry(1,1,1); _gg.userData.shared=true; } const m=new THREE.Mesh(_gg,gibMat(pick(cols))); addGib(m,c.clone().add(V3(rand(-.4,.4),rand(-.6,.6),rand(-.4,.4))),out(rand(0,6.3),rand(2,7)*power),rand(3,4.5),s); } }
     burst(c,8,0xfff1c8,.09,7); puff(c,{color:0xd8cfb8,size:1.3,n:5,speed:1.6,life:.8,y:c.y}); }
   function updateGibs(dt){ for(let i=gibs.length-1;i>=0;i--){ const g=gibs[i]; g.life-=dt;
       if(!g.rest){ g.v.y-=24*dt; g.m.position.addScaledVector(g.v,dt); g.m.rotation.x+=g.av.x*dt; g.m.rotation.y+=g.av.y*dt; g.m.rotation.z+=g.av.z*dt;
