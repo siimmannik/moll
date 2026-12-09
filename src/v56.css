@@ -44,7 +44,7 @@ body.touch #pause{pointer-events:auto}
 #rot{position:fixed;inset:0;z-index:70;align-items:center;justify-content:center;background:rgba(12,10,20,.92);color:var(--myel);font:34px/1.2 var(--display);text-align:center;padding:30px}
 @media (max-height:560px){
   body.touch #menu{align-items:flex-start}
-  body.touch #menu .card{zoom:.7;width:100vw;max-height:calc(100dvh / .7);transform:none}
+  body.touch #menu .card{zoom:.7;width:100vw;max-height:calc(100dvh / .7);transform:none;box-sizing:border-box} /* border-box: muidu ulatub leht polstri võrra ekraani alt välja */
   body.touch .pp{zoom:.56;bottom:auto;top:8px}
   body.touch #pp1{left:calc(10px + env(safe-area-inset-left))}
   body.touch #hud.net #pp2,body.touch #pp2{zoom:.5;right:auto;left:calc(10px + env(safe-area-inset-left));top:170px}

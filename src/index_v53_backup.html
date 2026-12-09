@@ -338,6 +338,14 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
 #cards .cs i{border:2px solid var(--ink);background:#fff}
 #cards .cs i.h{background:var(--rc);border-color:var(--ink)}
 #cards .cr{font:16px var(--hand);letter-spacing:.02em;color:var(--ink);background:linear-gradient(176deg,transparent 15%,var(--rc) 16%,var(--rc) 84%,transparent 85%);padding:2px 10px;text-transform:lowercase}
+/* avaleht: ALUSTA on alati näha (kleepub lehe alla), klahviõpetus on kokku pandud, madalas aknas on päis väiksem */
+#start{position:sticky;bottom:8px;z-index:6;box-shadow:0 7px 0 var(--ink),0 0 0 7px var(--paper),0 -14px 16px 4px var(--paper)}
+#start.stuck,#start.stuck:hover,#start.stuck:active{transform:scale(.64) rotate(-.6deg);transform-origin:50% 100%;white-space:nowrap} /* kleepununa väiksem; paigutuse kõrgus jääb samaks, et leht ei hüpleks */
+#menu .ctrlbox{margin-top:14px}
+#menu .ctrlbox summary{font:19px/1 var(--hand);color:var(--ink);cursor:pointer;text-align:center;padding:6px}
+#menu .ctrlbox .ctrl{margin:10px 0 4px}
+@media (max-height:820px){#menu h1{font-size:84px;-webkit-text-stroke-width:4px;text-shadow:5px 5px 0 var(--mred);margin:0}#menu .tag{margin:2px 0 8px;font-size:17px}#menu .row{margin-bottom:8px!important}#menu #modeHint{margin:-4px 0 6px!important}#menu .card{padding-top:14px}}
+@media (max-width:700px){#start.stuck{font-size:30px}}
 @media (max-width:700px){#menu h1{font-size:96px}#menu .pick{grid-template-columns:repeat(2,1fr)}#cards .crow{flex-direction:column;gap:12px}#cards .cc{min-height:0;width:280px}}
 @media (prefers-reduced-motion:reduce){#menu .hero,#start,#cards .cc{transition:none;animation:none}}
 
@@ -386,12 +394,12 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
       <div class="row" style="margin-bottom:12px"><span class="lab">{{ui.areen}}</span><div class="seg" id="arenaSeg"></div></div>
       <div class="pick" id="pick1"><h3>{{ui.mangija_1_valib}}</h3></div>
       <div class="pick" id="pick2" style="display:none"><h3>{{ui.mangija_2_valib}}</h3></div>
-      <div class="ctrl">
-        <div>{{ui.mangija_1_voi_w_a}}</div>
-        <div>{{ui.mangija_2_liigu_kaamera_keerab}}</div>
-      </div>
       <button id="start">{{ui.alusta_mollu}}</button>
       <div class="row2"><span class="mapname">{{ui.kaart_2}} <b id="mapNow">Krüpt</b></span><button class="btn2" id="openSettings">{{ui.seaded_kaardiehitaja}}</button><button class="btn2" id="langBtn">{{lang.switch}}</button></div>
+      <details class="ctrlbox"><summary>{{menu.controls}}</summary><div class="ctrl">
+        <div>{{ui.mangija_1_voi_w_a}}</div>
+        <div>{{ui.mangija_2_liigu_kaamera_keerab}}</div>
+      </div></details>
     </div>
     <div id="settings" style="display:none">
       <h2>{{ui.seaded_2}}</h2>
@@ -2084,6 +2092,10 @@ let overRestart=true; /* UUESTI: läbi menüü oleku kohe uus mäng samade valik
 $('#again').addEventListener('click',()=>{ $('#over').classList.remove('show'); $('#settings').style.display='none'; $('#front').style.display=''; state.mode='menu'; for(const e of [...ents])removeEntity(e); if(overRestart)setTimeout(()=>{ const b=$('#start'); if(state.mode==='menu'&&!b.disabled)b.click(); },30); });
 $('#overMenu').addEventListener('click',()=>{ overRestart=false; $('#again').click(); overRestart=true; });
 $('#start').addEventListener('click',startGame);
+/* ALUSTA on kleepunud (väiksem), kuni tema päris koht lehe lõpus pole nähtaval */
+(()=>{ const st=$('#start'), card=st.closest('.card'); if(!card)return; const mark=document.createElement('i'); mark.style.cssText='display:block;height:0'; st.parentElement.insertBefore(mark,st);
+  const upd=()=>{ const m=mark.getBoundingClientRect(), c=card.getBoundingClientRect(); st.classList.toggle('stuck',c.height>0&&m.top+st.offsetHeight+14>c.bottom); };
+  card.addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); if(window.ResizeObserver)new ResizeObserver(upd).observe(st.parentElement); upd(); })();
 document.querySelectorAll('.row .seg button[data-n]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.row .seg button[data-n]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); state.nPlayers=+b.dataset.n; $('#pick2').style.display=state.nPlayers===2?'':'none'; }));
 $('#modeSeg').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.m===SET.gameMode); b.addEventListener('click',()=>{ SET.gameMode=b.dataset.m; saveSettings(); $('#modeSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); });
 function heroCard(H,i){ const s=H.stats; const bar=(v)=>`<i><em style="width:${v*20}%"></em></i>`;
