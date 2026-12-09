@@ -7,6 +7,7 @@ bash tools/rebuild.sh
 cp dist/index.html index.html
 cp dist/models/*.js models/
 cp dist/vocals/* vocals/
-for f in build/static/*; do cp "$f" .; done
+cp -r build/static/. .
+mkdir -p en; cp dist/en/index.html en/index.html
 cp tools/helpers.js helpers.js
 git status --short
