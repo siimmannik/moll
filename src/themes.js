@@ -213,7 +213,7 @@ function skinShield(kind){ const g=new THREE.Group();
 
 const THEMES={};
 /* ================= LINN – kaasaegne öine linn ================= */
-THEMES.linn={ key:'linn', names:TXL('theme.linn.names'), place:{ill:'linna',in:'linnas',nom:TX('theme.linn.place.nom')}, noBones:true, name:TX('theme.linn.name'), tag:TX('theme.linn.tag'), forceNight:true, tint:false,
+THEMES.linn={ key:'linn', names:TXL('theme.linn.names'), place:{ill:TX('theme.linn.place.ill'),in:TX('theme.linn.place.in'),nom:TX('theme.linn.place.nom')}, noBones:true, name:TX('theme.linn.name'), tag:TX('theme.linn.tag'), forceNight:true, tint:false,
   sky:{night:{top:0x05070f,mid:0x151a33,bot:0x5a3060,fog:0x16142a,sun:0x9aa8ff,sunI:.35,hemi:0x3a3f6a,ground:0x121018,hemiI:.4},day:{top:0x2a5aa8,mid:0x8fb6e6,bot:0xe8d0b0,fog:0xbfc8d8,sun:0xfff0d0,sunI:.9,hemi:0x9ab0d0,ground:0x3a3a3a,hemiI:.45}},
   ground(add){ const p=new THREE.Mesh(new THREE.PlaneGeometry(ARENA*2+60,ARENA*2+60),tmat('asphalt')); p.rotation.x=-Math.PI/2; p.position.y=-.12; p.receiveShadow=true; add(p); },
   floor(add,x,z,ch,r,c){ const v=_h2(Math.round(x*2.7),Math.round(z*2.7));
@@ -273,7 +273,7 @@ THEMES.linn={ key:'linn', names:TXL('theme.linn.names'), place:{ill:'linna',in:'
     kuningas:{name:TX('theme.linn.foes.kuningas.name'),build:()=>bossModel('b_robot')||buildBinBot(1.6,0x8a2a2a),height:6,radius:1.4,hat:()=>NOHAT('b_robot')()||hatCrown(0xff4040)}, rott:{name:TX('theme.linn.foes.rott.name'),build:buildPigeon,height:.9}, pommar:{name:TX('theme.linn.foes.pommar.name'),build:buildDog,height:1.6,radius:.55,tint:0xff3a10}, kilp:{name:TX('theme.linn.foes.kilp.name'),build:()=>buildBinBot(.8,0x2b4a8a),height:3.2,radius:.7,shield:'riot'} },
 };
 /* ================= FARM – päikseline talu ================= */
-THEMES.farm={ key:'farm', names:TXL('theme.farm.names'), place:{ill:'farmi',in:'farmis',nom:TX('theme.farm.place.nom')}, noBones:true, name:TX('theme.farm.name'), tag:TX('theme.farm.tag'), forceDay:true, tint:false,
+THEMES.farm={ key:'farm', names:TXL('theme.farm.names'), place:{ill:TX('theme.farm.place.ill'),in:TX('theme.farm.place.in'),nom:TX('theme.farm.place.nom')}, noBones:true, name:TX('theme.farm.name'), tag:TX('theme.farm.tag'), forceDay:true, tint:false,
   sky:{day:{top:0x2f6fd0,mid:0x8fc4f0,bot:0xf0e6b0,fog:0xcfe0e8,sun:0xfff0c0,sunI:1.0,hemi:0xa8c8ff,ground:0x5a7a3a,hemiI:.5},night:{top:0x06102a,mid:0x1a2f5a,bot:0x3a4a6a,fog:0x1a2438,sun:0x9fb4ff,sunI:.4,hemi:0x2c3a6a,ground:0x1a2a12,hemiI:.35}},
   ground(add){ const p=new THREE.Mesh(new THREE.PlaneGeometry(ARENA*2+80,ARENA*2+80),tmat('grass')); p.rotation.x=-Math.PI/2; p.position.y=-.12; p.receiveShadow=true; add(p); },
   floor(add,x,z,ch){ const v=_h2(Math.round(x*5),Math.round(z*5)); if(ch==='G'||ch==='E'){ tileFloor(add,x,z,'dirt'); pebbles(add,x,z,4,0x8a7a6a); return; } tileFloor(add,x,z,'grass');
@@ -322,7 +322,7 @@ THEMES.farm={ key:'farm', names:TXL('theme.farm.names'), place:{ill:'farmi',in:'
     kuningas:{name:TX('theme.farm.foes.kuningas.name'),build:()=>bossModel('b_siga')||buildPig(1.8),height:4.2,radius:1.6,hat:()=>NOHAT('b_siga')()||hatCrown()}, rott:{name:TX('theme.farm.foes.rott.name'),build:buildRat,height:.9}, pommar:{name:TX('theme.farm.foes.pommar.name'),build:()=>buildChicken(0xe08040),height:1.5,radius:.5}, kilp:{name:TX('theme.farm.foes.kilp.name'),build:()=>buildChicken(0x8fb040),height:1.5,radius:.6,shield:'shell'} },
 };
 /* ================= KOSMOS – kosmosejaam ================= */
-THEMES.kosmos={ key:'kosmos', names:['Kosmo-Kalev','Rakett-Rein','Plasma-Pille','Orbiit-Ott','Meteor-Mati','Galaktika-Gerli','Ufo-Uku','Laser-Leo','Planeet-Priit','Komeet-Kaie','Antenn-Anu','Neutron-Nele','Kraater-Kusti','Vaakum-Villu','Satelliit-Sass','Tulnuk-Toomas'], place:{ill:'jaama',in:'jaamas',nom:TX('theme.kosmos.place.nom')}, noBones:true, name:TX('theme.kosmos.name'), tag:TX('theme.kosmos.tag'), forceNight:true, tint:false,
+THEMES.kosmos={ key:'kosmos', names:TXL('theme.kosmos.names'), place:{ill:TX('theme.kosmos.place.ill'),in:TX('theme.kosmos.place.in'),nom:TX('theme.kosmos.place.nom')}, noBones:true, name:TX('theme.kosmos.name'), tag:TX('theme.kosmos.tag'), forceNight:true, tint:false,
   sky:{night:{top:0x02030a,mid:0x0a0f24,bot:0x1a1030,fog:0x0a0c1a,sun:0xc0d0ff,sunI:.5,hemi:0x304060,ground:0x0a0c14,hemiI:.45},day:{top:0x02030a,mid:0x0a0f24,bot:0x1a1030,fog:0x0a0c1a,sun:0xc0d0ff,sunI:.5,hemi:0x304060,ground:0x0a0c14,hemiI:.45}},
   ground(add){ const p=new THREE.Mesh(new THREE.PlaneGeometry(ARENA*2+8,ARENA*2+8),tmat('metalDark')); p.rotation.x=-Math.PI/2; p.position.y=-.12; p.receiveShadow=true; add(p); },
   floor(add,x,z,ch){ const v=_h2(Math.round(x*2.3),Math.round(z*2.3)); if(ch==='G'){ tileFloor(add,x,z,'hex'); return; } tileFloor(add,x,z,v<.35?'metalDark':'metal');
@@ -370,7 +370,7 @@ THEMES.kosmos={ key:'kosmos', names:['Kosmo-Kalev','Rakett-Rein','Plasma-Pille',
 function cityData(){ const n=activeMapName(); for(const k in CITY){ if(CITY[k].name===n)return CITY[k]; } return null; }
 THEMES.tallinn={ key:'tallinn', name:TX('theme.tallinn.name'), tag:TX('theme.tallinn.tag'), forceDay:true, tint:false, far:700, fogNear:180, fogFar:620,
   names:TXL('theme.tallinn.names'),
-  place:{ill:'vanalinna',in:'vanalinnas',nom:TX('theme.tallinn.place.nom')}, noBones:true,
+  place:{ill:TX('theme.tallinn.place.ill'),in:TX('theme.tallinn.place.in'),nom:TX('theme.tallinn.place.nom')}, noBones:true,
   sky:{day:{top:0x2f6fd0,mid:0x8fc4f0,bot:0xe8e2d0,fog:0xd8dde6,sun:0xfff0c8,sunI:1.05,hemi:0xa8c8ff,ground:0x6a6a60,hemiI:.5},night:{top:0x06102a,mid:0x1a2f5a,bot:0x3a4a6a,fog:0x1a2438,sun:0x9fb4ff,sunI:.4,hemi:0x2c3a6a,ground:0x1a2a12,hemiI:.35}},
   ground(add){ const D=cityData(); if(D&&GLTF['t_'+D.key]){ const m=gp('t_'+D.key,0,0,0,1,0); m.traverse(o=>{ if(!o.isMesh||!o.material)return; const n=o.material.name||''; if(n.startsWith('wall_')||n.startsWith('roof_')){ const col='#'+o.material.color.clone().convertLinearToSRGB().getHexString(); o.material=tmat(n.startsWith('wall_')?'facade':'roofReal',{color:col}); } }); add(m);
       const ov=new THREE.Mesh(new THREE.PlaneGeometry(ARENA*2+24,ARENA*2+24),tmat('cobbleDetail',{transparent:true,blending:THREE.MultiplyBlending,depthWrite:false})); ov.rotation.x=-Math.PI/2; ov.position.y=.012; add(ov);   /* munakivivuugid ortofoto peale */
@@ -393,7 +393,7 @@ THEMES.tallinn={ key:'tallinn', name:TX('theme.tallinn.name'), tag:TX('theme.tal
 for(const k in CITY){ const D=CITY[k]; if(D.name){ PRESETS[D.name]=D.map; PRESET_THEME[D.name]='tallinn'; } }
 /* ================= PIRAADISAAR – anime-stiilis troopiline saar ================= */
 function palm(add,x,z,h=6){ const lean=rand(-.25,.25); for(let i=0;i<h;i++)add(tcyl(.2-i*.012,.25-i*.012,1.0,'palm',x+lean*i,.5+i*.95,z,7)); const top=x+lean*h; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+rand(-.2,.2); const leaf=new THREE.Group(); leaf.position.set(top,h-.1,z); leaf.rotation.y=a; const l1=pbox(2.2,.05,.6,0x3f9a3a,1.1,0,0); l1.rotation.z=-.3; leaf.add(l1); const l2=pbox(1.4,.05,.45,0x2f8a2a,2.7,-.55,0); l2.rotation.z=-.85; leaf.add(l2); for(let k=0;k<4;k++){ leaf.add(pbox(.5,.02,.7,0x3f9a3a,.6+k*.5,-.05,0)); } add(leaf); } for(let i=0;i<4;i++)add(psph(.2,0x8a5a2b,top+rand(-.35,.35),h-.35,z+rand(-.35,.35),6)); }
-THEMES.piraat={ key:'piraat', names:['Kapten-Konks','Papagoi-Paul','Rumm-Rein','Kompass-Kalev','Ankur-Anu','Purje-Priit','Aarde-Aare','Meremees-Mati','Krabi-Kusti','Merevaht-Villu','Tormi-Toivo','Laine-Liina','Kuldhammas-Kalle','Piraat-Pille','Hai-Heino','Ahter-Aare'], place:{ill:'saarele',in:'saarel',nom:TX('theme.piraat.place.nom')}, noBones:false, name:TX('theme.piraat.name'), tag:TX('theme.piraat.tag'), forceDay:true, tint:false,
+THEMES.piraat={ key:'piraat', names:TXL('theme.piraat.names'), place:{ill:TX('theme.piraat.place.ill'),in:TX('theme.piraat.place.in'),nom:TX('theme.piraat.place.nom')}, noBones:false, name:TX('theme.piraat.name'), tag:TX('theme.piraat.tag'), forceDay:true, tint:false,
   sky:{day:{top:0x1e7fd8,mid:0x7fd0f0,bot:0xffb070,fog:0xf0c8a0,sun:0xffd0a0,sunI:1.0,hemi:0xa8d8ff,ground:0x9a7a4a,hemiI:.5},night:{top:0x061430,mid:0x1a3a6a,bot:0x3a5a8a,fog:0x1a2a48,sun:0x9fb4ff,sunI:.4,hemi:0x2c4a7a,ground:0x2a1a10,hemiI:.35}},
   ground(add){ const p=new THREE.Mesh(new THREE.PlaneGeometry(ARENA*2+14,ARENA*2+14),tmat('sand')); p.rotation.x=-Math.PI/2; p.position.y=-.12; p.receiveShadow=true; add(p); },
   floor(add,x,z,ch){ const v=_h2(Math.round(x*5),Math.round(z*5)); if(ch==='G'&&GLTF.p_dock){ tileFloor(add,x,z,'sand'); add(gp('p_dock',x,z,0,1.0,-.05)); return; } if(ch==='G'||ch==='E'){ tileFloor(add,x,z,'planks'); if(ch==='G'){ add(pcyl(.16,.18,.9,0x5a3a2a,x-1.6,.4,z-1.6,6)); add(pcyl(.16,.18,.9,0x5a3a2a,x+1.6,.4,z+1.6,6)); } return; } tileFloor(add,x,z,'sand');
@@ -434,7 +434,7 @@ THEMES.piraat={ key:'piraat', names:['Kapten-Konks','Papagoi-Paul','Rumm-Rein','
     kuningas:{name:TX('theme.piraat.foes.kuningas.name'),build:()=>bossModel('b_kraken')||buildKraken(),height:5.6,radius:1.7}, rott:{name:TX('theme.piraat.foes.rott.name'),build:buildCrab,height:.9,radius:.45}, pommar:{name:TX('theme.piraat.foes.pommar.name'),model:'skeleton_minion',tint:0xff3a10,hat:null}, kilp:{name:TX('theme.piraat.foes.kilp.name'),model:'skeleton_shieldman',shield:'lid',hat:()=>hatBandana(0x2a6ad8)} },
 };
 /* ================= VÕLURIKOOL – vana loss, kummitused ja võlurid ================= */
-THEMES.volur={ key:'volur', names:TXL('theme.volur.names'), place:{ill:'kooli',in:'koolis',nom:TX('theme.volur.place.nom')}, noBones:false, name:TX('theme.volur.name'), tag:TX('theme.volur.tag'), forceNight:true, tint:false,
+THEMES.volur={ key:'volur', names:TXL('theme.volur.names'), place:{ill:TX('theme.volur.place.ill'),in:TX('theme.volur.place.in'),nom:TX('theme.volur.place.nom')}, noBones:false, name:TX('theme.volur.name'), tag:TX('theme.volur.tag'), forceNight:true, tint:false,
   sky:{night:{top:0x07061a,mid:0x1a1440,bot:0x3a2a5a,fog:0x1a1630,sun:0xb8b0ff,sunI:.6,hemi:0x4a4080,ground:0x181420,hemiI:.55},day:{top:0x3a5aa8,mid:0x8fa8d8,bot:0xd8c0b0,fog:0xb8b0c8,sun:0xfff0d0,sunI:.8,hemi:0x9aa8d0,ground:0x3a3030,hemiI:.42}},
   ground(add){ const p=new THREE.Mesh(new THREE.PlaneGeometry(ARENA*2+40,ARENA*2+40),tmat('flagstone')); p.rotation.x=-Math.PI/2; p.position.y=-.12; p.receiveShadow=true; add(p); },
   floor(add,x,z,ch){ const v=_h2(Math.round(x*2.7),Math.round(z*2.7)); tileFloor(add,x,z,v<.5?'flagstone':'cobble');

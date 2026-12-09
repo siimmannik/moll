@@ -385,7 +385,7 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
         <div>{{ui.mangija_2_liigu_kaamera_keerab}}</div>
       </div>
       <button id="start">{{ui.alusta_mollu}}</button>
-      <div class="row2"><span class="mapname">{{ui.kaart_2}} <b id="mapNow">Krüpt</b></span><button class="btn2" id="openSettings">{{ui.seaded_kaardiehitaja}}</button></div>
+      <div class="row2"><span class="mapname">{{ui.kaart_2}} <b id="mapNow">Krüpt</b></span><button class="btn2" id="openSettings">{{ui.seaded_kaardiehitaja}}</button><button class="btn2" id="langBtn">{{lang.switch}}</button></div>
     </div>
     <div id="settings" style="display:none">
       <h2>{{ui.seaded_2}}</h2>
@@ -411,7 +411,7 @@ h1{margin:0;font:112px/.9 var(--display);color:var(--accent);letter-spacing:.06e
       <div id="tab-map" style="display:none">
         <div class="edtools">
           <span class="lbl2">{{ui.kaart}}</span><select id="mapSel"></select>
-          <span class="lbl2">{{ui.stiil}}</span><select id="mapTheme"><option value="krupt">Krüpt</option><option value="linn">Linn</option><option value="farm">Farm</option><option value="kosmos">Kosmos</option><option value="piraat">Piraadisaar</option><option value="volur">Võlurikool</option></select>
+          <span class="lbl2">{{ui.stiil}}</span><select id="mapTheme"><option value="krupt">{{style.krupt}}</option><option value="linn">{{style.linn}}</option><option value="farm">{{style.farm}}</option><option value="kosmos">{{style.kosmos}}</option><option value="piraat">{{style.piraat}}</option><option value="volur">{{style.volur}}</option></select>
           <input type="text" id="mapName" placeholder="{{ui.uue_kaardi_nimi}}" maxlength="24">
           <span class="lbl2">{{ui.laius}}</span><input type="number" id="mapW" min="8" max="24" value="16">
           <span class="lbl2">{{ui.korgus}}</span><input type="number" id="mapH" min="8" max="24" value="15">
@@ -1802,7 +1802,7 @@ function updateWaves(dt){
 
 /* ---------------- DUELL: nimed, iseloomud, repliigid ---------------- */
 function duelNames(){ const T=(typeof currentTheme==='function')&&currentTheme(); return (T&&T.names)||DUEL.names; }
-function duelPool(T,event){ let pool=T[event]; const th=(typeof currentTheme==='function')&&currentTheme(); if(pool&&th&&th.noBones){ const f=pool.filter(l=>!/kont|kond|luu|krüpt|pealuu|lihas/i.test(l)); if(f.length)pool=f; } return pool; }
+function duelPool(T,event){ let pool=T[event]; const th=(typeof currentTheme==='function')&&currentTheme(); if(pool&&th&&th.noBones){ const bones=new RegExp(TX('duel.bonewords'),'i'), f=pool.filter(l=>!bones.test(l)); if(f.length)pool=f; } return pool; }
 function placeWord(f){ const th=(typeof currentTheme==='function')&&currentTheme(); const pl=(th&&th.place)||{ill:TX('txt.krupti'),in:TX('txt.kruptis'),nom:TX('txt.krupt')}; return pl[f]; }
 const DUEL={
   names:TXL('duel.names'),
@@ -1883,7 +1883,7 @@ function vocal(e,kind){ const c=ac(); if(!c)return; const P=VOICE_PROFILE[voiceP
     default: { tone(b*1.0,b*1.25,t,.3,'sine',.8); tone(b*1.25,b*.9,t+.3,.45,'sine',.7); }
   }
 }
-function ttsSpeak(e,text){ const ss=window.speechSynthesis; ss.cancel(); const u=new SpeechSynthesisUtterance(text); const vs=ss.getVoices(); const v=vs.find(v=>/^et/i.test(v.lang))||vs.find(v=>/^fi/i.test(v.lang))||vs.find(v=>/^de/i.test(v.lang))||vs[0]; if(v)u.voice=v; u.lang=v?v.lang:'et-EE'; const P=VOICE_PROFILE[voicePersona(e)]||VOICE_PROFILE.uhke; u.pitch=clamp(P.base/220,.3,2); u.rate=P.rate*1.05; u.volume=SET.voiceVol; ss.speak(u); }
+function ttsSpeak(e,text){ const ss=window.speechSynthesis; ss.cancel(); const u=new SpeechSynthesisUtterance(text); const vs=ss.getVoices(); const v=(LANG==='et'?['et','fi','de']:[LANG]).map(l=>vs.find(v=>v.lang.toLowerCase().indexOf(l)===0)).find(v=>v)||vs[0]; if(v)u.voice=v; u.lang=v?v.lang:TX('locale'); const P=VOICE_PROFILE[voicePersona(e)]||VOICE_PROFILE.uhke; u.pitch=clamp(P.base/220,.3,2); u.rate=P.rate*1.05; u.volume=SET.voiceVol; ss.speak(u); }
 function speakTest(){ const fake=Math.random()<.4?{hero:HEROES[pick(['kalju','vilkur','sade','kild','vikat','kapi'])]}:{persona:pick(['uhke','arg','kohmakas','filosoof','sportlane','boss']),shortName:'Kondi-Toivo',label:TX('txt.kondi_toivo')}; fake.voxTest=true; speak(fake,TX('txt.ha'),fake.hero?pick(['attack','sup','hurt']):pick(['intro','attack','hurt','low','death'])); }
 function pickTrait(){ return pick(['uhke','arg','kohmakas','filosoof','sportlane']); }
 function fmt(s,e){ return s.replace(/\{n\}/g,(e.shortName||e.label||'')).replace(/\{ps\}/g,placeWord('in')).replace(/\{p\}/g,placeWord('ill')).replace(/\{P\}/g,placeWord('nom')); }
@@ -1909,7 +1909,7 @@ function startDuel(){ state.wave++; const n=state.wave; state.duelT=0; state.hel
   if(type==='kuningas'){ const T=currentTheme(); const bn=(T&&T.foes&&T.foes.kuningas)?T.foes.kuningas.name:TX('txt.luukuningas'); const e=spawnDuelist('kuningas',bn,'boss'); title=bn; }
   else if(twins){ const pair=pick(DUEL.twins); const t=pickTrait(); const a=spawnDuelist(pick(['roomaja','laskur']),pair[0],t); const b=spawnDuelist(pick(['roomaja','laskur']),pair[1],t); a.twin=b; b.twin=a; a.introEvent='twin'; b.introEvent='twin2'; title=pair[0]+' & '+pair[1]; }
   else { const name=pick(duelNames().filter(x=>x!==state.lastName)); state.lastName=name; const t=pickTrait(); spawnDuelist(type,name,t); title=name; state.lastTrait=t; }
-  const trait=type==='kuningas'?'kuningas':DUEL.traits[state.lastTrait||'uhke'].label; showVS(state.players.map(p=>p.hero.name).join(' & '),title,twins?'kaksikud':trait);
+  const trait=type==='kuningas'?'kuningas':DUEL.traits[state.lastTrait||'uhke'].label; showVS(state.players.map(p=>p.hero.name).join(' & '),title,twins?TX('duel.twins'):trait);
   $('#wave').textContent=TX('hud.duel_n',{n:n}); $('#sub').textContent=title;
   if(n>=3&&Math.random()<.4){ const [px,pz]=spawnPoint(); setTimeout(()=>{ if(state.mode==='play')ents.push(makePeeter(px,pz)); },2500); }
 }
@@ -2106,7 +2106,7 @@ function edPaint(cell,erase){ if(!cell||!cell.classList.contains('cell')||cell.c
   if(ch==='1'||ch==='2'){ ED.rows.forEach((row,rr)=>row.forEach((x,cc)=>{ if(x===ch)setCell(rr,cc,'.'); })); }
   setCell(r,c,ch); }
 function edValidate(){ const rows=ED.rows.map(r=>r.join('')); const txt=rows.join(''); const msgs=[]; if(!txt.includes('1'))msgs.push(TX('txt.mangija_1_algus_puudub_pannakse')); if(!txt.includes('E'))msgs.push(TX('txt.skeletiluuki_pole_pannakse_ise')); if(!txt.includes('.'))msgs.push(TX('txt.porandat_pole')); $('#edMsg').textContent=msgs.join(' '); return rows; }
-function edFillSelect(){ const sel=$('#mapSel'); const custom=loadMaps(); sel.innerHTML=''; [...Object.keys(PRESETS).map(n=>[n,'preset']),...Object.keys(custom).map(n=>[n,'custom'])].forEach(([n,t])=>{ const o=document.createElement('option'); o.value=n; o.textContent=(t==='preset'?'★ ':'')+n; sel.appendChild(o); }); sel.value=ED.name; if(sel.value!==ED.name)sel.value=Object.keys(PRESETS)[0]; }
+function edFillSelect(){ const sel=$('#mapSel'); const custom=loadMaps(); sel.innerHTML=''; [...Object.keys(PRESETS).map(n=>[n,'preset']),...Object.keys(custom).map(n=>[n,'custom'])].forEach(([n,t])=>{ const o=document.createElement('option'); o.value=n; o.textContent=t==='preset'?'★ '+TXD('map.',n):n; sel.appendChild(o); }); sel.value=ED.name; if(sel.value!==ED.name)sel.value=Object.keys(PRESETS)[0]; }
 function edLoad(name){ const custom=loadMaps(); const rows=custom[name]||PRESETS[name]; if(rows)edSetRows(rows,name); }
 function initSettingsUI(){
   const pal=$('#pal'); ['#','.','P','B','R','-','|','S','~','G','T','C','+','L','$','E','1','2'].map(k=>[k,TILES[k]]).forEach(([k,t])=>{ const b=document.createElement('button'); b.innerHTML=`<i style="background:${t.c}">${k==='.'?'':k}</i>${t.n}`; b.dataset.k=k; if(k===ED.brush)b.classList.add('on'); b.addEventListener('click',()=>{ ED.brush=k; pal.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k)); }); pal.appendChild(b); });
@@ -2117,8 +2117,8 @@ function initSettingsUI(){
   $('#mapSel').addEventListener('change',e=>edLoad(e.target.value));
   $('#mapNew').addEventListener('click',()=>{ const w=clamp(+$('#mapW').value||16,8,24),h=clamp(+$('#mapH').value||15,8,24); edSetRows(edBlank(w,h),$('#mapName').value.trim()||TX('txt.minu_kaart')); });
   $('#mapSave').addEventListener('click',()=>{ const name=($('#mapName').value.trim()||TX('txt.minu_kaart')).slice(0,24); if(PRESETS[name]){ $('#edMsg').textContent=TX('txt.see_nimi_on_kinni_valmiskaart'); return; } const m=loadMaps(); m[name]=edValidate(); saveMaps(m); ED.name=name; edFillSelect(); $('#edMsg').textContent=TX('ed.saved',{name:name}); });
-  $('#mapDel').addEventListener('click',()=>{ const m=loadMaps(); if(!m[ED.name]){ $('#edMsg').textContent=TX('txt.valmiskaarti_ei_saa_kustutada'); return; } delete m[ED.name]; saveMaps(m); if(activeMapName()===ED.name)setActiveMap('Krüpt'); edLoad('Krüpt'); edFillSelect(); $('#mapNow').textContent=activeMapName(); });
-  $('#mapPlay').addEventListener('click',()=>{ const rows=edValidate(); let name=($('#mapName').value.trim()||TX('txt.minu_kaart')).slice(0,24); if(PRESETS[name]&&rows.join('|')!==PRESETS[name].join('|')){ name=(name+TX('ed.mine_suffix')).slice(0,24); $('#mapName').value=name; } if(!PRESETS[name]){ const m=loadMaps(); m[name]=rows; saveMaps(m); ED.name=name; edFillSelect(); saveMapTheme(name,$('#mapTheme').value); } setActiveMap(name); $('#mapNow').textContent=name; if(window.fillArenaSeg)fillArenaSeg(); ensureArena(rows); state.nPlayers=state.nPlayers||1; startGame(); });
+  $('#mapDel').addEventListener('click',()=>{ const m=loadMaps(); if(!m[ED.name]){ $('#edMsg').textContent=TX('txt.valmiskaarti_ei_saa_kustutada'); return; } delete m[ED.name]; saveMaps(m); if(activeMapName()===ED.name)setActiveMap('Krüpt'); edLoad('Krüpt'); edFillSelect(); $('#mapNow').textContent=TXD('map.',activeMapName()); });
+  $('#mapPlay').addEventListener('click',()=>{ const rows=edValidate(); let name=($('#mapName').value.trim()||TX('txt.minu_kaart')).slice(0,24); if(PRESETS[name]&&rows.join('|')!==PRESETS[name].join('|')){ name=(name+TX('ed.mine_suffix')).slice(0,24); $('#mapName').value=name; } if(!PRESETS[name]){ const m=loadMaps(); m[name]=rows; saveMaps(m); ED.name=name; edFillSelect(); saveMapTheme(name,$('#mapTheme').value); } setActiveMap(name); $('#mapNow').textContent=TXD('map.',name); if(window.fillArenaSeg)fillArenaSeg(); ensureArena(rows); state.nPlayers=state.nPlayers||1; startGame(); });
   $('#mapExport').addEventListener('click',()=>{ const t=$('#mapText'); t.style.display=''; t.value=edValidate().join('\n'); t.select(); });
   $('#mapImport').addEventListener('click',()=>{ const t=$('#mapText'); if(t.style.display==='none'){ t.style.display=''; t.value=''; t.placeholder=TX('txt.kleebi_kaart_siia_read_p'); t.focus(); return; }
     const rows=t.value.split(/\r?\n/).map(r=>r.trim()).filter(r=>r.length); if(rows.length<3||rows.some(r=>r.length!==rows[0].length)){ $('#edMsg').textContent=TX('txt.read_peavad_olema_uhepikkused_vahema'); return; }
@@ -2142,9 +2142,9 @@ function initSettingsUI(){
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('#tab-set').style.display=b.dataset.tab==='set'?'':'none'; $('#tab-map').style.display=b.dataset.tab==='map'?'':'none'; }));
   $('#openSettings').addEventListener('click',()=>{ $('#front').style.display='none'; $('#settings').style.display=''; edLoad(activeMapName()); edFillSelect(); });
   $('#closeSettings').addEventListener('click',()=>{ $('#settings').style.display='none'; $('#front').style.display=''; });
-  $('#mapNow').textContent=activeMapName();
+  $('#mapNow').textContent=TXD('map.',activeMapName());
   // areeni valik avalehel
-  const AR=$('#arenaSeg'); function fillArena(){ AR.innerHTML=''; Object.keys(PRESETS).forEach(n=>{ const b=document.createElement('button'); b.textContent=n.toUpperCase(); b.dataset.n=n; b.classList.toggle('on',activeMapName()===n); b.addEventListener('click',()=>{ setActiveMap(n); AR.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); $('#mapNow').textContent=n; updateTag(); if(!startBtn.disabled)ensureArena(activeMapRows()); }); AR.appendChild(b); }); }
+  const AR=$('#arenaSeg'); function fillArena(){ AR.innerHTML=''; Object.keys(PRESETS).forEach(n=>{ const b=document.createElement('button'); b.textContent=TXD('map.',n).toUpperCase(); b.dataset.n=n; b.classList.toggle('on',activeMapName()===n); b.addEventListener('click',()=>{ setActiveMap(n); AR.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); $('#mapNow').textContent=TXD('map.',n); updateTag(); if(!startBtn.disabled)ensureArena(activeMapRows()); }); AR.appendChild(b); }); }
   function updateTag(){ const T=currentTheme(); $('.tag').textContent=T?T.tag:TX('txt.vangikoopa_areen_skeletid_tulevad_uk'); }
   fillArena(); updateTag(); window.fillArenaSeg=fillArena;
   $('#mapTheme').addEventListener('change',e=>{ if(!PRESETS[ED.name]){ saveMapTheme(ED.name,e.target.value); if(activeMapName()===ED.name){ ensureArena(activeMapRows()); updateTag(); } } });
