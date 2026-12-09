@@ -656,7 +656,10 @@ function i18nDom(root){ var todo=[], w=document.createTreeWalker(root,NodeFilter
   for(i=0;i<els.length;i++)at.forEach(function(a){ var x=els[i].getAttribute(a); if(x&&x.indexOf('{{')>=0)els[i].setAttribute(a,TXH(x)); }); }
 try{ i18nDom(document.body); document.title=TX('brand.name'); document.documentElement.lang=LANG;
   (function(){ var m=document.querySelector('meta[name="apple-mobile-web-app-title"]'), b=document.getElementById('langBtn'); if(m)m.content=TX('brand.name');
-    if(b)b.addEventListener('click',function(){ try{ localStorage.setItem('moll_lang',LANG==='et'?'en':'et'); }catch(e){} location.replace(location.pathname); }); })();
+    /* Veebis on inglise leht kaustas en/ (seal on window.MOLL_LANG='en'), eesti leht selle kohal: keelenupp salvestab valiku ja viib õigele lehele.
+       Ühefailises mängus (moll.html) kausta en/ pole, seal laetakse sama leht uuesti. */
+    if(b)b.addEventListener('click',function(){ var to=LANG==='et'?'en':'et', sub=!!window.MOLL_LANG, web=!!window.MODEL_BASE&&location.protocol!=='file:'; try{ localStorage.setItem('moll_lang',to); }catch(e){}
+      location.replace(new URL(to==='en'&&!sub&&web?'en/':to==='et'&&sub?'../':'./',location.origin+location.pathname).href); }); })();
 }finally{ document.documentElement.classList.add('i18n'); }
 </script><script>/* three.min.js */
 /**

@@ -29,7 +29,12 @@ Kõik mängijale nähtavad tekstid on failis `src/i18n/et.json` (võti → tekst
 - nimed, mille võti selgub töö käigus (kaardid): `TXD('map.',nimi)`; kaardi nimi ise (`Krüpt`, `Linn` …) on koodis tunnus ja seda ei tõlgita
 - uus keel = uus fail `src/i18n/<keel>.json` samade võtmetega
 
-Keeled: eesti (`et.json`, mängu nimi MÖLL) ja inglise (`en.json`, mängu nimi RUMBLE). Keel on lehe avamisel paigas: aadressi `?lang=en` või `?lang=et` (jääb brauserisse meelde), muidu viimati valitud keel, muidu eesti. Menüü all on keelenupp, mis salvestab valiku ja laeb lehe uuesti.
+Keeled: eesti (`et.json`, mängu nimi MÖLL) ja inglise (`en.json`, mängu nimi RUMBLE).
+
+- Eesti leht on juurkaustas, inglise leht kaustas `en/` (moll.cofoundergame.com/en/). `en/index.html` teeb ehitus ise: sama leht, kus on `window.MOLL_LANG="en"`, oma manifest ja ikoonid (`build/static/en/`); mudelid ja hääled on ühised.
+- Keel on lehe avamisel paigas: aadressi `?lang=en` või `?lang=et` (jääb brauserisse meelde), siis lehe enda keel, siis viimati valitud keel, muidu eesti.
+- Menüü all on keelenupp, mis salvestab valiku ja viib teise keele lehele.
+- `node tools/langtest.js` (vajab Playwrighti) avab mõlemad lehed, mängib kummaski keeles neli režiimi läbi ja kontrollib nime, keelenuppu ning seda, et inglise lehele ei jääks eestikeelset teksti.
 
 Ehitus (`tools/rebuild.sh`) käivitab `node tools/check_i18n.js` ja katkeb, kui võti on puudu, kui keeltes on eri võtmed või kohatäited, või kui koodis on nähtav tekst väljaspool tabelit. Nimed, mida mängija ei näe (animatsioonid, klahvid, salvestuste võtmed), on erandite failis `tools/i18n_allow.json`.
 

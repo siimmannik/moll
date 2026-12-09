@@ -48,6 +48,14 @@ const vlistInject = Object.keys(vdata).length ? 'window.VOICE_LIST=' + JSON.stri
 const fileTags = Object.keys(data).map(k => `<script async src="models/${k}.js" data-model="${k}"></script>`).concat(Object.keys(vdata).map(k => `<script async src="vocals/${k}.js" data-voice="${k}"></script>`)).join('\n');
 if (!src.includes('<!--__FILES__-->')) throw new Error('src/index.html: placeholder <!--__FILES__--> puudub');
 const outDist = src.replace('/*__MODELS__*/', listInject).replace('/*__VOICES__*/', vlistInject).replace('<!--__VENDOR__-->', vendor).replace('<!--__FILES__-->', fileTags);
-{ const st = path.join(here, 'static'); if (fs.existsSync(st)) for (const f of fs.readdirSync(st)) fs.copyFileSync(path.join(st, f), path.join(dist, f)); }
-fs.writeFileSync(path.join(dist, 'index.html'), (/^<!DOCTYPE/i.test(outDist) ? '' : '<!DOCTYPE html>\n') + outDist);
+{ const st = path.join(here, 'static'); if (fs.existsSync(st)) fs.cpSync(st, dist, { recursive: true }); }
+const distHtml = (/^<!DOCTYPE/i.test(outDist) ? '' : '<!DOCTYPE html>\n') + outDist;
+fs.writeFileSync(path.join(dist, 'index.html'), distHtml);
+// en/index.html: sama leht inglise keeles (RUMBLE). Failid (mudelid, hääled) tulevad ülemisest kaustast, manifest ja ikoonid kaustast en/.
+{ const sub = (h, a, b) => { if (h.split(a).length !== 2) throw new Error('en/index.html: ei leia kohta ' + a); return h.replace(a, b); };
+  let en = sub(distHtml, '<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="../">\n<script>window.MOLL_LANG="en";</script>');
+  en = sub(en, '<meta name="apple-mobile-web-app-title" content="MÖLL">', '<meta name="apple-mobile-web-app-title" content="RUMBLE">');
+  en = sub(en, 'href="manifest.webmanifest"', 'href="en/manifest.webmanifest"'); en = sub(en, 'href="apple-touch-icon.png"', 'href="en/apple-touch-icon.png"');
+  en = sub(en, '<title>MÖLL</title>', '<title>RUMBLE</title>');
+  fs.mkdirSync(path.join(dist, 'en'), { recursive: true }); fs.writeFileSync(path.join(dist, 'en', 'index.html'), en); }
 console.log(`dist/index.html: ${(outDist.length/1e6).toFixed(2)} MB + ${Object.keys(data).length} mudelit (models/*.js) + ${Object.keys(vdata).length} vokaali (vocals/*.js + .mp3) eraldi failidena`);
