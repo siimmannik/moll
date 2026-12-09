@@ -42,8 +42,8 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
 #tbPhoto{right:calc(258px + env(safe-area-inset-right));bottom:96px}
 `; document.head.appendChild(css);
   const el=(id,html='')=>{ const d=document.createElement('div'); d.id=id; d.innerHTML=html; document.body.appendChild(d); return d; };
-  const splatBox=el('v61Splat'), bars=el('v61Bars'), rec=el('v61Rec','<i></i>KORDUS'), stamp=el('v61Stamp','SUPER!'), flashEl=el('v61Flash'), lines=el('v61Lines'), spdEl=el('v61Spd','AEGLUUP'), skipEl=el('v61Skip',matchMedia('(pointer:coarse)').matches?'puuduta – jäta vahele':'tühik – jäta vahele');
-  const photoUI=el('v61Photo','<div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="c c4"></div><div class="t">PILDIREŽIIM</div><div class="b"><button id="v61Shot">📸 PILDISTA</button><button class="n" id="v61Back">TAGASI</button></div>');
+  const splatBox=el('v61Splat'), bars=el('v61Bars'), rec=el('v61Rec',TXH('<i></i>{{replay.label}}')), stamp=el('v61Stamp',TX('txt.super')), flashEl=el('v61Flash'), lines=el('v61Lines'), spdEl=el('v61Spd',TX('txt.aegluup')), skipEl=el('v61Skip',matchMedia('(pointer:coarse)').matches?TX('txt.puuduta_jata_vahele'):TX('txt.tuhik_jata_vahele'));
+  const photoUI=el('v61Photo',TXH('<div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="c c4"></div><div class="t">{{photo.title}}</div><div class="b"><button id="v61Shot">{{photo.shoot}}</button><button class="n" id="v61Back">{{photo.back}}</button></div>'));
   function flash(){ flashEl.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>flashEl.classList.remove('on'))); }
 
   /* ---------- helid ---------- */
@@ -56,8 +56,8 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
   /* ================= LUUKERED LAGUNEVAD ================= */
   const BONES=['hips','upperleg.l','upperleg.r','upperarm.l','upperarm.r','head'];
   const DELAY={hips:.15,head:.6,'upperarm.l':.38,'upperarm.r':.42,'upperleg.l':0,'upperleg.r':.05};
-  const SAY_APART=['Oot-oot, mu jalg!','Kus mu pea on?!','Ära vaata!','Keegi nägi mu kätt?','Aaa, mu kondid!','See ei loe!','Kõik on korras, kõik on korras…','Mu pea veereb ära!'];
-  const SAY_WRONG=['Hmm… midagi on valesti.','Miks ma tagurpidi näen?','Kas mu käed olid enne teistpidi?','Ei-ei, see on uus stiil.','Nii on mugavam.'];
+  const SAY_APART=TXL('say_apart');
+  const SAY_WRONG=TXL('say_wrong');
   function genParts(e){ let r=e.mesh; while(r.children.length===1&&r.children[0].children.length)r=r.children[0]; const L=r.children.filter(o=>(o.isMesh||o.isGroup||o.type==='Object3D')&&o.visible!==false&&!o.isSprite&&!o.isLight); return L.length>=3?L:null; }
   function canApart(e){ if(!(e&&e.team==='e'&&e.mesh&&e.type!=='kuningas'&&!e.peaceful))return false; return e.mesh.userData.model?!!(bn(e.mesh,'hips')&&bn(e.mesh,'head')):!!genParts(e); }
   function setWorld(b,wp,wq){ const par=b.parent; par.updateWorldMatrix(true,false); _m.copy(par.matrixWorld).invert(); b.position.copy(wp).applyMatrix4(_m); par.getWorldQuaternion(_q2); b.quaternion.copy(_q2.invert().multiply(wq)); b.updateMatrixWorld(true); }
@@ -69,7 +69,7 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
     else { const L=genParts(e); if(!L)return false; let top=null,ty=-1e9; L.forEach(o=>{ const y=o.getWorldPosition(_v).y; if(y>ty){ ty=y; top=o; } }); L.forEach((o,i)=>mk(o,'g'+i,false,o===top,(o===top?.55:0)+i*.06)); }
     e.mesh.traverse(o=>{ if(o.isMesh)o.frustumCulled=false; });
     e.apart={t:0,P,gen,dead:!!dead,wrong:dead?null:(Math.random()<.4?(Math.random()<.6?'back':'arms'):null)}; e.wrong=null; e.apartAt=state.time; e.anim.moving=false; e.windup=null; e.charge=null; e.dance=0; e.pied=0; if(typeof markHide==='function')markHide(e);
-    sfx('smash'); setTimeout(()=>sfx('hit'),120); burst(V3(e.pos.x,.6,e.pos.z),6,0xe8e2d0,.12,5); floatText(e.pos,pick(['KLÕKS!','KONDID LAIALI!','PRÕKS!','KLÕBIN!']),'big');
+    sfx('smash'); setTimeout(()=>sfx('hit'),120); burst(V3(e.pos.x,.6,e.pos.z),6,0xe8e2d0,.12,5); floatText(e.pos,pick(TXL('lines.kloks')),'big');
     if(!dead&&Math.random()<.85)setTimeout(()=>{ if(e.alive&&e.apart)say(e,pick(SAY_APART)); },450+Math.random()*450);
     return true; }
   function stepApart(e,dt){ const A=e.apart; if(!A)return; A.t+=dt; const crawl=A.dead?99:1.6;
@@ -108,8 +108,8 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
       for(let k=0;k<5;k++){ const d=new THREE.Mesh(new THREE.SphereGeometry(.1*sc,8,6),mt); const an=k*1.25; d.position.set(Math.sin(an)*.38*sc,(.05-k*.03)*sc,Math.cos(an)*.38*sc); d.scale.y=1.8; g.add(d); }
       const ch=new THREE.Mesh(new THREE.SphereGeometry(.08*sc,10,8),new THREE.MeshStandardMaterial({color:0xd81a2a,roughness:.3})); ch.position.y=.68*sc; g.add(ch); if(h===e.mesh)g.position.y=(e.height||2.4)*.82*sc; h.add(g); e.cream=g; }
     else if(e.cream){ e.cream.parent&&e.cream.parent.remove(e.cream); e.cream=null; } }
-  function hitPie(t,pi){ splatSnd(); puff(pi.pos,{color:0xfffaf0,size:1.2,n:8,speed:2.2,life:.6,y:pi.pos.y}); floatText(t.pos,pick(['PLÄRTS!','NÄKKU!','MÕMM!','KOOR!']),'big');
-    if(t.team==='e'){ if(t.selfie)selfieEnd(t,true); damage(t,120,pi.owner); if(!t.alive)return; t.pied=4.5; t.dance=0; t.windup=null; t.charge=null; if(typeof markHide==='function')markHide(t); cream(t,true); if(Math.random()<.6)setTimeout(()=>{ if(t.alive)say(t,pick(['Ma ei näe midagi!','Mmmh… kirss?','Kes kustutas tule?','Appi, koor!'])); },300); }
+  function hitPie(t,pi){ splatSnd(); puff(pi.pos,{color:0xfffaf0,size:1.2,n:8,speed:2.2,life:.6,y:pi.pos.y}); floatText(t.pos,pick(TXL('lines.plarts')),'big');
+    if(t.team==='e'){ if(t.selfie)selfieEnd(t,true); damage(t,120,pi.owner); if(!t.alive)return; t.pied=4.5; t.dance=0; t.windup=null; t.charge=null; if(typeof markHide==='function')markHide(t); cream(t,true); if(Math.random()<.6)setTimeout(()=>{ if(t.alive)say(t,pick(TXL('lines.ma_ei_nae_midagi'))); },300); }
     else { if(t.invuln>0)return; damage(t,SET.diff<.5?20:90,pi.owner); splatAdd(t); } }
   function updatePies(dt){ for(let i=pies.length-1;i>=0;i--){ const pi=pies[i]; pi.t+=dt; pi.v.y-=14*dt; pi.pos.addScaledVector(pi.v,dt); pi.m.position.copy(pi.pos); pi.m.rotateOnWorldAxis(pi.spin,dt*9); let hit=null;
       for(const e of ents){ if(!e.alive||e.team===pi.team||e.peaceful)continue; if(Math.hypot(e.pos.x-pi.pos.x,e.pos.z-pi.pos.z)<e.radius+.45&&pi.pos.y<(e.height||2.5)+.4&&pi.pos.y>-.2){ hit=e; break; } }
@@ -117,7 +117,7 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
       if(pi.pos.y<.1||blocked(pi.pos.x,pi.pos.z,.15)||pi.t>4){ splatSnd(); puff(V3(pi.pos.x,Math.max(.1,pi.pos.y),pi.pos.z),{color:0xfffaf0,size:1,n:6,speed:1.6,life:.5,y:Math.max(.2,pi.pos.y)}); scene.remove(pi.m); pies.splice(i,1); } } }
   function pieWander(e,dt){ e.pied-=dt; e.cd=Math.max(e.cd,.4); e.stun-=dt; e.invuln-=dt; if(!e.pw||Math.random()<dt*.7){ const a=Math.random()*6.28; e.pw=V3(Math.sin(a),0,Math.cos(a)); }
     const sp=e.bot.speed*.55, px=e.pos.x, pz=e.pos.z; e.pos.addScaledVector(e.pw,sp*dt); e.pos.addScaledVector(e.kb,dt); e.kb.multiplyScalar(Math.max(0,1-8*dt)); resolve(e.pos,e.radius);
-    if(Math.hypot(e.pos.x-px,e.pos.z-pz)<sp*dt*.3&&state.time-(e.bonkT||-9)>.7){ e.bonkT=state.time; floatText(e.pos,'BONK!',''); sfx('hit'); const a=Math.random()*6.28; e.pw.set(Math.sin(a),0,Math.cos(a)); }
+    if(Math.hypot(e.pos.x-px,e.pos.z-pz)<sp*dt*.3&&state.time-(e.bonkT||-9)>.7){ e.bonkT=state.time; floatText(e.pos,TX('float.bonk'),''); sfx('hit'); const a=Math.random()*6.28; e.pw.set(Math.sin(a),0,Math.cos(a)); }
     e.facing=Math.atan2(e.pw.x,e.pw.z)+Math.sin(state.time*9)*.4; e.anim.moving=true; if(e.pied<=0){ cream(e,false); e.pw=null; } }
 
   /* --- koor ekraanil --- */
@@ -137,20 +137,20 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
   function splatClear(){ splatBox.innerHTML=''; for(const p of state.players)p.splats=[]; }
 
   /* ================= KUMMIKANA JA PIRUKAS (korjatavad) ================= */
-  ITEMS.chicken={name:'KUMMIKANA!',color:0xffe25a,model:'i_kummikana',scale:1.6,on(p){ giveWeapon(p,'chicken'); }};
-  ITEMS.pie={name:'PIRUKAD ×3',color:0xfff1d0,model:'i_pirukas',scale:1.6,on(p){ giveWeapon(p,'pie'); }};
+  ITEMS.chicken={name:TX('chicken.name'),color:0xffe25a,model:'i_kummikana',scale:1.6,on(p){ giveWeapon(p,'chicken'); }};
+  ITEMS.pie={name:TX('pie.name'),color:0xfff1d0,model:'i_pirukas',scale:1.6,on(p){ giveWeapon(p,'pie'); }};
   DROP_W.chicken=3; DROP_W.pie=3;
   const _swl=spawnWaveLoot; spawnWaveLoot=function(){ _swl(); if(Math.random()<.45)spawnPickup(Math.random()<.5?'chicken':'pie',randomFloorSpot()); };
   function heldMesh(kind){ const src=GLTF[kind==='chicken'?'i_kummikana':'i_pirukas']; if(src){ const m=src.scene.clone(); m.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); return m; } return kind==='pie'?pieMesh():new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshStandardMaterial({color:0xffe25a})); }
   function giveWeapon(p,kind){ dropWeapon(p); p.weapon=kind==='chicken'?{kind,t:16}:{kind,n:3,t:30}; const u=p.mesh.userData; const slot=bn(p.mesh,'handslot.l')||bn(p.mesh,'hand.l'); const m=heldMesh(kind);
     if(slot){ const s=1/((u.M&&u.M.scale)||1); m.scale.setScalar((kind==='chicken'?1.3:1.4)*s); if(kind==='chicken')m.rotation.set(Math.PI,0,0); slot.add(m); } else { m.scale.setScalar(kind==='chicken'?1.3:1.4); m.position.set(-.7,(p.height||2.6)*.5,.3); p.mesh.add(m); }
-    p.weapon.m=m; showMsg('',kind==='chicken'?'KUMMIKANA! löö vastaseid':'PIRUKAD! viska näkku',1.4); if(kind==='chicken')squeak(); }
+    p.weapon.m=m; showMsg('',kind==='chicken'?TX('txt.kummikana_loo_vastaseid'):TX('txt.pirukad_viska_nakku'),1.4); if(kind==='chicken')squeak(); }
   function dropWeapon(p){ if(p.weapon&&p.weapon.m&&p.weapon.m.parent)p.weapon.m.parent.remove(p.weapon.m); p.weapon=null; }
   function weaponAttack(p,a){ const W=p.weapon; if(!W)return; const d=(a&&a.isVector3?a.clone():fwd(p)); d.y=0; if(d.lengthSq()<.001)d.copy(fwd(p)); d.normalize(); p.facing=Math.atan2(d.x,d.z); p.anim.swing=.3;
     if(W.kind==='chicken'){ squeak(); arcFx(p.pos,d,3.6,0xffe25a); let n=0;
       for(const e of foes(p.team)){ if(e.peaceful)continue; const dx=e.pos.x-p.pos.x, dz=e.pos.z-p.pos.z, dd=Math.hypot(dx,dz); if(dd>3.6+e.radius)continue; if(dd>.5&&(dx*d.x+dz*d.z)/dd<.25)continue;
         p._chicken=true; damage(e,e.type==='kuningas'?260:380,p); p._chicken=false; n++; const k=e.type==='kuningas'?4:16; e.kb.set(d.x*k,0,d.z*k); e.stun=Math.max(e.stun||0,.6);
-        floatText(e.pos,pick(['PIIKS!','KUÄÄÄK!','KÄGA-KÄGA!','PIIIKS!']),'big'); burst(V3(e.pos.x,1,e.pos.z),5,0xffe25a,.1,6); }
+        floatText(e.pos,pick(TXL('lines.piiks')),'big'); burst(V3(e.pos.x,1,e.pos.z),5,0xffe25a,.1,6); }
       if(n)shake(.12); }
     else { throwPie(p,d,'p'); W.n--; if(W.n<=0)setTimeout(()=>{ if(p.weapon===W)dropWeapon(p); },150); } }
   function weaponHero(H,W){ const h=Object.create(H); h.attack=Object.assign({},H.attack,{cd:W.kind==='chicken'?.42:.5,range:W.kind==='chicken'?3.6:12}); h.doAttack=weaponAttack; return h; }
@@ -159,18 +159,18 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
   let D=null;
   function danceStart(p){ if(state.mode!=='play'||D)return; const ds=foes(p.team).filter(e=>!e.peaceful&&e.type!=='kuningas'&&!e.apart&&!e.selfie&&Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z)<13); if(!ds.length)return;
     for(const e of ds){ e.dance=40; e.think=0; e.pied=0; cream(e,false); }
-    const light=new THREE.PointLight(0xff4fd0,2.2,16); scene.add(light); D={p,ds,t:0,next:2.4,light,beat:0,n0:ds.length}; showMsg('','TANTSULAHING!',1.2); }
+    const light=new THREE.PointLight(0xff4fd0,2.2,16); scene.add(light); D={p,ds,t:0,next:2.4,light,beat:0,n0:ds.length}; showMsg('',TX('msg.tantsulahing'),1.2); }
   function danceTick(p,dt){ if(!D||D.p!==p)return; D.t+=dt; const live=D.ds.filter(e=>e.alive&&e.dance>0); D.ds=live;
     if(live.length&&D.t<15)p.dancing=Math.max(p.dancing,.6);
     const a=D.t*2.2; D.light.position.set(p.pos.x+Math.cos(a)*4,4,p.pos.z+Math.sin(a)*4); D.light.color.setHSL((D.t*.35)%1,1,.55);
     D.beat-=dt; if(D.beat<=0){ D.beat=.46; sfx(Math.floor(D.t/.46)%2?'hit':'coin'); ringFx(p.pos,3.2,new THREE.Color().setHSL((D.t*.35)%1,1,.6).getHex()); }
     for(const e of live){ if(!e.mesh.userData.model){ e.mesh.rotation.z=Math.sin(D.t*10+e.pos.x)*.25; } }
-    D.next-=dt; if(D.next<=0&&live.length){ D.next=rand(1.1,1.7); const e=pick(live); e.dance=0; if(!e.mesh.userData.model)e.mesh.rotation.z=0; if(Math.random()<.7)say(e,pick(['Ei jaksa enam!','Mu põlved!','Sa võitsid…','Ma pean istuma.','Liiga hea!','Kondid valutavad!']));
+    D.next-=dt; if(D.next<=0&&live.length){ D.next=rand(1.1,1.7); const e=pick(live); e.dance=0; if(!e.mesh.userData.model)e.mesh.rotation.z=0; if(Math.random()<.7)say(e,pick(TXL('lines.ei_jaksa_enam')));
       if(!apart(e,dirFrom(p,e))){ e.stun=Math.max(e.stun||0,1.2); if(e.mesh.userData.model)animOnce(e,'hit',.5); }
       spawnPickup('coin',e.pos.clone()); state.score+=50; floatText(e.pos,'+50','');
-      if(live.length===1){ showMsg('TANTSUKUNINGAS!','kõik väsisid ära',1.8); sfx('super'); state.score+=100; p.dancing=Math.min(p.dancing,.8); } } }
+      if(live.length===1){ showMsg(TX('msg.tantsukuningas'),TX('msg.koik_vasisid_ara'),1.8); sfx('super'); state.score+=100; p.dancing=Math.min(p.dancing,.8); } } }
   function danceStop(p){ if(!D||D.p!==p)return; for(const e of D.ds){ if(e.alive&&e.dance>0){ e.dance=Math.min(e.dance,.25); if(!e.mesh.userData.model)e.mesh.rotation.z=0; } }
-    if(D.ds.length&&Math.random()<.5)say(pick(D.ds),pick(['Hei, miks sa lõpetasid?','Ma alles hakkasin!','Igav.']));
+    if(D.ds.length&&Math.random()<.5)say(pick(D.ds),pick(TXL('lines.hei_miks_sa_lopetasid')));
     scene.remove(D.light); D=null; }
 
   /* ================= SELFIE-LUUKERE ================= */
@@ -180,7 +180,7 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
     const c=foes('p').filter(e=>e.type!=='kuningas'&&e.type!=='rott'&&e.type!=='pommar'&&!e.peaceful&&!e.apart&&!(e.pied>0)&&!(e.dance>0)&&!e.selfie&&!e.windup).map(e=>{ const dx=e.pos.x-p.pos.x,dz=e.pos.z-p.pos.z,d=Math.hypot(dx,dz); const f=aimFwd(p); return {e,d,dot:(dx*f.x+dz*f.z)/(d||1)}; }).filter(o=>o.d>4.5&&o.d<12&&o.dot>.55).sort((a,b)=>a.d-b.d);
     if(!c.length){ selfieCool=4; return; } const e=c[0].e; selfieCool=rand(28,45);
     const ph=phoneMesh(); const stick=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,6),new THREE.MeshStandardMaterial({color:0x222222,roughness:.5})); scene.add(ph); scene.add(stick);
-    e.selfie={t:0,p,ph,stick,step:0}; e.anim.moving=false; if(e.mesh.userData.model)animLoop(e,'dance',.8); say(e,pick(['Selfie!','Oota, teeme pilti!','Naerata!','Hetk, see läheb Instasse!','Ühispilt!'])); }
+    e.selfie={t:0,p,ph,stick,step:0}; e.anim.moving=false; if(e.mesh.userData.model)animLoop(e,'dance',.8); say(e,pick(TXL('lines.selfie'))); }
   function selfiePos(e){ const S=e.selfie, h=e.height||2.4; const f=V3(Math.sin(e.facing),0,Math.cos(e.facing)); const ph=V3(e.pos.x+f.x*2.7,h*1.25,e.pos.z+f.z*2.7); const sh=V3(e.pos.x+f.x*.3,h*.62,e.pos.z+f.z*.3); return {ph,sh,f}; }
   function selfieStep(e,dt){ const S=e.selfie, p=S.p; S.t+=dt; e.cd=Math.max(e.cd,.5); e.stun-=dt; e.invuln-=dt; e.anim.moving=false;
     if(p&&p.alive)e.facing=Math.atan2(e.pos.x-p.pos.x,e.pos.z-p.pos.z); const {ph,sh}=selfiePos(e);
@@ -190,16 +190,16 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
     if(S.t>3.4)selfieEnd(e,false); }
   function selfieShot(e){ const S=e.selfie, p=S.p; flash(); sfx('laser'); const L=new THREE.PointLight(0xffffff,6,10); L.position.copy(S.ph.position); scene.add(L); setTimeout(()=>scene.remove(L),140);
     let url=null; try{ url=snapFrom(S.ph.position,V3(e.pos.x,(e.height||2.4)*.85,e.pos.z).lerp(V3(p.pos.x,(p.height||2.6)*.6,p.pos.z),.28),[S.ph,S.stick]); }catch(err){ console.warn('selfie',err); }
-    if(url)polaroid(url,pick(['#luukere #möll','#mina ja mu sõber','#kondid #selfie','#parim päev','#ilma filtrita'])); }
+    if(url)polaroid(url,pick(TXL('lines.luukere_moll'))); }
   function selfieEnd(e,ruined){ const S=e.selfie; if(!S)return; scene.remove(S.ph); scene.remove(S.stick); e.selfie=null; if(e.mesh.userData.model&&e.alive){ e.mesh.userData.oneShot=null; animLoop(e,'idle'); }
-    if(ruined&&S.step<4&&e.alive)say(e,pick(['Mu pilt!','Ei-ei, ma pilgutasin!','Rikkusid ära!'])); else if(!ruined&&Math.random()<.5&&e.alive)setTimeout(()=>{ if(e.alive)say(e,pick(['Jess! Sa jäid hästi välja.','Hmm, mu parem pool on teine.','Saadan emale.'])); },200); }
+    if(ruined&&S.step<4&&e.alive)say(e,pick(TXL('lines.mu_pilt'))); else if(!ruined&&Math.random()<.5&&e.alive)setTimeout(()=>{ if(e.alive)say(e,pick(TXL('lines.jess_sa_jaid_hasti_valja'))); },200); }
   function snapFrom(pos,look,hide){ const w=480,h=360; const cam=new THREE.PerspectiveCamera(55,w/h,.1,200); cam.position.copy(pos); cam.lookAt(look);
     const hidden=[]; const hideIt=o=>{ if(o&&o.visible){ o.visible=false; hidden.push(o); } }; (hide||[]).forEach(hideIt); ents.forEach(o=>{ if(o.bar)hideIt(o.bar.sp); if(o.mark)hideIt(o.mark); if(o.vm)hideIt(o.vm); if(o.bubble)hideIt(o.bubble.sp); }); texts.forEach(t=>hideIt(t.sp));
     const rt=new THREE.WebGLRenderTarget(w,h); rt.texture.encoding=THREE.sRGBEncoding; const tm=renderer.toneMapping; renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.setRenderTarget(rt); renderer.setScissorTest(false); renderer.setViewport(0,0,w,h); renderer.clear(); renderer.render(scene,cam);
     const px=new Uint8Array(w*h*4); renderer.readRenderTargetPixels(rt,0,0,w,h,px); renderer.setRenderTarget(null); renderer.toneMapping=tm; rt.dispose(); hidden.forEach(o=>o.visible=true);
     const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const g=cv.getContext('2d'); const img=g.createImageData(w,h); for(let y=0;y<h;y++)img.data.set(px.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4); g.putImageData(img,0,0); return cv.toDataURL('image/jpeg',.88); }
-  function polaroid(url,cap){ const d=document.createElement('div'); d.className='v61Pol'; d.innerHTML='<img alt=""><b></b>'; d.querySelector('img').src=url; d.querySelector('b').textContent=cap; d.title='Klõpsa, et salvestada';
+  function polaroid(url,cap){ const d=document.createElement('div'); d.className='v61Pol'; d.innerHTML='<img alt=""><b></b>'; d.querySelector('img').src=url; d.querySelector('b').textContent=cap; d.title=TX('txt.klopsa_et_salvestada');
     d.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); download(url,'moll-selfie'); }); document.body.appendChild(d); requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
     setTimeout(()=>{ d.classList.remove('on'); setTimeout(()=>d.remove(),600); },3600); }
   let DL=null; try{ if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{ DL=d; }).catch(()=>{}); }catch(_){}
@@ -246,7 +246,7 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
     let sp=speedAt(R.gt-R.tK); if(R.stop>0){ R.stop-=dt; sp=0; } const g=dt*sp; R.gt=Math.min(R.tEnd,R.gt+g); showAt(R.gt);
     if(!R.hit&&R.gt>=R.tK){ R.hit=true; R.stop=.14; impact(); }
     fxStep(g,dt); const tau=R.gt-R.tK; lines.classList.toggle('on',R.hit&&tau<.3); spdEl.style.display=sp<.8?'block':'none';
-    if(!R.stamped&&tau>.5){ R.stamped=true; stamp.textContent=pick(['SUPER!','VÕIT!','MÖLL!','VÄGEV!']); stamp.classList.add('on'); applause(); sfx('super'); }
+    if(!R.stamped&&tau>.5){ R.stamped=true; stamp.textContent=pick(TXL('lines.super')); stamp.classList.add('on'); applause(); sfx('super'); }
     if(R.gt>=R.tEnd){ R.endT+=dt; if(R.endT>.8)unfreeze(); } }
   /* kaamera: lai plaan → lähivõte madalalt → tiir ümber lendavate tükkide → tagasi kaugele */
   function camPlan(){ const tg=R.tg, F=R.frames[Math.min(R.frames.length-1,R.K)], p0=state.players[0], f=p0&&F.map&&F.map.get(p0.mesh); let pp=f?V3(f.d[0],0,f.d[2]):R.pp;
@@ -302,8 +302,8 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
   function photoExit(){ if(!PH.on)return; PH.on=false; photoUI.classList.remove('on'); document.body.classList.remove('v61photo'); for(const e of ents){ if(e.alive&&e.mesh.userData.model){ e.mesh.userData.oneShot=null; e.mesh.userData.cur&&0; } } }
   function photoShot(){ const was=photoUI.classList.contains('on'); photoUI.classList.remove('on'); renderViews(); let url; try{ url=renderer.domElement.toDataURL('image/jpeg',.92); }catch(_){ url=null; } if(was)photoUI.classList.add('on'); if(!url)return;
     const im=new Image(); im.onload=()=>{ const pad=Math.round(im.width*.025), bot=Math.round(im.width*.07); const c=document.createElement('canvas'); c.width=im.width+pad*2; c.height=im.height+pad+bot; const g=c.getContext('2d'); g.fillStyle='#fffdf6'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,pad,pad);
-      g.fillStyle='#232032'; g.font=`${Math.round(bot*.55)}px Bangers, Impact, sans-serif`; g.textBaseline='middle'; g.fillText('MÖLL',pad,im.height+pad+bot/2); g.font=`${Math.round(bot*.32)}px Rubik, sans-serif`; g.textAlign='right'; const t=new Date(); g.fillText(t.toLocaleDateString('et-EE')+'  ·  laine '+(state.wave||1),c.width-pad,im.height+pad+bot/2);
-      const out=c.toDataURL('image/jpeg',.9); download(out,'moll'); polaroid(out,'salvestatud!'); }; im.src=url; flash(); sfx('laser'); }
+      g.fillStyle='#232032'; g.font=`${Math.round(bot*.55)}px Bangers, Impact, sans-serif`; g.textBaseline='middle'; g.fillText(TX('brand.name'),pad,im.height+pad+bot/2); g.font=`${Math.round(bot*.32)}px Rubik, sans-serif`; g.textAlign='right'; const t=new Date(); g.fillText(t.toLocaleDateString('et-EE')+TX('photo.wave',{n:(state.wave||1)}),c.width-pad,im.height+pad+bot/2);
+      const out=c.toDataURL('image/jpeg',.9); download(out,'moll'); polaroid(out,TX('txt.salvestatud')); }; im.src=url; flash(); sfx('laser'); }
   $('#v61Shot')&&$('#v61Shot').addEventListener('click',e=>{ e.stopPropagation(); photoShot(); });
   $('#v61Back')&&$('#v61Back').addEventListener('click',e=>{ e.stopPropagation(); photoExit(); });
   addEventListener('keydown',ev=>{ if(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName))return; if(ev.code==='KeyP'){ if(PH.on)photoExit(); else photoEnter(); ev.preventDefault(); } else if(PH.on&&(ev.code==='Escape'||ev.code==='Enter')){ if(ev.code==='Enter')photoShot(); else photoExit(); ev.preventDefault(); ev.stopPropagation(); } },true);
@@ -323,12 +323,12 @@ body.v61photo .tb,body.v61photo #msg,body.v61photo #subs{visibility:hidden}
   const _ae=animateEntity; animateEntity=function(e,dt){ if(e.apart){ e.mesh.position.copy(e.pos); stepApart(e,dt); if(e.hurtT>0){ e.hurtT-=dt; e.flash(e.hurtT>0); if(e.hurtT<=0)for(const mm of e.mats)mm.emissiveIntensity=mm.userData.ei; } return; } _ae(e,dt); if(e.wrong&&e.alive)wrongPose(e); };
   const _ub=updateBot; updateBot=function(e,dt){ if(e.apart){ e.cd=Math.max(e.cd,.6); e.invuln-=dt; return; } if(e.pied>0){ pieWander(e,dt); return; } if(e.selfie){ selfieStep(e,dt); return; }
     if(e.type==='laskur'&&e.cd<=0&&!(e.dance>0)&&!e.windup&&!(e.locked>0)&&!(e.cursed>0)&&Math.random()<.28){ let t=null,bd=13; for(const p of state.players){ if(!p.alive||p.hidden)continue; const d=Math.hypot(p.pos.x-e.pos.x,p.pos.z-e.pos.z); if(d<bd&&d>3.5){ bd=d; t=p; } }
-      if(t){ const dir=V3(t.pos.x-e.pos.x,0,t.pos.z-e.pos.z).normalize(); e.facing=Math.atan2(dir.x,dir.z); throwPie(e,dir,'e',t.pos); e.cd=e.bot.cd*1.3; if(e.mesh.userData.model)animOnce(e,'attack',.6); if(Math.random()<.35)say(e,pick(['Pirukat?','Kirsiga!','Püüa kinni!'])); } }
+      if(t){ const dir=V3(t.pos.x-e.pos.x,0,t.pos.z-e.pos.z).normalize(); e.facing=Math.atan2(dir.x,dir.z); throwPie(e,dir,'e',t.pos); e.cd=e.bot.cd*1.3; if(e.mesh.userData.model)animOnce(e,'attack',.6); if(Math.random()<.35)say(e,pick(TXL('lines.pirukat'))); } }
     _ub(e,dt); };
   const _up=updatePlayer; updatePlayer=function(p,dt){ const wasD=p.dancing>0; let H0=null; if(p.weapon&&p.alive){ H0=p.hero; p.hero=weaponHero(H0,p.weapon); } const cd0=p.cdAttack||0;
     try{ _up(p,dt); } finally{ if(H0)p.hero=H0; }
     if((p.cdAttack||0)>cd0+.05&&p.splats&&p.splats.length)splatWipe(p);
-    if(p.weapon){ p.weapon.t-=dt; if(p.weapon.t<=0||!p.alive){ if(p.weapon.t<=0)floatText(p.pos,p.weapon.kind==='chicken'?'kana väsis':'pirukad otsas',''); dropWeapon(p); } }
+    if(p.weapon){ p.weapon.t-=dt; if(p.weapon.t<=0||!p.alive){ if(p.weapon.t<=0)floatText(p.pos,p.weapon.kind==='chicken'?TX('txt.kana_vasis'):TX('txt.pirukad_otsas'),''); dropWeapon(p); } }
     const isD=p.dancing>0; if(!wasD&&isD)danceStart(p); else if(wasD&&!isD)danceStop(p); if(isD)danceTick(p,dt); };
   const _fh=fpvHide; fpvHide=function(p){ if(R.on&&R.phase==='play'){ if(typeof VM!=='undefined')VM.show(p,false); return false; } return _fh(p); };
   const _uc=updateCamera; updateCamera=function(dt){ _uc(dt); replayCam(); };
