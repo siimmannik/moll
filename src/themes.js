@@ -162,9 +162,31 @@ function bossModel(key){ const src=GLTF[key]; if(!src)return null; const g=src.s
   g.userData={legs,arm:arm||null,restRot:0,swingAxis:'x',swingSign:-1.5,spin,legMode:tents.length?'tentacle':undefined}; return g; }
 const NOHAT=k=>()=>GLTF[k]?new THREE.Group():null;
 function giveProp(e,mesh,y=.25){ const head=e.mesh.getObjectByName('head'); const sc=e.mesh.userData.M?1.4/e.mesh.userData.M.scale:1; mesh.scale.setScalar(sc); mesh.position.y=y; mesh.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); (head||e.mesh).add(mesh); e.prop=mesh; }
+/* Sujuvus: mitmest kastist kokku pandud jäik mudel (turist = 114 tükki) joonistati tükkhaaval, iga tükk kuni 3 korda kaadris (vari, SSAO, põhipilt).
+   compactRig ühendab iga liikuva osa (keha, jalg, käsi, pea) lehttükid: ühtlase värviga materjalid (m_rrggbb) üheks tipuvärvidega tükiks,
+   muud (nahk, särk, püksid – värvitakse turisti kaupa) materjali kaupa. Liigendid, nimega osad ja hierarhia jäävad alles. Tehakse üks kord mudeli kohta. */
+function compactRig(src){ if(!src||src._compact)return src; src._compact=true; const root=src.scene; const AUTO=/^(box|cyl|sph|cone|lathe|tor|torus|cube|plane|ico|mesh)[\d_.]*$/i; const vcs=new Map();
+  const plain=m=>m&&!Array.isArray(m)&&m.isMeshStandardMaterial&&!m.map&&!m.normalMap&&!m.emissiveMap&&!m.alphaMap&&!m.roughnessMap&&!m.metalnessMap&&!m.transparent&&!m.alphaTest&&!m.vertexColors&&/^m_[0-9a-f]{6}/i.test(m.name||'');
+  const pars=[]; root.traverse(o=>{ if(o.children.some(c=>c.isMesh))pars.push(o); });
+  for(const par of pars){ const B=new Map();
+    for(const c of par.children){ const m=c.material; if(!c.isMesh||c.isSkinnedMesh||c.isInstancedMesh||c.children.length||!c.geometry||!m||Array.isArray(m)||!(c.name===''||AUTO.test(c.name))||c.geometry.morphAttributes.position)continue;
+      const bake=plain(m), key=bake?['vc',m.roughness,m.metalness,m.emissive.getHex(),m.emissiveIntensity,m.side,m.flatShading,m.envMapIntensity].join('|'):'m|'+m.uuid; if(!B.has(key))B.set(key,{bake,list:[]}); B.get(key).list.push(c); }
+    for(const [key,{bake,list}] of B){ if(list.length<2)continue; const geos=[], tris=new Map(); let uv=!bake;
+      for(const c of list)if(!c.geometry.attributes.uv)uv=false;
+      for(const c of list){ let g=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone(); c.updateMatrix(); g.applyMatrix4(c.matrix); if(!g.attributes.normal)g.computeVertexNormals();
+        for(const n of Object.keys(g.attributes))if(n!=='position'&&n!=='normal'&&!(n==='uv'&&uv))g.deleteAttribute(n);
+        const n=g.attributes.position.count;
+        if(c.matrix.determinant()<0){ for(const k of Object.keys(g.attributes)){ const at=g.attributes[k], A=at.array, w=at.itemSize; for(let i=0;i+2<n;i+=3)for(let j=0;j<w;j++){ const t=A[(i+1)*w+j]; A[(i+1)*w+j]=A[(i+2)*w+j]; A[(i+2)*w+j]=t; } } }   /* peegeldatud tükk: pööra kolmnurgad tagasi */
+        if(bake){ const col=new Float32Array(n*3), k=c.material.color; for(let i=0;i<n;i++){ col[i*3]=k.r; col[i*3+1]=k.g; col[i*3+2]=k.b; } g.setAttribute('color',new THREE.BufferAttribute(col,3)); const hx=k.getHex(); tris.set(hx,(tris.get(hx)||0)+n); }
+        geos.push(g); }
+      const mg=THREE.BufferGeometryUtils.mergeBufferGeometries(geos,false); if(!mg)continue; mg.computeBoundingSphere(); mg.computeBoundingBox();
+      let mat=list[0].material; if(bake){ mat=vcs.get(key); if(!mat){ mat=list[0].material.clone(); mat.name='vc'; mat.color.setRGB(1,1,1); mat.vertexColors=true; mat.userData.cols=[]; vcs.set(key,mat); }
+        for(const [hx] of [...tris].sort((a,b)=>b[1]-a[1]))if(!mat.userData.cols.includes(hx)&&mat.userData.cols.length<6)mat.userData.cols.push(hx); }   /* algsed värvid – tükkide ja pritsmete värviks (entCols) */
+      const me=new THREE.Mesh(mg,mat); me.castShadow=list.some(c=>c.castShadow); me.receiveShadow=list[0].receiveShadow; me.renderOrder=list[0].renderOrder; for(const c of list)par.remove(c); par.add(me); } }
+  return src; }
 /* ---- TURISTID (Raekoja plats) ---- */
 const TSHIRTS=[0xff5f3a,0x3fa0ff,0xffd23f,0xff4fa3,0x40e0a0,0xffffff,0x8a40ff];
-function touristModel(kind,scale){ const src=GLTF['tr_'+kind]; if(!src)return null; const g=src.scene.clone(); const mats={}; const skin=pick([0xf2c9a0,0xe8b48a,0xd9a070,0xf5d6b8,0xc98a5a,0x8a5a3a]); const shirt=pick(TSHIRTS); const shorts=pick([0xd8d0b8,0x2a3a6a,0x6a4a2a,0x8a8f9c]);
+function touristModel(kind,scale){ const src=compactRig(GLTF['tr_'+kind]); if(!src)return null; const g=src.scene.clone(); const mats={}; const skin=pick([0xf2c9a0,0xe8b48a,0xd9a070,0xf5d6b8,0xc98a5a,0x8a5a3a]); const shirt=pick(TSHIRTS); const shorts=pick([0xd8d0b8,0x2a3a6a,0x6a4a2a,0x8a8f9c]);
   g.traverse(o=>{ if(!o.isMesh)return; o.castShadow=true; const n=o.material&&o.material.name; if(n==='skin'||(n==='shirt'&&!o.material.map)||n==='shorts'){ if(!mats[n]){ mats[n]=o.material.clone(); mats[n].color.setHex(n==='skin'?skin:n==='shirt'?shirt:shorts).convertSRGBToLinear(); } o.material=mats[n]; } });
   const legL=g.getObjectByName('legL'), legR=g.getObjectByName('legR'), arm=g.getObjectByName('armR'); g.userData={legs:[legL,legR].filter(Boolean),arm:arm||null,restRot:arm?arm.rotation.x:0,swingSign:-1.2}; g.scale.setScalar(scale); return g; }
 function buildTourist(kind='selfie',scale=1){ const gm=touristModel(kind,scale); if(gm)return gm; const g=new THREE.Group(); const skin=pick([0xf2c9a0,0xe8b48a,0xd9a070,0xf5d6b8,0xc98a5a]); const shirt=pick(TSHIRTS); const shorts=pick([0xd8d0b8,0x2a3a6a,0x6a4a2a,0x8a8f9c]); const hair=pick([0x3a2a1a,0x6a4a2a,0xe0c070,0x2a2a2a,0xb04030]);
@@ -199,7 +221,7 @@ function buildTourist(kind='selfie',scale=1){ const gm=touristModel(kind,scale);
   else if(kind==='kohver'){ body.add(pbox(.6,.06,.44,0xffffff,0,0,0)); armL.rotation.x=-.6; const k=pbox(.55,.8,.3,pick([0xd04030,0x2a6ad0,0xffd23f]),0,-.9,.35); armL.add(k); k.add(pbox(.3,.08,.08,0x2a2a2a,0,.46,0)); for(const x of [-.2,.2])k.add(pcyl(.07,.07,.08,0x2a2a2a,x,-.42,-.1,8)); k.children[1].rotation.x=Math.PI/2; k.children[2].rotation.x=Math.PI/2; k.add(pbox(.4,.3,.02,0xffffff,0,.1,.16)); k.add(pbox(.3,.05,.02,0xc03030,0,.1,.17));   /* rullkohver kleepsuga */
     head.add(pcyl(.42,.42,.12,0x8a8f9c,0,.32,0,10)); head.add(pbox(.3,.2,.02,0xffffff,0,.32,.4)); }
   g.userData={legs:[legL,legR],arm,restRot,swingSign:-1.2}; g.scale.setScalar(scale); return g; }
-function buildSeagull(){ if(GLTF.tr_kajakas){ const g=GLTF.tr_kajakas.scene.clone(); g.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); g.userData={legs:[g.getObjectByName('legL'),g.getObjectByName('legR')].filter(Boolean),arm:null}; g.scale.setScalar(1.1); return g; } const g=buildPigeon(0xf4f4f4,0xb8bec8,0xf4f4f4,0xffa020); g.add(pbox(.12,.04,.2,0x2a2a2a,0,.42,-.6)); g.scale.setScalar(1.45); return g; }
+function buildSeagull(){ if(GLTF.tr_kajakas){ const g=compactRig(GLTF.tr_kajakas).scene.clone(); g.traverse(o=>{ if(o.isMesh)o.castShadow=true; }); g.userData={legs:[g.getObjectByName('legL'),g.getObjectByName('legR')].filter(Boolean),arm:null}; g.scale.setScalar(1.1); return g; } const g=buildPigeon(0xf4f4f4,0xb8bec8,0xf4f4f4,0xffa020); g.add(pbox(.12,.04,.2,0x2a2a2a,0,.42,-.6)); g.scale.setScalar(1.45); return g; }
 function skinShield(kind){ const g=new THREE.Group();
   if(kind==='map'){ g.add(pbox(1.5,1.05,.03,0xf6f0dc,0,0,0)); for(let i=0;i<3;i++)g.add(pbox(.02,1.05,.035,0xd8d0b0,-.5+i*.5,0,0)); for(let k=0;k<7;k++)g.add(pbox(rand(.15,.4),rand(.12,.3),.01,pick([0xc8e0a0,0x9fd0ff,0xf0c080,0xd0d0d0]),rand(-.6,.6),rand(-.4,.4),.02)); for(let k=0;k<5;k++)g.add(pbox(rand(.3,.9),.03,.012,0xe0b060,rand(-.4,.4),rand(-.45,.45),.021,rand(0,3))); g.add(psph(.05,0xff3030,.2,.1,.03,6)); g.add(pbox(.3,.08,.012,0x2a2a2a,-.45,.42,.021)); }
   else

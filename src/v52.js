@@ -24,7 +24,7 @@ const V52=(()=>{
     if(sk){ if(GLTF.h_skull)addGib(GLTF.h_skull.scene.clone(),c.clone().add(V3(0,.6,0)),out(rand(0,6.3),rand(2,5)*power),5,.42*s0);
       if(GLTF.h_ribcage&&Math.random()<.8)addGib(GLTF.h_ribcage.scene.clone(),c.clone(),out(rand(0,6.3),rand(1,3)*power),5,.55*s0);
       for(let i=0;i<n;i++){ const k=pick(BONES); if(GLTF[k])addGib(GLTF[k].scene.clone(),c.clone().add(V3(rand(-.3,.3),rand(-.5,.5),rand(-.3,.3))),out(rand(0,6.3),rand(2,7)*power),rand(3.5,5.5),rand(.42,.6)*s0); } }
-    else { const cols=[...new Set(e.mats.map(m=>m.color.getHex()))].slice(0,4); if(!cols.length)cols.push(0xcccccc);
+    else { const cols=[...new Set(entCols(e))].slice(0,4); if(!cols.length)cols.push(0xcccccc);
       for(let i=0;i<n;i++){ const s=rand(.18,.42)*s0; const m=new THREE.Mesh(new THREE.BoxGeometry(s,s,s),gibMat(pick(cols))); addGib(m,c.clone().add(V3(rand(-.4,.4),rand(-.6,.6),rand(-.4,.4))),out(rand(0,6.3),rand(2,7)*power),rand(3,4.5),1); } }
     burst(c,8,0xfff1c8,.09,7); puff(c,{color:0xd8cfb8,size:1.3,n:5,speed:1.6,life:.8,y:c.y}); }
   function updateGibs(dt){ for(let i=gibs.length-1;i>=0;i--){ const g=gibs[i]; g.life-=dt;
